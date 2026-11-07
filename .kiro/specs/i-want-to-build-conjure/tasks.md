@@ -88,9 +88,9 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_wrappers.py`.
   - _Requirements: 11.2, 11.8, 17.5, NFR Safety 4_
 
-- [ ] 12. Taste steps
-  - [ ] 12.1 Write `backend/taste.py` with every step and timeout in design section 9 (UI build, Python compile, Node parse, backend smoke with unsigned-request 401 check, MCP smoke, `bash -n`, dependency probe), producing `TASTE-*` findings.
-  - [ ] 12.2 Add `tests/fixtures/taste/` with a tiny good and bad backend and MCP server; tests in `tests/backend/test_taste.py` for each step's pass and fail, and that started processes are always stopped.
+- [x] 12. Taste steps
+  - [x] 12.1 Write `backend/taste.py` with every step and timeout in design section 9 (UI build, Python compile, Node parse, backend smoke with unsigned-request 401 check, MCP smoke, `bash -n`, dependency probe), producing `TASTE-*` findings.
+  - [x] 12.2 Add `tests/fixtures/taste/` with a tiny good and bad backend and MCP server; tests in `tests/backend/test_taste.py` for each step's pass and fail, and that started processes are always stopped.
   - Verify: `python3 -m pytest tests/backend/test_taste.py`.
   - _Requirements: 9.2, 9.3, 9.4, 9.5_
 
