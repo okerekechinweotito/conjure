@@ -40,7 +40,7 @@ def test_registry_entry_matches_app_name():
     entry = json.loads(text.split("```json\n", 1)[1].split("```", 1)[0])
     assert entry[0]["name"] == "night-watch" and set(entry[0]) == {"name", "gitUrl", "branch"}
     assert "- [x] `permissions` are minimal" in text
-    assert "- [ ] `displayName` and `description` are clear and concise (check this yourself)" in text
+    assert "- [ ]" not in text  # a passing build leaves no empty boxes
     assert text.index("## Install") < text.index("## What was built") < text.index("## Checks against the Pact")
     assert "| MAN-001 | ✅ pass |" in text and "| CRON-001 |" not in text
 

@@ -33,8 +33,8 @@ def test_no_spell_uses_a_locked_cupboard_ingredient():
 def test_showcase_spells():
     by_id = {s["id"]: s for s in SPELLS}
     assert set(by_id["graveyard-shift"]["ingredients"]) >= {"agent", "cron", "command"}
-    assert set(by_id["haunted-todo"]["ingredients"]) >= {"ui-page", "backend", "mcp"}
-    assert by_id["graveyard-shift"]["showcase"] and by_id["haunted-todo"]["showcase"]
+    assert set(by_id["whisper-vault"]["ingredients"]) >= {"ui-page", "backend", "mcp"}
+    assert by_id["graveyard-shift"]["showcase"] and by_id["whisper-vault"]["showcase"]
 
 
 def test_needs_add_backend_for_file_menu():

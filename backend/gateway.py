@@ -106,6 +106,14 @@ class Gateway:
         """
         return await self._call("POST", "/api/chat/mode", {"mode": mode, "slot": slot})
 
+    async def list_models(self):
+        """The model list for the configured agent backend (``GET /api/models``)."""
+        return await self._call("GET", "/api/models")
+
+    async def set_model(self, slot, model):
+        """Switch one session's model (``POST /api/chat/slots/<slot>/model``). Conjure owns the slot."""
+        return await self._call("POST", f"/api/chat/slots/{slot}/model", {"model": model})
+
     async def send(self, slot, message):
         # POST /api/chat stays open until the agent's turn ends (minutes), so it gets no total
         # timeout; the pipeline runs it in the background and waits on signal files instead.

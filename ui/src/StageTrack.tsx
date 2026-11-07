@@ -26,7 +26,7 @@ const SPIN = 'cj-spin animate-spin'
 export function StageTrack({ build }: { build: Build }) {
   const running = build.status === 'running'
   return (
-    <div className="cj-row" aria-label="Build stages">
+    <div className="cj-row cj-track" aria-label="Build stages">
       <span className="cj-ghost" data-running={running} aria-hidden="true">
         <Ghost size={22} />
       </span>
@@ -38,12 +38,18 @@ export function StageTrack({ build }: { build: Build }) {
             <Fragment key={s.id}>
               {arrow && (
                 <li className="cj-arrow" data-state={arrow} aria-hidden="true">
-                  {arrow === 'working' ? <LoaderCircle size={16} className={SPIN} /> : <ChevronRight size={16} />}
+                  {arrow === 'working' ? (
+                    <span className={SPIN}>
+                      <LoaderCircle size={16} />
+                    </span>
+                  ) : (
+                    <ChevronRight size={16} />
+                  )}
                 </li>
               )}
               <li className="cj-stage cj-with-icon" data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
-                {i === STAGES.length - 1 && state === 'current' && running && <LoaderCircle size={14} className={SPIN} aria-hidden="true" />}
-                <ThemedLabel themed={s.themed} plain={s.plain} />
+                {i === STAGES.length - 1 && state === 'current' && running && <span className={SPIN} aria-hidden="true"><LoaderCircle size={14} /></span>}
+                <ThemedLabel themed={s.themed} plain={s.plain} compact />
               </li>
             </Fragment>
           )

@@ -60,13 +60,13 @@ describe('PastBuilds', () => {
   })
 
   it('Copy source posts the target folder', async () => {
-    const calls = mockFetch({ 'POST /builds/b-1/copy': { copiedTo: '/tmp/x' } })
+    const calls = mockFetch({ 'POST /builds/b-1/copy': { copiedTo: '/tmp/x' }, 'GET /folders/presets': { presets: [{ label: 'Desktop', path: '/Users/me/Desktop' }] } })
     render(<PastBuilds builds={[B({ status: 'passed' })]} onOpen={() => undefined} refresh={() => undefined} selected="b-1" />)
     fireEvent.click(screen.getByRole('button', { name: 'Copy source' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Folder to copy to' }), { target: { value: '/tmp/x' } })
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Copied to /tmp/x')
-    expect(calls[0].body).toEqual({ target: '/tmp/x' })
+    expect(calls.find((c) => c.path === '/builds/b-1/copy')!.body).toEqual({ target: '/tmp/x/night-watch' })
   })
 
   it('a cancelled build can be deleted after a confirm', async () => {

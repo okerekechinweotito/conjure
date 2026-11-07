@@ -16,7 +16,7 @@ interface Props {
 export function DescriptionBox({ value, onChange, onPlan, disabled, error, children }: Props) {
   const plan = STAGES[0]
   return (
-    <section className="cj-panel cj-stack" aria-labelledby="cj-description">
+    <section className="cj-panel cj-stack cj-fixed" aria-labelledby="cj-description">
       <label htmlFor="cj-description-text" id="cj-description">
         <ThemedLabel name="description" as="h2" />
       </label>
@@ -24,7 +24,7 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
         id="cj-description-text"
         rows={4}
         value={value}
-        placeholder="Build me a Kiro Crew app that every Friday lists my merged git branches and asks before deleting them."
+        placeholder="Build me a Kiro Crew app that turns my meeting notes into action items and posts a short summary every evening."
         onChange={(e) => onChange(e.target.value)}
       />
       {children}

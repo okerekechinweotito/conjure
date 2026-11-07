@@ -18,7 +18,12 @@ export function StarterIdeas({ spells, onPick, picked }: Props) {
       <ul className="cj-chips">
         {spells.map((s) => (
           <li key={s.id}>
-            <button className="cj-chip" title={s.summary} aria-pressed={picked === s.id} onClick={() => onPick(s)}>
+            <button
+              className="cj-chip"
+              title={picked === s.id ? 'Click again to clear' : s.summary}
+              aria-pressed={picked === s.id}
+              onClick={() => onPick(s)}
+            >
               {s.name}
             </button>
           </li>

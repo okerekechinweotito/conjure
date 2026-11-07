@@ -46,6 +46,13 @@ class FakeGateway:
     modes = None
     mode_error = None
 
+    async def list_models(self):
+        return [{"id": "auto", "name": "Auto"}, {"id": "claude-opus", "name": "Claude Opus"}]
+
+    async def set_model(self, slot, model):
+        self.models_set = (getattr(self, "models_set", None) or []) + [(slot, model)]
+        return {"ok": True}
+
     async def set_mode(self, slot, mode):
         if self.mode_error:
             raise self.mode_error

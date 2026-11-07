@@ -52,6 +52,7 @@ export interface Build extends BuildEntry {
   installed?: boolean
   slotKey: string
   history: Array<{ at: string; stage: string; status: string; note: string }>
+  model?: string | null
 }
 
 export interface BuildView {

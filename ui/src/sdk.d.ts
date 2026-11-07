@@ -9,6 +9,8 @@ declare module '@kirocrew/app-sdk' {
   export function useNavigate(): (path: string) => void
   export function useNotify(): (text: string, opts?: { kind?: 'info' | 'success' | 'error' }) => void
   export function useAppInfo(): { name: string; version: string }
+  // Sets the count badge on this app's sidebar entry (0 clears it).
+  export function useNavBadge(): ((count: number) => void) | undefined
   // The host's embedded chat (exported at runtime by the dashboard; not in the public docs yet).
   // It may be missing on an older host, so callers check it before rendering.
   export interface ChatEmbedProps {

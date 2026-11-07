@@ -179,3 +179,33 @@ async def test_only_cancelled_builds_can_be_deleted(make_client, tmp_path):
     assert not (tmp_path / "data" / "builds" / bid).exists()
     listed = (await (await c.get("/api/builds")).json())["builds"]
     assert bid not in [b["id"] for b in listed]
+
+
+async def test_change_request_answered_only_in_chat_brings_the_plan_back(make_client, tmp_path):
+    # Regression: "ask for changes" cleared plan.json; the Conjurer replied in chat only,
+    # so the build sat in "running" and the plan and Approve button never came back.
+    c, gw, sim = await client_with(make_client, tmp_path, {"Divine": write_plan(), "user answered": lambda b, m: None})
+    _, body = await start(c)
+    bid = body["build"]["id"]
+    await settle(c, bid)
+    r = await c.post(f"/api/builds/{bid}/messages", {"text": "make recommended changes"})
+    assert r.status == 200
+    view = await settle(c, bid)
+    assert view["build"]["status"] == "waiting_user" and view["build"]["plan"]["name"] == "night-watch"
+    assert any("plan.json" in m and "turn ended" in m for m in sim.seen)  # it was nudged once
+    assert (tmp_path / "data" / "builds" / bid / "plan.json").exists()
+
+
+async def test_model_list_and_switch(make_client, tmp_path):
+    c, gw, sim = await client_with(make_client, tmp_path, {"Divine": write_plan()})
+    m = await (await c.get("/api/models")).json()
+    assert m["models"][1] == {"id": "claude-opus", "name": "Claude Opus"} and m["default"] == ""
+    _, body = await start(c)
+    bid = body["build"]["id"]
+    r = await c.post(f"/api/builds/{bid}/model", {"model": "claude-opus"})
+    assert r.status == 200 and (await r.json())["build"]["model"] == "claude-opus"
+    assert gw.models_set == [(body["build"]["slotKey"], "claude-opus")]
+    assert (await (await c.get("/api/models")).json())["default"] == "claude-opus"
+    await c.post(f"/api/builds/{bid}/cancel")
+    _, body2 = await start(c)
+    assert gw.models_set[-1] == (body2["build"]["slotKey"], "claude-opus")  # new builds use the saved model

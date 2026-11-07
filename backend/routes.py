@@ -1,7 +1,10 @@
 """Build routes (design section 7). The gateway forwards /apps/conjure/api/<path> as /api/<path>."""
 
+import asyncio
+
 from aiohttp import web
 
+from . import folder_picker
 from .pipeline import PipelineError
 
 PIPELINE_KEY = "pipeline"
@@ -115,6 +118,34 @@ async def confirm_uninstall(request):
 
 
 @_handle
+async def list_models(request):
+    return await _pipe(request).models()
+
+
+@_handle
+async def set_default_model(request):
+    b = await _body(request)
+    return _pipe(request).set_default_model(b.get("model", ""))
+
+
+@_handle
+async def set_build_model(request):
+    b = await _body(request)
+    return await _pipe(request).set_build_model(request.match_info["id"], b.get("model"))
+
+
+@_handle
+async def folder_presets(request):
+    return {"presets": folder_picker.presets()}
+
+
+@_handle
+async def pick_folder(request):
+    # The dialog blocks until the owner answers, so it runs off the event loop.
+    return await asyncio.to_thread(folder_picker.pick)
+
+
+@_handle
 async def delete_build(request):
     return await _pipe(request).delete_build(request.match_info["id"])
 
@@ -135,6 +166,11 @@ def register(app):
     r.add_post("/api/builds/{id}/cancel", cancel)
     r.add_post("/api/builds/{id}/retry", retry)
     r.add_post("/api/builds/{id}/delete", delete_build)
+    r.add_post("/api/builds/{id}/model", set_build_model)
+    r.add_get("/api/models", list_models)
+    r.add_post("/api/settings/model", set_default_model)
+    r.add_get("/api/folders/presets", folder_presets)
+    r.add_post("/api/folders/pick", pick_folder)
     r.add_post("/api/builds/{id}/change", change)
     r.add_post("/api/builds/{id}/copy", copy)
     r.add_post("/api/builds/{id}/install", install)

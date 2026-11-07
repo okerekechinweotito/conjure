@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { ChatEmbed, useNavigate } from '@kirocrew/app-sdk'
 import { api } from './api'
+import { ModelPicker } from './ModelPicker'
 
 interface Message {
   role?: string
@@ -16,11 +17,12 @@ interface Props {
   questions?: Array<{ question: string; recommended: string }>
   onReply: (text: string) => Promise<void>
   version: string
+  model?: string | null
 }
 
 // The build's chat session. Uses the host's ChatEmbed (streaming, approvals, option chips, Stop)
 // and falls back to a read-only list of recent messages on a host without it.
-export function ChatThread({ buildId, slotKey, canReply, questions, onReply, version }: Props) {
+export function ChatThread({ buildId, slotKey, canReply, questions, onReply, version, model }: Props) {
   const navigate = useNavigate()
   const pending = canReply && questions && questions.length > 0
 
@@ -61,6 +63,7 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
       ) : (
         <Fallback buildId={buildId} version={version} canReply={canReply} askBox={askBox} onReply={onReply} />
       )}
+      <ModelPicker buildId={buildId} current={model} />
     </section>
   )
 }

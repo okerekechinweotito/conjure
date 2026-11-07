@@ -77,12 +77,12 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
   return (
     <>
     <div className="cj-main cj-stack" aria-label="Current build">
-      <div className="cj-panel cj-stack">
+      <div className="cj-panel cj-stack cj-fixed">
         <div className="cj-row" style={{ justifyContent: 'space-between' }}>
           <strong>{b.appName ?? 'New app'}</strong>
           <div className="cj-row">
             {(b.status === 'running' || b.status === 'waiting_user') && (
-              <button className="cj-secondary" disabled={busy} onClick={() => act(`/builds/${b.id}/cancel`)}>
+              <button className="cj-secondary cj-cancel" disabled={busy} onClick={() => act(`/builds/${b.id}/cancel`)}>
                 Cancel build
               </button>
             )}
@@ -131,6 +131,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
       version={b.updatedAt}
       canReply={planning}
       questions={b.questions}
+      model={b.model}
       onReply={(text) => act(`/builds/${b.id}/messages`, { text })}
     />
     </>

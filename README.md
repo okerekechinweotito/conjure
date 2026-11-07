@@ -59,7 +59,7 @@ Describe the app in a few sentences, and Conjure:
 - Self-managed apps, client installs and native launchers sit in the Locked Cupboard: Conjure writes and checks their files, but their programs run outside Crew, so the report marks them "unchecked" and lists what to test by hand.
 - The Spellbook holds three ideas. Picking one fills the form; it never starts a build.
   - **Cobweb Sweeper**: finds stale git branches and asks before deleting them (agent, Command Bar row, settings).
-  - **Haunted To-Do**: a to-do page in the sidebar that agents can add to (dashboard page, Python backend, MCP server). A Skeleton Crew showcase.
+  - **Whisper Vault**: your reusable prompts in a sidebar page; one click starts a chat, and agents can save or look up prompts (dashboard page, Python backend, MCP server). A Skeleton Crew showcase.
   - **Graveyard Shift**: a weekday 7:00 digest of what ran overnight (agent, scheduled job, Command Bar row). A Skeleton Crew showcase.
 - Every app targets every OS Crew runs on; there is no OS choice.
 - From the Crypt: change a built app (the plan bumps the version), copy its source to a folder of your own (to edit it, push it to git or publish it), Banish it, or delete a cancelled build.

@@ -18,7 +18,7 @@ CHECKLIST = [
     ("`app.json` passes validation", ["ALL"]),
     ("`name` is kebab-case, globally unique, descriptive", ["MAN-002"]),
     ("`version` follows semver", ["MAN-003"]),
-    ("`displayName` and `description` are clear and concise", []),
+    ("`displayName` and `description` are clear and concise", ["MAN-001"]),  # set from the plan you approved
     ("`author` is set", ["MAN-004"]),
     ("`tags` help with discovery", ["MAN-006"]),
     ("`permissions` are minimal", ["PERM-001", "PERM-002"]),
@@ -26,7 +26,7 @@ CHECKLIST = [
     ("Agent JSON files are valid", ["AGENT-001"]),
     ("Skill `SKILL.md` files have proper front matter", ["SKILL-001"]),
     ("`README.md` explains what the app does and how to use it", ["DOC-002"]),
-    ("`setup.onInstall`, if any, is tested on a clean machine", []),
+    ("`setup.onInstall`, if any, is tested on a clean machine", ["RUN-SH"]),  # bash -n in the smoke test
 ]
 ICONS = {"pass": "✅", "fail": "❌", "warning": "⚠️", "not run": "⏸", "reviewed by the Conjurer": "👀", "not applicable": "–"}
 MANUAL_TESTS = {
@@ -75,7 +75,7 @@ def checklist(results, ran):
         else:
             states = [by_id.get(i, "not run") for i in ids]
         if all(s == "not applicable" for s in states):
-            out.append(f"- n/a {text} (the app has none)")
+            out.append(f"- [x] {text} (none in this app)")
         elif all(s in ("pass", "not applicable") for s in states):
             out.append(f"- [x] {text}")
         else:

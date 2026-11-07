@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Copy, Pencil, Trash2, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Copy, FolderOpen, Pencil, Trash2, X } from 'lucide-react'
 import { ApiError, api } from './api'
 import { NAMES } from './names'
 import { ThemedLabel } from './ThemedLabel'
@@ -21,12 +21,21 @@ const STATUS_TEXT: Record<string, string> = {
 
 const UNINSTALL_LABEL = `${NAMES.uninstall.themed} (${NAMES.uninstall.plain})`
 
+type Preset = { label: string; path: string }
+
+// The app goes into its own folder inside the one the user picked.
+export function copyTarget(folder: string, build: BuildEntry): string {
+  return `${folder.trim().replace(/\/+$/, '')}/${build.appName ?? build.id}`
+}
+
 type Panel = { kind: 'change' | 'copy' | 'uninstall' | 'delete'; build: BuildEntry } | null
 
 export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) {
   const [panel, setPanel] = useState<Panel>(null)
   const [text, setText] = useState('')
   const [message, setMessage] = useState<string | null>(null)
+  const [presets, setPresets] = useState<Preset[]>([])
+  const [picking, setPicking] = useState(false)
 
   async function submit() {
     if (!panel) return
@@ -36,7 +45,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         const r = await api.post<{ build: BuildEntry }>(`/builds/${panel.build.id}/change`, { description: text })
         onOpen(r.build.id)
       } else if (panel.kind === 'copy') {
-        const r = await api.post<{ copiedTo: string }>(`/builds/${panel.build.id}/copy`, { target: text })
+        const r = await api.post<{ copiedTo: string }>(`/builds/${panel.build.id}/copy`, { target: copyTarget(text, panel.build) })
         setMessage(`Copied to ${r.copiedTo}`)
       }
       setPanel(null)
@@ -44,6 +53,26 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
       refresh()
     } catch (e) {
       setMessage(e instanceof ApiError ? e.message : 'Something went wrong.')
+    }
+  }
+
+  // Folder choices for Copy: the system folder dialog, plus one-click common places.
+  useEffect(() => {
+    if (panel?.kind !== 'copy' || presets.length) return
+    api.get<{ presets: Preset[] }>('/folders/presets').then((r) => setPresets(r.presets ?? [])).catch(() => undefined)
+  }, [panel, presets.length])
+
+  async function chooseFolder() {
+    setPicking(true)
+    setMessage(null)
+    try {
+      const r = await api.post<{ path?: string; cancelled?: boolean; unsupported?: boolean }>('/folders/pick')
+      if (r.path) setText(r.path)
+      else if (r.unsupported) setMessage('This computer has no folder dialog Conjure can open. Pick a place below or type a path.')
+    } catch (e) {
+      setMessage(e instanceof ApiError ? e.message : 'Could not open the folder dialog.')
+    } finally {
+      setPicking(false)
     }
   }
 
@@ -114,7 +143,32 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           </div>
         </div>
       )}
-      {panel && panel.kind !== 'uninstall' && panel.kind !== 'delete' && (
+      {panel?.kind === 'copy' && (
+        <div className="cj-stack cj-tight" role="dialog" aria-label="Copy source">
+          <span className="cj-small">Copy {panel.build.appName} into:</span>
+          <div className="cj-folders">
+            <button className="cj-primary cj-small cj-with-icon" disabled={picking} onClick={chooseFolder}>
+              <FolderOpen size={14} aria-hidden="true" /> {picking ? 'Waiting for you…' : 'Choose folder…'}
+            </button>
+            {presets.map((p) => (
+              <button key={p.path} className="cj-chip" aria-pressed={text === p.path} onClick={() => setText(p.path)}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <input type="text" aria-label="Folder to copy to" placeholder="Or type a folder path" value={text} onChange={(e) => setText(e.target.value)} />
+          {text.trim() && <span className="cj-muted cj-small">It will be copied to {copyTarget(text, panel.build)}</span>}
+          <div className="cj-row">
+            <button className="cj-primary cj-small" disabled={!text.trim()} onClick={submit}>
+              Copy
+            </button>
+            <button className="cj-secondary" onClick={() => setPanel(null)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+      {panel && panel.kind === 'change' && (
         <div className="cj-row">
           <input
             type="text"

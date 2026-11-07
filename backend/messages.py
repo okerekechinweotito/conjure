@@ -43,9 +43,19 @@ def plan(build, paths, ingredients_table):
 
 def user_reply(text):
     return "\n\n".join([
-        "The user answered in the Sorcerer's Kitchen. Continue the current stage per your skill.",
+        "The user answered in the Sorcerer's Kitchen. You are still in the plan stage. "
+        "Conjure removed plan.json when this reply arrived, so before you end your turn you MUST write either a "
+        "complete new `plan.json` that applies the reply (write the same plan again if nothing changes), or "
+        "`signals/questions.json` if you need an answer first. Do not answer only in chat: the user's Approve "
+        "button appears only when plan.json exists.",
         data_block("user reply", text),
     ])
+
+
+def plan_missing():
+    return ("Your turn ended without plan.json or signals/questions.json, so the Sorcerer's Kitchen has no plan to "
+            "show. Write the complete plan.json now (the same plan if nothing changed), or signals/questions.json "
+            "with your question and recommended answer. Write the file; do not answer only in chat.")
 
 
 def schema_errors(errors):

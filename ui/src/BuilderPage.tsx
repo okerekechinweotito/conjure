@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Ghost, Plus } from 'lucide-react'
-import { useTheme } from '@kirocrew/app-sdk'
+import { useNavBadge, useTheme } from '@kirocrew/app-sdk'
 import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
 import { Ingredients } from './Ingredients'
+import { ModelPicker } from './ModelPicker'
 import { withNeeds } from './needs'
 import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
@@ -46,6 +47,7 @@ function useFitHeight() {
 export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const mode = resolveMode(useTheme()?.mode)
   const fitRef = useFitHeight()
+  const setBadge = useNavBadge?.()
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [spells, setSpells] = useState<Spell[]>([])
   const [spellId, setSpellId] = useState<string | null>(null)
@@ -59,6 +61,16 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const [error, setError] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [starting, setStarting] = useState(false)
+
+  // Sidebar badge: builds waiting for you (a plan or questions to answer, or a passed app to install).
+  const attention = builds.filter((b) => b.status === 'waiting_user' || b.status === 'passed').length
+  useEffect(() => {
+    try {
+      setBadge?.(attention)
+    } catch {
+      // an older host without badges
+    }
+  }, [attention, setBadge])
 
   const refreshBuilds = useCallback(async () => {
     const r = await api.get<{ builds: BuildEntry[] }>('/builds')
@@ -80,7 +92,24 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       .catch(() => undefined)
   }, [refreshBuilds])
 
+  // Undo a picked spell: empty box, Conjure picks the parts again.
+  function unpick() {
+    setDescription('')
+    setSelections(EMPTY)
+    setAdded({})
+    setSpellId(null)
+  }
+
+  function describe(text: string) {
+    if (spellId && !text.trim()) unpick()
+    else setDescription(text)
+  }
+
   function pick(spell: Spell) {
+    if (spell.id === spellId) {
+      unpick()
+      return
+    }
     const res = withNeeds(spell.ingredients, ingredients)
     setDescription(spell.description)
     setSelections({ ...EMPTY, letConjureDecide: false, ingredients: res.ids, backendRuntime: spell.options.backendRuntime ?? 'python' })
@@ -121,7 +150,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
 
   const composer = (
     <div className="cj-main cj-stack" aria-label="New app">
-      <DescriptionBox value={description} onChange={setDescription} onPlan={plan} disabled={starting} error={error}>
+      <DescriptionBox value={description} onChange={describe} onPlan={plan} disabled={starting} error={error}>
         <div className="cj-row cj-small">
           <span>
             <ThemedLabel name="ingredients" />: <strong>{partsSummary(selections, ingredients)}</strong>
@@ -184,6 +213,9 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
               <p className="cj-muted">
                 <ThemedLabel name="agent" /> talks to you here once you start a plan.
               </p>
+              <div style={{ marginTop: 'auto' }}>
+                <ModelPicker />
+              </div>
             </section>
           </>
         )}

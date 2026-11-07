@@ -157,8 +157,8 @@
 .conjure .cj-warn { color: var(--cj-warn); }
 .conjure .cj-ok { color: var(--cj-ghost); }
 .conjure .cj-error { color: var(--cj-danger); }
-.conjure .cj-stages { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
-.conjure .cj-stage { border: 1px solid var(--cj-border); border-radius: 8px; padding: 6px 10px; color: var(--cj-muted); }
+.conjure .cj-stages { display: flex; gap: 2px; align-items: center; flex-wrap: nowrap; min-width: 0; overflow-x: auto; list-style: none; padding: 0; margin: 0; }
+.conjure .cj-stage { border: 1px solid var(--cj-border); border-radius: 8px; padding: 3px 8px; font-size: 0.85em; white-space: nowrap; color: var(--cj-muted); }
 .conjure .cj-stage[data-state='done'] { color: var(--cj-accentText); border-color: var(--cj-accentText); }
 .conjure .cj-stage[data-state='current'] { color: var(--cj-onAccent); background: var(--cj-accent); border-color: var(--cj-accent); font-weight: 700; }
 .conjure .cj-stage[data-state='failed'] { color: var(--cj-danger); border-color: var(--cj-danger); }
@@ -166,7 +166,7 @@
 .conjure .cj-stage[data-state='current'] .cj-label-plain { color: var(--cj-onAccent); }
 .conjure .cj-arrow[data-state='reached'] { color: var(--cj-accentText); }
 .conjure .cj-arrow[data-state='working'] { color: var(--cj-accentText); }
-.conjure .cj-spin { animation: cj-spin 1s linear infinite; }
+.conjure .cj-spin { display: inline-flex; transform-origin: 50% 50%; animation: cj-spin 1s linear infinite; }
 .conjure table { width: 100%; border-collapse: collapse; }
 .conjure th, .conjure td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--cj-border); }
 
@@ -197,8 +197,27 @@
   content: attr(data-tip);
   position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
   white-space: nowrap; font-size: 11px; padding: 3px 6px; border-radius: 4px;
-  background: var(--cj-text); color: var(--cj-bg); pointer-events: none;
+  background: var(--cj-surface); color: var(--cj-text); border: 1px solid var(--cj-border); pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 /* Scrolling inside a pane or the parts box never scrolls the page. */
 .conjure .cj-rail, .conjure .cj-main, .conjure .cj-chat, .conjure .cj-scrollbox { overscroll-behavior: contain; }
-.conjure .cj-scrollbox { max-height: 45vh; overflow-y: auto; flex: none; }
+.conjure .cj-scrollbox { overflow-y: auto; }
+/* Screen-reader-only text (the plain stage names; the tooltip shows them too). */
+.conjure .cj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.conjure .cj-track { flex-wrap: nowrap; min-width: 0; }
+/* Cancel turns red on hover. */
+.conjure button.cj-cancel:hover, .conjure button.cj-cancel:focus-visible { border-color: var(--cj-danger); color: var(--cj-danger); }
+/* Middle pane: cards never pass the chat pane's bottom edge; each one scrolls inside. */
+@media (min-width: 901px) {
+  .conjure .cj-main { display: flex; flex-direction: column; overflow: hidden; }
+  .conjure .cj-main > * { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  .conjure .cj-main > .cj-fixed { flex: none; overflow: visible; }
+}
+.conjure .cj-model { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid var(--cj-border); }
+.conjure .cj-model select {
+  background: var(--cj-bg); color: var(--cj-text); border: 1px solid var(--cj-border); border-radius: 6px;
+  padding: 3px 6px; font: inherit; max-width: 100%;
+}
+.conjure .cj-model select:focus { border-color: var(--cj-accent); outline: 1px solid var(--cj-accent); }
+.conjure .cj-folders { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

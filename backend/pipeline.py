@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import docs, ingredients, messages
 from .schema_check import check_plan
-from .store import read_json, utc_now
+from .store import read_json, utc_now, write_json
 
 AGENT = "conjurer"
 SESSION_MODE = "trust"  # the build session's approval mode; Crew refuses "yolo" from apps
@@ -112,9 +112,14 @@ class Pipeline:
         except (asyncio.TimeoutError, Exception):
             pass
 
-    async def wait_for(self, build_id, *names):
-        """Wait until one of the signal paths exists. Returns its name, or None on timeout/cancel."""
+    async def wait_for(self, build_id, *names, turn_end=False):
+        """Wait until one of the signal paths exists. Returns its name, or None on timeout/cancel.
+
+        With ``turn_end=True`` it also returns ``"turn_end"`` once the agent's turn has ended
+        without writing any of them (it answered in chat instead).
+        """
         deadline = asyncio.get_event_loop().time() + self.stage_timeout_s
+        ended_polls = 0
         while True:
             rec = self.store.get(build_id) or {}
             if rec.get("status") == "cancelled":
@@ -125,6 +130,10 @@ class Pipeline:
             send = self._sends.get(build_id)
             if send is not None and send.done() and not send.cancelled() and send.exception() is not None:
                 raise send.exception()
+            if turn_end and send is not None and send.done() and not send.cancelled():
+                ended_polls += 1
+                if ended_polls >= 2:  # one grace poll for a file written at the very end
+                    return "turn_end"
             if asyncio.get_event_loop().time() >= deadline:
                 return None
             await asyncio.sleep(self.poll_s)
@@ -167,8 +176,66 @@ class Pipeline:
                 raise PipelineError(f"Crew gateway is not reachable: {exc}", 503, "no_gateway", build=build)
             raise PipelineError(f"Could not create the build session. {exc}", 502, "session_refused", build=build)
         await self._trust_session(build)
+        await self._apply_default_model(build)
         self._spawn(build["id"], self._plan(build["id"], messages.plan(build, self.paths(build), ingredients.INGREDIENTS)))
         return build
+
+    # -- model -------------------------------------------------------------
+    def settings(self):
+        return read_json(self.store.data_dir / "settings.json", {}) or {}
+
+    def _save_settings(self, **fields):
+        s = self.settings()
+        s.update(fields)
+        write_json(self.store.data_dir / "settings.json", s)
+        return s
+
+    async def models(self):
+        """The models Crew offers, as [{id, name}], plus Conjure's default for new builds."""
+        try:
+            raw = await self.gateway.list_models()
+        except Exception as exc:  # signed out, or an older Crew: the picker shows Crew's default only
+            return {"models": [], "default": self.settings().get("model") or "", "error": str(exc)}
+        if isinstance(raw, dict):
+            raw = raw.get("models") or raw.get("data") or []
+        out = []
+        for m in raw if isinstance(raw, list) else []:
+            if isinstance(m, str):
+                out.append({"id": m, "name": m})
+            elif isinstance(m, dict):
+                mid = m.get("id") or m.get("model_id") or m.get("modelId") or m.get("value")
+                if mid:
+                    out.append({"id": str(mid), "name": str(m.get("name") or m.get("display_name") or m.get("label") or mid)})
+        return {"models": out, "default": self.settings().get("model") or ""}
+
+    def set_default_model(self, model):
+        if not isinstance(model, str) or len(model) > 200:
+            raise PipelineError("Pick a model from the list.", 400, "bad_model")
+        return {"default": self._save_settings(model=model.strip()).get("model", "")}
+
+    async def set_build_model(self, build_id, model):
+        """Switch the build's session to ``model`` and remember it for new builds."""
+        rec = self._get(build_id)
+        if not isinstance(model, str) or not model.strip() or len(model) > 200:
+            raise PipelineError("Pick a model from the list.", 400, "bad_model")
+        try:
+            await self.gateway.set_model(rec["slotKey"], model.strip())
+        except Exception as exc:
+            raise PipelineError(f"Crew did not switch the model: {exc}", 502, "model_refused")
+        self.set_default_model(model)
+        self.store.note(rec, f"Model set to {model.strip()}", model=model.strip())
+        return {"build": self.store.get(build_id)}
+
+    async def _apply_default_model(self, build):
+        model = self.settings().get("model")
+        if not model:
+            return
+        rec = self.store.get(build["id"])
+        try:
+            await self.gateway.set_model(build["slotKey"], model)
+            self.store.note(rec, f"Model set to {model}", model=model)
+        except Exception as exc:
+            self.store.note(rec, f"Could not set model {model}, so the session uses Crew's default: {exc}")
 
     async def _trust_session(self, build):
         """Start the build session in Trust mode so the Conjurer's reads and writes are not
@@ -184,13 +251,28 @@ class Pipeline:
 
     async def _plan(self, build_id, message):
         rec = self.store.get(build_id)
+        previous = rec.get("plan")  # kept so a reply answered only in chat still leaves a plan to approve
         self._clear(build_id, "plan.json", "signals/questions.json")
         self.dispatch(build_id, message)
         retried = False
+        nudged = False
         while True:
-            got = await self.wait_for(build_id, "plan.json", "signals/questions.json")
+            got = await self.wait_for(build_id, "plan.json", "signals/questions.json", turn_end=True)
             rec = self.store.get(build_id)
             if rec.get("status") == "cancelled":
+                return
+            if got == "turn_end":
+                if not nudged:
+                    nudged = True
+                    self.dispatch(build_id, messages.plan_missing())
+                    continue
+                if previous:
+                    write_json(self.build_dir(build_id) / "plan.json", previous)
+                    self.store.note(rec, "The Conjurer answered in chat without changing the plan; the last plan is back for approval",
+                                    status="waiting_user", plan=previous, questions=[])
+                else:
+                    self.store.note(rec, "The Conjurer ended its turn without writing a plan", status="failed",
+                                    failure="The Conjurer did not finish planning: it wrote no plan.json")
                 return
             if got is None:
                 self.store.note(rec, "The Conjurer did not finish planning in time", status="failed",

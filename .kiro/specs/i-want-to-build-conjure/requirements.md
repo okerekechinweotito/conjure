@@ -116,6 +116,10 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 3. THE builder view SHALL embed the build's chat session with the host's `ChatEmbed` component, so the user sees the agent's replies stream in, answers option chips, approves or rejects tool permissions, stops a turn and sends messages without leaving Conjure. It SHALL also offer an accent-colored "Open full chat" button.
 3a. WHILE the plan waits for the user, a message sent from the embedded chat SHALL go through Conjure's backend, so the plan stage picks up the answer. Each question SHALL offer a one-click "Use recommended" answer.
 3b. IF the host does not provide `ChatEmbed` THE builder view SHALL fall back to a read-only list of the latest messages.
+3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds.
+3d. WHEN the user replies while planning and the Conjurer ends its turn without writing `plan.json` or questions, THE SYSTEM SHALL nudge it once, then put the last plan back up for approval.
+3e. THE Conjure sidebar entry SHALL show a badge (`useNavBadge`) with the number of builds waiting for the user.
+3f. "Copy source" SHALL offer the system folder dialog and common folders, and copy into `<folder>/<app name>`.
 4. WHEN the user leaves the builder view and comes back THE SYSTEM SHALL show the same build at its current stage.
 5. THE user SHALL be able to cancel a running build; a cancelled build SHALL keep its files and SHALL NOT install anything.
 
@@ -279,13 +283,13 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 ### 16. Spellbook
 
-Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar to-do page, and the morning digest.
+Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar prompt vault, and the morning digest.
 
 **User story:** As a new user, I want ready-made app ideas, so that I can start a build in one click and see what Conjure can do.
 
 **Acceptance criteria:**
 
-1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells: `cobweb-sweeper`, `haunted-todo` and `graveyard-shift`.
+1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells: `cobweb-sweeper`, `whisper-vault` and `graveyard-shift`.
 2. EACH spell SHALL have a name, a one-line summary, a full description, and a set of ingredients.
 3. (Dropped with the cut to three spells: the spells no longer need to cover every Full ingredient.)
 4. WHEN the user picks a spell THE SYSTEM SHALL fill the incantation box and ingredients with the spell's values, and SHALL NOT start a build until the user clicks Plan.
@@ -347,7 +351,7 @@ The Skeleton Crew category asks for one lean code template shown through two dis
 
 **Acceptance criteria:**
 
-1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `graveyard-shift` (agent, cron, Command Bar row) and `haunted-todo` (UI page, Python backend, MCP server).
+1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `graveyard-shift` (agent, cron, Command Bar row) and `whisper-vault` (UI page, Python backend, MCP server).
 2. THIS spec SHALL NOT build the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.
 4. THE `.kiro/` directory SHALL be at the repo root and SHALL NOT be listed in `.gitignore`.

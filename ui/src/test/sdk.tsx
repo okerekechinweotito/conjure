@@ -1,8 +1,15 @@
 // Test stand-in for '@kirocrew/app-sdk'. Tests set `sdkState` to control the theme and capture calls.
-export const sdkState: { mode: string | undefined; navigated: string[]; notes: string[] } = {
+export const sdkState: { mode: string | undefined; navigated: string[]; notes: string[]; badge: number | null } = {
   mode: 'dark',
   navigated: [],
   notes: [],
+  badge: null,
+}
+
+export function useNavBadge() {
+  return (n: number) => {
+    sdkState.badge = n
+  }
 }
 
 export function useTheme() {
