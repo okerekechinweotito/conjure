@@ -26,10 +26,10 @@ describe('theme', () => {
     expect(offenders).toEqual([])
   })
 
-  it('animates only the ghost and turns it off for reduced motion', () => {
+  it('animates only progress (ghost float, stage spinner) and turns it off for reduced motion', () => {
     const css = readFileSync(join(SRC, 'theme.css'), 'utf8')
-    expect(css.match(/@keyframes/g)).toHaveLength(1)
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-ghost\[data-running='true'\] { animation: none; }/)
+    expect(css.match(/@keyframes/g)).toHaveLength(2)
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-ghost\[data-running='true'\] { animation: none; }\s*\.conjure \.cj-spin { animation: none; }/)
     expect(css).not.toMatch(/fade|opacity\s*:\s*0[;\s]/)
   })
 })

@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { ApiError, api } from './api'
+import { NAMES } from './names'
 import { ThemedLabel } from './ThemedLabel'
 import type { BuildEntry } from './types'
 import { UninstallDialog } from './UninstallDialog'
@@ -16,6 +18,8 @@ const STATUS_TEXT: Record<string, string> = {
   running: 'Working', waiting_user: 'Waiting for you', passed: 'Passed', failed: 'Failed',
   cancelled: 'Cancelled', installed: 'Installed',
 }
+
+const UNINSTALL_LABEL = `${NAMES.uninstall.themed} (${NAMES.uninstall.plain})`
 
 type Panel = { kind: 'change' | 'copy' | 'uninstall'; build: BuildEntry } | null
 
@@ -55,7 +59,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
       ) : (
         <ul className="cj-builds">
           {builds.map((b) => (
-            <li key={b.id} data-selected={selected === b.id}>
+            <li key={b.id} className="cj-card" data-selected={selected === b.id}>
               <button className="cj-build" aria-current={selected === b.id ? 'true' : undefined} onClick={() => onOpen(b.id)}>
                 <strong>{b.appName ?? b.id}</strong>
                 <span className="cj-muted cj-small">
@@ -63,25 +67,23 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
                   {b.version ? ` · ${b.version}` : ''}
                 </span>
               </button>
-              {selected === b.id && (
-                <div className="cj-row cj-small">
-                  {finished(b) && (
-                    <>
-                      <button className="cj-link" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
-                        Change this app
-                      </button>
-                      <button className="cj-link" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
-                        Copy source
-                      </button>
-                    </>
-                  )}
-                  {b.status !== 'removed' && b.status !== 'running' && b.appName && (
-                    <button className="cj-link cj-error" onClick={() => setPanel({ kind: 'uninstall', build: b })}>
-                      <ThemedLabel name="uninstall" />
+              <div className="cj-icons">
+                {finished(b) && (
+                  <>
+                    <button className="cj-icon" aria-label="Change this app" title="Change this app" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
+                      <Pencil size={14} aria-hidden="true" />
                     </button>
-                  )}
-                </div>
-              )}
+                    <button className="cj-icon" aria-label="Copy source" title="Copy source" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
+                      <Copy size={14} aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+                {b.status !== 'removed' && b.status !== 'running' && b.appName && (
+                  <button className="cj-icon cj-error" aria-label={UNINSTALL_LABEL} title={UNINSTALL_LABEL} onClick={() => setPanel({ kind: 'uninstall', build: b })}>
+                    <Trash2 size={14} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ul>

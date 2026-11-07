@@ -8,30 +8,21 @@ describe('BuilderPage', () => {
     document.body.innerHTML = ''
   })
 
-  it('picking a spell fills the form without starting a build', async () => {
-    const calls = mockFetch(BASE_ROUTES)
-    render(<BuilderPage />)
-    fireEvent.click(await screen.findByText('Graveyard Shift'))
-    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
-    expect(screen.getByRole('textbox')).toHaveValue('Every weekday at 7:00, an agent writes a digest.')
-    expect(screen.getByRole('checkbox', { name: /Agent/ })).toBeChecked()
-    expect(screen.getByRole('checkbox', { name: /Scheduled job/ })).toBeChecked()
-    expect(calls.some((c) => c.method === 'POST')).toBe(false)
-  })
-
-  it('the user can edit the filled values before planning', async () => {
+  it('has no Spellbook and plans with the picked parts on every OS', async () => {
     const calls = mockFetch({ ...BASE_ROUTES, 'POST /builds': { build: { id: 'b-1', status: 'running' } } })
     render(<BuilderPage />)
-    fireEvent.click(await screen.findByText('Graveyard Shift'))
-    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit parts' }))
+    expect(screen.queryByText('Graveyard Shift')).toBeNull()
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Agent/ }))
+    expect(screen.getByRole('checkbox', { name: 'Windows' })).toBeChecked()
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Weekends only' } })
-    fireEvent.click(screen.getByRole('checkbox', { name: /Scheduled job/ }))
     fireEvent.click(screen.getByRole('button', { name: /Divine/ }))
     await waitFor(() => expect(calls.find((c) => c.method === 'POST')).toBeTruthy())
-    const body = calls.find((c) => c.method === 'POST')!.body as { description: string; selections: { ingredients: string[] }; spellId: string }
+    const body = calls.find((c) => c.method === 'POST')!.body as { description: string; selections: { ingredients: string[]; os: string[] } }
     expect(body.description).toBe('Weekends only')
     expect(body.selections.ingredients).toEqual(['agent'])
-    expect(body.spellId).toBe('graveyard-shift')
+    expect(body.selections.os).toEqual(['macos', 'linux', 'windows'])
+    expect(calls.some((c) => c.path === '/spells')).toBe(false)
   })
 
   it('selecting a file-menu action selects the backend and says why', async () => {
@@ -46,8 +37,8 @@ describe('BuilderPage', () => {
   it('the Locked Cupboard starts closed with nothing ticked, and warns when used', async () => {
     mockFetch(BASE_ROUTES)
     const { container } = render(<BuilderPage />)
-    await screen.findByText('Graveyard Shift')
-    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit parts' }))
+    await screen.findByRole('checkbox', { name: /Agent/ })
     const details = container.querySelector('details')!
     expect(details.open).toBe(false)
     const box = screen.getByRole('checkbox', { name: /Self-managed app/ })
@@ -60,17 +51,17 @@ describe('BuilderPage', () => {
   it('hides the part picker behind a summary until Edit parts', async () => {
     mockFetch(BASE_ROUTES)
     render(<BuilderPage />)
-    await screen.findByText('Graveyard Shift')
-    expect(screen.getByText('Conjure decides')).toBeInTheDocument()
+    expect(await screen.findByText('Conjure decides')).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: /Agent/ })).toBeNull()
-    fireEvent.click(screen.getByText('Graveyard Shift'))
-    expect(screen.getByText(/Agent, Scheduled job/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Agent/ }))
+    expect(screen.queryByText('Conjure decides')).toBeNull()
   })
 
   it('allows planning with no selection', async () => {
     const calls = mockFetch({ ...BASE_ROUTES, 'POST /builds': { build: { id: 'b-2', status: 'running' } } })
     render(<BuilderPage />)
-    await screen.findByText('Graveyard Shift')
+    await screen.findByText('Conjure decides')
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Something spooky' } })
     fireEvent.click(screen.getByRole('button', { name: /Divine/ }))
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true))
@@ -82,7 +73,7 @@ describe('BuilderPage', () => {
       'POST /builds': { status: 409, json: { error: 'busy', code: 'busy', running: { id: 'b-9', appName: 'night-watch' } } },
     })
     render(<BuilderPage />)
-    await screen.findByText('Graveyard Shift')
+    await screen.findByText('Conjure decides')
     fireEvent.click(screen.getByRole('button', { name: /Divine/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent('busy with night-watch')
   })

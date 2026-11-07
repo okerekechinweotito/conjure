@@ -396,7 +396,8 @@ Components: `Kitchen` (page), `Spellbook`, `Ingredients`, `LockedCupboard`, `Inc
 | `--cj-surface` | `#1C1822` | `#E8DCC6` |
 | `--cj-text` | `#F3EDE4` bone | `#1A1420` |
 | `--cj-muted` | `#B9AFC2` | `#4A3F55` |
-| `--cj-accent` | `#34D399` emerald | `#065F46` (emerald-700 `#047857` was under 4.5:1 on the light surface) |
+| `--cj-accent` | `#3A834A` Kiro emerald (filled buttons, white text 4.64:1) | `#3A834A` |
+| `--cj-accentText` | `#5DBB6F` | `#2A6236` (green as text; `#3A834A` is under 4.5:1 on both pages) |
 | `--cj-warn` | `#F5C451` amber | `#6E4B00` |
 | `--cj-ghost` | `#7CFFB2` | `#1B6E44` |
 | `--cj-bruise` | `#B48CF2` | `#5B2E9E` |

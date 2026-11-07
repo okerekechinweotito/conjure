@@ -123,7 +123,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
       {view.findings && !planning && (!finished || view.findings.findings.length > 0) && (
         <Findings findings={view.findings.findings} round={view.findings.round} />
       )}
-      {view.report && <ReportView report={view.report} />}
+      {view.report && <ReportView report={view.report} pact={view.pact} />}
     </div>
     <ChatThread
       buildId={b.id}

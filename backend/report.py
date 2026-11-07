@@ -12,20 +12,23 @@ from .store import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# The publishing checklist from docs/crew/apps/publishing.md, each item with the Pact rules
+# that prove it. "ALL" means "no error findings at all"; an empty list means only a person can judge it.
 CHECKLIST = [
-    "`app.json` passes validation",
-    "`name` is kebab-case, globally unique, descriptive",
-    "`version` follows semver",
-    "`displayName` and `description` are clear and concise",
-    "`author` is set",
-    "`tags` help with discovery",
-    "`permissions` are minimal",
-    "UI bundle is built and committed (`ui/dist/`)",
-    "Agent JSON files are valid",
-    "Skill `SKILL.md` files have proper front matter",
-    "`README.md` explains what the app does and how to use it",
-    "`setup.onInstall`, if any, is tested on a clean machine",
+    ("`app.json` passes validation", ["ALL"]),
+    ("`name` is kebab-case, globally unique, descriptive", ["MAN-002"]),
+    ("`version` follows semver", ["MAN-003"]),
+    ("`displayName` and `description` are clear and concise", []),
+    ("`author` is set", ["MAN-004"]),
+    ("`tags` help with discovery", ["MAN-006"]),
+    ("`permissions` are minimal", ["PERM-001", "PERM-002"]),
+    ("UI bundle is built and committed (`ui/dist/`)", ["PKG-002"]),
+    ("Agent JSON files are valid", ["AGENT-001"]),
+    ("Skill `SKILL.md` files have proper front matter", ["SKILL-001"]),
+    ("`README.md` explains what the app does and how to use it", ["DOC-002"]),
+    ("`setup.onInstall`, if any, is tested on a clean machine", []),
 ]
+ICONS = {"pass": "✅", "fail": "❌", "warning": "⚠️", "not run": "⏸", "reviewed by the Conjurer": "👀", "not applicable": "–"}
 MANUAL_TESTS = {
     "self-managed": "Start your own program and confirm it calls POST /api/apps/register and appears in Apps → Library.",
     "client-install": "Run the clientInstall.shell command on the target machine and confirm postInstall succeeds.",
@@ -58,6 +61,28 @@ def rule_results(rules, findings, used_ingredients, ran):
     return out
 
 
+def checklist(results, ran):
+    """Tick each publishing item the Pact proved; leave judgement items for the owner."""
+    by_id = {r["id"]: res for r, res, _ in results}
+    any_error = any(res == "fail" for _, res, _ in results)
+    out = []
+    for text, ids in CHECKLIST:
+        if not ids:
+            out.append(f"- [ ] {text} (check this yourself)")
+            continue
+        if ids == ["ALL"]:
+            states = ["fail" if any_error else ("pass" if ran else "not run")]
+        else:
+            states = [by_id.get(i, "not run") for i in ids]
+        if all(s == "not applicable" for s in states):
+            out.append(f"- n/a {text} (the app has none)")
+        elif all(s in ("pass", "not applicable") for s in states):
+            out.append(f"- [x] {text}")
+        else:
+            out.append(f"- [ ] {text} ({', '.join(sorted(set(states)))})")
+    return out
+
+
 def _md_escape(s):
     return str(s).replace("|", "\\|").replace("\n", " ")
 
@@ -74,6 +99,13 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
               f"- **Build:** `{build['id']}`, fix rounds used: {build.get('fixRound', 0)} of 3", ""]
     if build.get("failure"):
         lines += [f"> Stopped: {build['failure']}", ""]
+
+    src = build.get("sourcePath") or f"~/.kiro/crew/apps/conjure/data/apps/{name}"
+    lines += ["## Install", "",
+              "Crew lets only you, the owner, install apps. In the dashboard: **Apps → Discover → Sources** (gear) → "
+              f"**Install from a local directory** → `{src}`, then enable it in **Apps → Library** and accept the trust dialog.",
+              "", "Or, in a terminal on the Crew host:", "", "```bash",
+              f"kirocrew app install {src}", f"kirocrew app enable {name}", f"kirocrew app dev {name}   # optional: live reload", "```", ""]
 
     lines += ["## What was built", "", "| Part | Plan label | Check level | What it does |", "|---|---|---|---|"]
     for c in contribs:
@@ -111,25 +143,27 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
     lines += [f"- {_md_escape(a)}" for a in actions] or ["Nothing."]
     lines.append("")
 
+    results = rule_results(rules, findings, used, ran)
+    applicable = [x for x in results if x[1] != "not applicable"]
+    # Failures first, then warnings, then the rest, so the rows that need you are on top.
+    order = {"fail": 0, "warning": 1, "not run": 2, "reviewed by the Conjurer": 3, "pass": 4}
+    applicable.sort(key=lambda x: order.get(x[1], 5))
     lines += ["## Checks against the Pact", "", "| Rule | Result | Rule text | Source |", "|---|---|---|---|"]
-    for r, result, fs in rule_results(rules, findings, used, ran):
-        lines.append(f"| {r['id']} | {result} | {_md_escape(r['statement'])} | `{r['source']}` |")
+    for r, result, fs in applicable:
+        lines.append(f"| {r['id']} | {ICONS.get(result, '')} {result} | {_md_escape(r['statement'])} | `{r['source']}` |")
         for f in fs:
             lines.append(f"|  | ↳ {f['severity']} | {_md_escape(f['path'])}: {_md_escape(f['message'])} | |")
+    skipped = len(results) - len(applicable)
+    if skipped:
+        lines += ["", f"{skipped} more rules do not apply to this app's parts."]
     lines.append("")
-
-    src = build.get("sourcePath") or f"~/.kiro/crew/apps/conjure/data/apps/{name}"
-    lines += ["## Install", "",
-              "Crew lets only you, the owner, install apps. In the dashboard: **Apps → Discover → Sources** (gear) → "
-              f"**Install from a local directory** → `{src}`, then enable it in **Apps → Library** and accept the trust dialog.",
-              "", "Or, in a terminal on the Crew host:", "", "```bash",
-              f"kirocrew app install {src}", f"kirocrew app enable {name}", f"kirocrew app dev {name}   # optional: live reload", "```", ""]
 
     entry = {"name": name, "gitUrl": f"https://github.com/<you>/{name}", "branch": "main"}
     lines += ["## Publish to the App Store", "",
               "Push the app to its own git repo, then add this entry to `src/kiro_crew/apps/app-registry.json` in the Crew repo and open a pull request:",
-              "", "```json", json.dumps([entry], indent=2), "```", "", "Checklist (from `docs/crew/apps/publishing.md`):", ""]
-    lines += [f"- [ ] {c}" for c in CHECKLIST]
+              "", "```json", json.dumps([entry], indent=2), "```", "",
+              "Checklist before you publish (from `docs/crew/apps/publishing.md`). Ticked items were proved by the Pact:", ""]
+    lines += checklist(results, ran)
     lines.append("")
     return "\n".join(lines)
 

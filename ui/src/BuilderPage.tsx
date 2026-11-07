@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Ghost, Plus } from 'lucide-react'
 import { useTheme } from '@kirocrew/app-sdk'
-import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
+import { ApiError, api, type DocsStatus, type Ingredient, type Selections } from './api'
 import { DescriptionBox } from './DescriptionBox'
 import { Ingredients } from './Ingredients'
-import { withNeeds } from './needs'
-import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
 import { cssVars, resolveMode } from './tokens'
 import type { BuildEntry } from './types'
 // Inlined so the single ESM bundle carries its own styles (the host loads only index.mjs).
 import themeCss from './theme.css?inline'
 
-const EMPTY: Selections = { ingredients: [], backendRuntime: 'python', os: ['macos', 'linux'], lifecycle: 'gateway', letConjureDecide: true }
+const EMPTY: Selections = { ingredients: [], backendRuntime: 'python', os: ['macos', 'linux', 'windows'], lifecycle: 'gateway', letConjureDecide: true }
 
 export interface BuilderSlots {
   // The live build view fills the middle and right panes; the past-builds list fills the left pane.
@@ -29,13 +27,11 @@ export function partsSummary(sel: Selections, all: Ingredient[]): string {
 export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const mode = resolveMode(useTheme()?.mode)
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
-  const [spells, setSpells] = useState<Spell[]>([])
   const [docs, setDocs] = useState<DocsStatus | null>(null)
   const [builds, setBuilds] = useState<BuildEntry[]>([])
   const [selections, setSelections] = useState<Selections>(EMPTY)
   const [added, setAdded] = useState<Record<string, string>>({})
   const [description, setDescription] = useState('')
-  const [spellId, setSpellId] = useState<string | null>(null)
   const [current, setCurrent] = useState<string | null>(null)
   const [editParts, setEditParts] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -51,7 +47,6 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
 
   useEffect(() => {
     api.get<{ ingredients: Ingredient[] }>('/ingredients').then((r) => setIngredients(r.ingredients ?? [])).catch(() => setError('Could not load the app parts.'))
-    api.get<{ spells: Spell[] }>('/spells').then((r) => setSpells(r.spells ?? [])).catch(() => undefined)
     api.get<DocsStatus>('/docs/status').then(setDocs).catch(() => undefined)
     // On first load, reopen a build that is still going.
     refreshBuilds()
@@ -62,26 +57,11 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       .catch(() => undefined)
   }, [refreshBuilds])
 
-  function pick(spell: Spell) {
-    const res = withNeeds(spell.ingredients, ingredients)
-    setDescription(spell.description)
-    setSelections({
-      ...EMPTY,
-      letConjureDecide: false,
-      ingredients: res.ids,
-      backendRuntime: spell.options.backendRuntime ?? 'python',
-      os: spell.options.os ?? EMPTY.os,
-    })
-    setAdded(res.added)
-    setSpellId(spell.id)
-    setError(null)
-  }
-
   async function plan() {
     setError(null)
     setStarting(true)
     try {
-      const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId })
+      const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId: null })
       setCurrent(r.build.id)
       setEditParts(false)
       await refreshBuilds()
@@ -118,7 +98,6 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
             {editParts ? 'Hide parts' : 'Edit parts'}
           </button>
         </div>
-        <StarterIdeas spells={spells} onPick={pick} picked={spellId} />
       </DescriptionBox>
       {editParts && (
         <Ingredients

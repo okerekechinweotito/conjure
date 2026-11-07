@@ -18,29 +18,31 @@ def test_unchecked_parts_never_shown_as_passed():
     assert "## Unchecked parts: test these yourself" in text
     assert "**Self-managed app** (unchecked)" in text
     assert "not fully checked" in text
-    row = [l for l in text.splitlines() if l.startswith("| SETUP-002 ")][0]
-    assert "reviewed by the Conjurer" in row or "not applicable" in row
-    assert "| pass |" not in row
+    rows = [l for l in text.splitlines() if l.startswith("| SETUP-002 ")]
+    assert all("pass" not in r for r in rows)
 
 
 def test_failed_rule_and_finding_rows():
     f = [{"rule": "MAN-002", "severity": "error", "path": "app.json", "message": "bad name"}]
     text = report.render(dict(BUILD, status="failed", failure="1 error(s) remain"), GOOD_PLAN, f, RULES)
-    assert re.search(r"^\| MAN-002 \| fail \|", text, re.M)
+    assert re.search(r"^\| MAN-002 \| ❌ fail \|", text, re.M)
     assert "↳ error | app.json: bad name" in text
     assert "> Stopped: 1 error(s) remain" in text
 
 
 def test_not_run_when_checks_never_ran():
     text = report.render(dict(BUILD, status="cancelled"), GOOD_PLAN, [], RULES, ran=False)
-    assert re.search(r"^\| MAN-001 \| not run \|", text, re.M)
+    assert re.search(r"^\| MAN-001 \| ⏸ not run \|", text, re.M)
 
 
 def test_registry_entry_matches_app_name():
     text = report.render(BUILD, GOOD_PLAN, [], RULES)
     entry = json.loads(text.split("```json\n", 1)[1].split("```", 1)[0])
     assert entry[0]["name"] == "night-watch" and set(entry[0]) == {"name", "gitUrl", "branch"}
-    assert "- [ ] `permissions` are minimal" in text
+    assert "- [x] `permissions` are minimal" in text
+    assert "- [ ] `displayName` and `description` are clear and concise (check this yourself)" in text
+    assert text.index("## Install") < text.index("## What was built") < text.index("## Checks against the Pact")
+    assert "| MAN-001 | ✅ pass |" in text and "| CRON-001 |" not in text
 
 
 def test_differences_and_actions():

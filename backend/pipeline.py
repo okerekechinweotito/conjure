@@ -271,8 +271,15 @@ class Pipeline:
         elif (bdir / "CONJURE_REPORT.md").exists():
             report = (bdir / "CONJURE_REPORT.md").read_text()
         from .install import view_extras
+        from . import report as report_mod
 
-        return {"build": rec, "findings": findings, "report": report, **view_extras(rec)}
+        pact = None
+        if report is not None:
+            used = [c["ingredient"] for c in (rec.get("plan") or {}).get("contributions", []) if c.get("label") != "not built"]
+            rows = report_mod.rule_results(report_mod.load_rules(), (findings or {}).get("findings", []), used, findings is not None)
+            pact = [{"id": r["id"], "result": res, "statement": r["statement"], "source": r["source"],
+                     "findings": fs} for r, res, fs in rows]
+        return {"build": rec, "findings": findings, "report": report, "pact": pact, **view_extras(rec)}
 
     # -- approve ------------------------------------------------------------
     async def approve(self, build_id, rename=None, as_new_version=False):

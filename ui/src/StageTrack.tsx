@@ -1,4 +1,5 @@
-import { Ghost } from 'lucide-react'
+import { Fragment } from 'react'
+import { ChevronRight, Ghost, LoaderCircle } from 'lucide-react'
 import { STAGES } from './names'
 import { ThemedLabel } from './ThemedLabel'
 import type { Build } from './types'
@@ -12,6 +13,13 @@ export function stageState(build: Build, index: number): 'done' | 'current' | 'f
   return 'current'
 }
 
+// The arrow before stage `index`: green once that stage is reached, a spinner while it runs, grey before.
+export function arrowState(build: Build, index: number): 'reached' | 'working' | 'todo' {
+  const s = stageState(build, index)
+  if (s === 'current' && build.status === 'running') return 'working'
+  return s === 'todo' ? 'todo' : 'reached'
+}
+
 export function StageTrack({ build }: { build: Build }) {
   const running = build.status === 'running'
   return (
@@ -20,11 +28,23 @@ export function StageTrack({ build }: { build: Build }) {
         <Ghost size={22} />
       </span>
       <ol className="cj-stages">
-        {STAGES.map((s, i) => (
-          <li key={s.id} className="cj-stage" data-state={stageState(build, i)} aria-current={stageState(build, i) === 'current' ? 'step' : undefined}>
-            <ThemedLabel themed={s.themed} plain={s.plain} />
-          </li>
-        ))}
+        {STAGES.map((s, i) => {
+          const state = stageState(build, i)
+          const arrow = i > 0 ? arrowState(build, i) : null
+          return (
+            <Fragment key={s.id}>
+              {arrow && (
+                <li className="cj-arrow" data-state={arrow} aria-hidden="true">
+                  {arrow === 'working' ? <LoaderCircle size={16} className="cj-spin" /> : <ChevronRight size={16} />}
+                </li>
+              )}
+              <li className="cj-stage cj-with-icon" data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
+                {i === 0 && state === 'current' && running && <LoaderCircle size={14} className="cj-spin" aria-hidden="true" />}
+                <ThemedLabel themed={s.themed} plain={s.plain} />
+              </li>
+            </Fragment>
+          )
+        })}
       </ol>
       {build.stage === 'fix' && <span className="cj-warn">Fix round {build.fixRound} of 3</span>}
     </div>

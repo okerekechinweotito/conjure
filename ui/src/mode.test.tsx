@@ -24,7 +24,7 @@ describe('theme mode from the host', () => {
     sdkState.mode = 'ocean-light'
     mockFetch(BASE_ROUTES)
     const { container } = render(<BuilderPage />)
-    expect(await screen.findByText('Graveyard Shift')).toBeInTheDocument()
+    expect(await screen.findByText('Conjure decides')).toBeInTheDocument()
     expect(container.querySelector('.conjure')).toHaveAttribute('data-mode', 'light')
   })
 

@@ -58,4 +58,13 @@ export interface BuildView {
   build: Build
   findings: { round: number; findings: Finding[] } | null
   report: string | null
+  pact?: PactRow[] | null
+}
+
+export interface PactRow {
+  id: string
+  result: string
+  statement: string
+  source: string
+  findings: Finding[]
 }

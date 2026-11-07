@@ -57,7 +57,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 1. WHEN Conjure is enabled THE SYSTEM SHALL show a "Conjure" entry with an icon in the dashboard sidebar.
 2. WHEN the user clicks the entry THE SYSTEM SHALL open the builder view.
 3. THE builder view SHALL fit the page without page scrolling, in three panes: past builds with a "New app" button on the left, the current stage in the middle, and the build chat on the right. Each pane scrolls on its own when its content is long.
-3a. WHEN no build is open THE middle pane SHALL show the description box, a parts summary with an "Edit parts" button, the Spellbook as one-line chips, and the "Plan" button.
+3a. WHEN no build is open THE middle pane SHALL show the description box, a parts summary with an "Edit parts" button, and the "Plan" button.
 3b. WHEN a build is open THE middle pane SHALL show the stage track and only the card for the current stage: the plan while planning, findings while checking or fixing, and the install panel with the report (collapsed) once it passed.
 4. THE SYSTEM SHALL also add a Command Bar row "New Conjure app" that opens the builder view.
 5. THE builder view SHALL follow the active dashboard theme by using the `@kirocrew/app-sdk/ui` components and theme hook.
@@ -69,7 +69,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 **Acceptance criteria:**
 
 1. THE part picker SHALL list every contribution type in the Scope table, each with a one-line explanation and its verification level.
-2. THE part picker SHALL offer these options: backend runtime (Python or Node), supported OS (`macos`, `linux`, `windows`), and lifecycle mode (Crew-managed or self-managed).
+2. THE part picker SHALL offer these options: backend runtime (Python or Node), supported OS (`macos`, `linux`, `windows`, all ticked by default), and lifecycle mode (Crew-managed or self-managed).
 3. WHEN the user selects a part that needs another part (for example a file-menu action needs a backend, a panel tab needs a UI build) THE SYSTEM SHALL select the needed part too and say why.
 4. THE part picker SHALL show the three Unchecked parts in a separate "Advanced" group that is collapsed and has nothing selected by default.
 5. EVERY part in the Advanced group SHALL carry a "not fully checked" tag with a one-line reason.
@@ -77,7 +77,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 7. THE planner SHALL NOT add an Advanced part on its own; it SHALL only suggest one in the plan for the user to accept.
 8. THE part picker SHALL offer a "Let Conjure decide" choice that leaves part selection to the planner.
 9. THE user SHALL be able to submit a description with any selection, including none.
-10. THE part picker SHALL start hidden behind the parts summary, with "Let Conjure decide" on. Picking a Spellbook idea or opening "Edit parts" SHALL show the chosen parts in the summary.
+10. THE part picker SHALL start hidden behind the parts summary, with "Let Conjure decide" on. Ticking parts under "Edit parts" SHALL show the chosen parts in the summary.
 
 ### 3. Describe the app and approve a plan
 
@@ -184,7 +184,8 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 2. THE build report SHALL list: what was built and its verification level, what was not built and why, each rule with pass / fail / warning, actions the user must take (for example credentials to supply), and the install commands.
 3. THE build report SHALL name any feature that differs from what the user asked for and explain the difference.
 4. WHEN the app has an Unchecked part THE build report SHALL mark it "unchecked" and list the manual tests the user must run, and SHALL NOT count it as passed.
-5. THE build report SHALL include a ready-to-paste App Store registry entry and the publishing checklist from the docs.
+5. THE build report SHALL include a ready-to-paste App Store registry entry and the publishing checklist from the docs. Checklist items a Pact rule proves SHALL be ticked when that rule passed; items only a person can judge SHALL stay unticked and say so.
+6. THE build report SHALL put the install steps first, right after the result. In the builder view the Pact checks SHALL show passes with green check marks, failures first, at most 3 rows until "View more", and the not-applicable rules folded under one "Not applicable" toggle.
 
 ### 11. Install and run
 
@@ -276,7 +277,9 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 4. WHEN the maintainer runs the hook report command THE SYSTEM SHALL print, for each hook: the run count, last run time, and pass / fail counts, and SHALL list any hook with zero runs as "never fired".
 5. IF a hook fails to write its log line THEN the hook SHALL still finish its own job and print a warning.
 
-### 16. Spellbook
+### 16. Spellbook (removed)
+
+Removed from the builder view at the owner's request (2026-11-07): the description box alone is simpler. The `spells/` files and `/api/spells` route stay for now but nothing shows them. The criteria below are kept for history.
 
 **User story:** As a new user, I want ready-made app ideas, so that I can start a build in one click and see what Conjure can do.
 
@@ -329,7 +332,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 2. EVERY themed label in the UI SHALL show its plain name next to it or in a tooltip, so a new user always knows what a control does.
 3. Code identifiers, file names (except the report heading), CLI commands, rule ids and error messages SHALL use plain names.
-4. THE builder view SHALL use a Halloween palette (night black, emerald accent to match Kiro's emerald theme, ghost green, bruise purple, amber for warnings) with a dark and a light variant that follows the dashboard mode from `useTheme()`.
+4. THE builder view SHALL use a Halloween palette (night black, Kiro emerald `#3A834A` for filled buttons with white text, a lighter green for text on the page, ghost green, bruise purple, amber for warnings) with a dark and a light variant that follows the dashboard mode from `useTheme()`.
 5. EVERY text and control in both variants SHALL meet WCAG AA contrast (4.5:1 for body text, 3:1 for large text and icons).
 6. THE builder view SHALL use flat colors, not gradients.
 7. Motion SHALL appear only where it shows progress (for example the ghost in Conjure floats while a build runs and stops when it ends), and SHALL be off when the user's system asks for reduced motion.
