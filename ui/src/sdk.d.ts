@@ -9,6 +9,20 @@ declare module '@kirocrew/app-sdk' {
   export function useNavigate(): (path: string) => void
   export function useNotify(): (text: string, opts?: { kind?: 'info' | 'success' | 'error' }) => void
   export function useAppInfo(): { name: string; version: string }
+  // The host's embedded chat (exported at runtime by the dashboard; not in the public docs yet).
+  // It may be missing on an older host, so callers check it before rendering.
+  export interface ChatEmbedProps {
+    slotKey: string
+    agent?: string
+    placeholder?: string
+    frameless?: boolean
+    startAtBottom?: boolean
+    onSend?: (text: string, meta?: Record<string, unknown>) => Promise<void>
+    aboveComposer?: import('react').ReactNode
+    composerMaxHeight?: number
+    hide?: Array<'attach' | 'stop' | 'header' | 'toolDetails' | 'queue' | 'followUps'>
+  }
+  export const ChatEmbed: import('react').ComponentType<ChatEmbedProps> | undefined
 }
 
 declare module '@kirocrew/app-sdk/ui' {

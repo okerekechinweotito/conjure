@@ -113,7 +113,9 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 1. WHILE a build runs THE builder view SHALL show the current stage: Plan, Generate, Check, Fix, Report, Install.
 2. WHILE a build runs THE builder view SHALL show the latest validator findings and the fix round number.
-3. THE builder view SHALL link to the build's chat session so the user can read the full transcript.
+3. THE builder view SHALL embed the build's chat session with the host's `ChatEmbed` component, so the user sees the agent's replies stream in, answers option chips, approves or rejects tool permissions, stops a turn and sends messages without leaving Conjure. It SHALL also offer an accent-colored "Open full chat" button.
+3a. WHILE the plan waits for the user, a message sent from the embedded chat SHALL go through Conjure's backend, so the plan stage picks up the answer. Each question SHALL offer a one-click "Use recommended" answer.
+3b. IF the host does not provide `ChatEmbed` THE builder view SHALL fall back to a read-only list of the latest messages.
 4. WHEN the user leaves the builder view and comes back THE SYSTEM SHALL show the same build at its current stage.
 5. THE user SHALL be able to cancel a running build; a cancelled build SHALL keep its files and SHALL NOT install anything.
 
@@ -327,7 +329,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 2. EVERY themed label in the UI SHALL show its plain name next to it or in a tooltip, so a new user always knows what a control does.
 3. Code identifiers, file names (except the report heading), CLI commands, rule ids and error messages SHALL use plain names.
-4. THE builder view SHALL use a Halloween palette (night black, pumpkin orange, ghost green, bruise purple) with a dark and a light variant that follows the dashboard mode from `useTheme()`.
+4. THE builder view SHALL use a Halloween palette (night black, emerald accent to match Kiro's emerald theme, ghost green, bruise purple, amber for warnings) with a dark and a light variant that follows the dashboard mode from `useTheme()`.
 5. EVERY text and control in both variants SHALL meet WCAG AA contrast (4.5:1 for body text, 3:1 for large text and icons).
 6. THE builder view SHALL use flat colors, not gradients.
 7. Motion SHALL appear only where it shows progress (for example the ghost in Conjure floats while a build runs and stops when it ends), and SHALL be off when the user's system asks for reduced motion.

@@ -21,6 +21,17 @@ export function useNotify() {
   }
 }
 
+// Stand-in for the host's ChatEmbed: shows the slot and whatever sits above the composer,
+// and sends through onSend like the real one does when a host passes it.
+export function ChatEmbed(props: { slotKey: string; aboveComposer?: unknown; onSend?: (t: string) => Promise<void> }) {
+  return (
+    <div data-testid="chat-embed" data-slot={props.slotKey}>
+      {props.aboveComposer as never}
+      <button onClick={() => props.onSend?.('typed in embed')}>Embed send</button>
+    </div>
+  )
+}
+
 export function useAppInfo() {
   return { name: 'conjure', version: '0.1.0' }
 }

@@ -7,7 +7,8 @@ export const PALETTE: Record<Mode, Record<string, string>> = {
     surface: '#1C1822',
     text: '#F3EDE4', // bone
     muted: '#B9AFC2',
-    pumpkin: '#FF8A2B',
+    accent: '#34D399', // emerald, matches Kiro's emerald theme
+    warn: '#F5C451', // amber
     ghost: '#7CFFB2',
     bruise: '#B48CF2',
     danger: '#FF6B6B',
@@ -18,7 +19,8 @@ export const PALETTE: Record<Mode, Record<string, string>> = {
     surface: '#E8DCC6',
     text: '#1A1420',
     muted: '#4A3F55',
-    pumpkin: '#963B00',
+    accent: '#065F46',
+    warn: '#6E4B00',
     ghost: '#1B6E44',
     bruise: '#5B2E9E',
     danger: '#A11A1A',
@@ -32,14 +34,16 @@ export const PAIRS: Array<[string, string, number]> = [
   ['text', 'surface', 4.5],
   ['muted', 'bg', 4.5],
   ['muted', 'surface', 4.5],
-  ['pumpkin', 'bg', 4.5],
-  ['pumpkin', 'surface', 4.5],
+  ['accent', 'bg', 4.5],
+  ['warn', 'bg', 4.5],
+  ['warn', 'surface', 4.5],
+  ['accent', 'surface', 4.5],
   ['ghost', 'bg', 4.5],
   ['ghost', 'surface', 4.5],
   ['bruise', 'bg', 4.5],
   ['danger', 'bg', 4.5],
   ['danger', 'surface', 4.5],
-  ['bg', 'pumpkin', 4.5], // button text on pumpkin buttons
+  ['bg', 'accent', 4.5], // button text on accent buttons
 ]
 
 function channel(c: number) {

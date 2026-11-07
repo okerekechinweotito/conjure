@@ -121,13 +121,22 @@ describe('BuildView', () => {
     vi.useRealTimers()
   })
 
-  it('shows questions and sends a reply', async () => {
+  it('shows questions with a one-click recommended answer', async () => {
     const q = build({ plan: null, questions: [{ question: 'Which days?', recommended: 'Weekdays' }] })
     const calls = mockFetch({ ...MSGS, 'GET /builds/b-1': view(q), 'POST /builds/b-1/messages': { build: build({ status: 'running' }) } })
     render(<BuildView buildId="b-1" onChanged={() => undefined} />)
     expect(await screen.findByText('Which days?')).toBeInTheDocument()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Reply' }), { target: { value: 'Weekdays' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use recommended: Weekdays' }))
     await waitFor(() => expect(calls.find((c) => c.path === '/builds/b-1/messages' && c.method === 'POST')?.body).toEqual({ text: 'Weekdays' }))
+  })
+
+  it('embeds the build chat and routes planning replies through Conjure', async () => {
+    const calls = mockFetch({ ...MSGS, 'GET /builds/b-1': view(build()), 'POST /builds/b-1/messages': { build: build({ status: 'running' }) } })
+    render(<BuildView buildId="b-1" onChanged={() => undefined} />)
+    expect(await screen.findByTestId('chat-embed')).toHaveAttribute('data-slot', 'conjure-b-1')
+    fireEvent.click(screen.getByRole('button', { name: 'Embed send' }))
+    await waitFor(() => expect(calls.find((c) => c.path === '/builds/b-1/messages')?.body).toEqual({ text: 'typed in embed' }))
+    fireEvent.click(screen.getByRole('button', { name: /Open full chat/ }))
+    expect(sdkState.navigated).toEqual(['/chat?sid=conjure-b-1'])
   })
 })

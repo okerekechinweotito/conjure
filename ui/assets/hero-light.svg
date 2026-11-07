@@ -2,14 +2,14 @@
   <rect width="1200" height="675" fill="#F3EBDD"/>
   <circle cx="1040" cy="120" r="70" fill="#1A1420"/>
   <circle cx="1068" cy="104" r="62" fill="#F3EBDD"/>
-  <circle cx="560" cy="150" r="14" fill="#963B00"/>
+  <circle cx="560" cy="150" r="14" fill="#065F46"/>
   <circle cx="120" cy="200" r="10" fill="#5B2E9E"/>
   <circle cx="530" cy="250" r="8" fill="#5B2E9E"/>
   <path d="M190 330 A150 150 0 0 1 490 330 V540 L440 500 L390 540 L340 500 L290 540 L240 500 L190 540 Z" fill="#1B6E44"/>
   <circle cx="285" cy="330" r="24" fill="#F3EBDD"/>
   <circle cx="395" cy="330" r="24" fill="#F3EBDD"/>
   <circle cx="340" cy="395" r="16" fill="#F3EBDD"/>
-  <text x="620" y="330" font-family="Georgia, serif" font-size="110" font-weight="700" fill="#963B00">Conjure</text>
+  <text x="620" y="330" font-family="Georgia, serif" font-size="110" font-weight="700" fill="#065F46">Conjure</text>
   <text x="624" y="400" font-family="Inter, Arial, sans-serif" font-size="34" fill="#1A1420">Describe a Crew app. It gets built,</text>
   <text x="624" y="446" font-family="Inter, Arial, sans-serif" font-size="34" fill="#1A1420">checked against the docs, and installed.</text>
 </svg>

@@ -396,12 +396,15 @@ Components: `Kitchen` (page), `Spellbook`, `Ingredients`, `LockedCupboard`, `Inc
 | `--cj-surface` | `#1C1822` | `#E8DCC6` |
 | `--cj-text` | `#F3EDE4` bone | `#1A1420` |
 | `--cj-muted` | `#B9AFC2` | `#4A3F55` |
-| `--cj-pumpkin` | `#FF8A2B` | `#963B00` (darkened from `#A84300`, which was 4.47:1 on the light surface) |
+| `--cj-accent` | `#34D399` emerald | `#065F46` (emerald-700 `#047857` was under 4.5:1 on the light surface) |
+| `--cj-warn` | `#F5C451` amber | `#6E4B00` |
 | `--cj-ghost` | `#7CFFB2` | `#1B6E44` |
 | `--cj-bruise` | `#B48CF2` | `#5B2E9E` |
 | `--cj-danger` | `#FF6B6B` | `#A11A1A` |
 
 Flat fills only; no `linear-gradient` or `radial-gradient` (a unit test greps the CSS). The only animation is `@keyframes cj-bubble` on the cauldron icon in `StageTrack`, applied only while `status === "running"`, and disabled under `@media (prefers-reduced-motion: reduce)`. No fade-ins.
+
+**Chat pane.** The right pane mounts the host's `ChatEmbed` (exported by `@kirocrew/app-sdk` at runtime, not in the public docs) on the build's slot `conjure-<build id>`. It reads `GET /api/chat/slots/<slot>` through the app's API client, which `permissions.api: ["/api/chat"]` already allows, and it brings streaming, tool approvals, `[OPTIONS]` chips and Stop. While the plan waits for the user, its `onSend` posts to Conjure's `/builds/<id>/messages` so the pipeline sees the answer; otherwise ChatEmbed sends directly. The questions file shows above the composer with "Use recommended" buttons. If the host has no `ChatEmbed`, `ChatThread` shows the last messages read-only.
 
 Art: the sidebar and Library show `iconPath` / `iconPathDark` as plain images (Crew's `glyphAllowed` gate lets only built-in apps use named line glyphs, and a manifest `iconPath` outranks `ui.pages[].icon`), so Conjure ships `icon.png` (dark ink) and `icon-dark.png` (light ink), both transparent line ghosts 512×512, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
 

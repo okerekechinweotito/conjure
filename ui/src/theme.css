@@ -25,6 +25,15 @@
 .conjure .cj-rail, .conjure .cj-main, .conjure .cj-chat { min-height: 0; overflow-y: auto; }
 .conjure .cj-chat { display: flex; flex-direction: column; gap: 10px; }
 .conjure .cj-messages { flex: 1; min-height: 0; overflow-y: auto; list-style: none; padding: 0; margin: 0; }
+.conjure .cj-chat { padding: 10px; overflow: hidden; }
+/* The host chat brings its own scroller and composer; give it the rest of the pane. */
+.conjure .cj-embed { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.conjure .cj-embed > * { flex: 1; min-height: 0; }
+.conjure .cj-questions { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px; }
+.conjure .cj-question { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.conjure .cj-bubble { border: 1px solid var(--cj-border); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; }
+.conjure .cj-bubble-user { align-self: flex-end; background: var(--cj-bg); color: var(--cj-muted); }
+.conjure button.cj-primary.cj-small { padding: 5px 10px; }
 @media (max-width: 900px) {
   .conjure { height: auto; }
   .conjure .cj-shell { grid-template-columns: 1fr; }
@@ -93,7 +102,7 @@
 .conjure .cj-stack { display: flex; flex-direction: column; gap: 12px; }
 .conjure .cj-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .conjure button.cj-primary {
-  background: var(--cj-pumpkin);
+  background: var(--cj-accent);
   color: var(--cj-bg);
   border: 0;
   border-radius: 8px;
@@ -131,13 +140,13 @@
   padding: 0 8px;
   font-size: 0.75em;
 }
-.conjure .cj-warn { color: var(--cj-pumpkin); }
+.conjure .cj-warn { color: var(--cj-warn); }
 .conjure .cj-ok { color: var(--cj-ghost); }
 .conjure .cj-error { color: var(--cj-danger); }
 .conjure .cj-stages { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
 .conjure .cj-stage { border: 1px solid var(--cj-border); border-radius: 8px; padding: 6px 10px; color: var(--cj-muted); }
 .conjure .cj-stage[data-state='done'] { color: var(--cj-ghost); border-color: var(--cj-ghost); }
-.conjure .cj-stage[data-state='current'] { color: var(--cj-pumpkin); border-color: var(--cj-pumpkin); font-weight: 700; }
+.conjure .cj-stage[data-state='current'] { color: var(--cj-accent); border-color: var(--cj-accent); font-weight: 700; }
 .conjure .cj-stage[data-state='failed'] { color: var(--cj-danger); border-color: var(--cj-danger); }
 .conjure table { width: 100%; border-collapse: collapse; }
 .conjure th, .conjure td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--cj-border); }
