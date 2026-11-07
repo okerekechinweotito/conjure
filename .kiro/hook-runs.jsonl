@@ -3,3 +3,5 @@
 {"at": "2026-11-07T02:38:51Z", "event": "manual", "file": "ui/src/tokens.ts", "hook": "naming-check", "ms": 39, "result": "pass"}
 {"at": "2026-11-07T02:52:18Z", "event": "manual", "file": "docs/crew/apps/manifest.md", "hook": "docs-changed", "ms": 40, "result": "pass"}
 {"at": "2026-11-07T02:52:18Z", "event": "manual", "file": "app.json", "hook": "validate-on-save", "ms": 181, "result": "pass"}
+{"at": "2026-11-07T02:52:24Z", "event": "postToolUse", "file": "backend/server.py", "hook": "test-on-save", "ms": 5595, "result": "pass"}
+{"at": "2026-11-07T02:52:24Z", "event": "postToolUse", "file": "backend/server.py", "hook": "naming-check", "ms": 37, "result": "pass"}

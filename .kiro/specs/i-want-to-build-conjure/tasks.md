@@ -182,10 +182,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 scripts/e2e_smoke.py`, `python3 -m pytest`, `cd ui && npm test -- --run`.
   - _Requirements: 13.3, 1.1, 1.4_
 
-- [ ] 26. README, KIRO.md and demo script
-  - [ ] 26.1 Write `README.md`: what Conjure does, Skeleton Crew category, the two showcase spells, install steps, permissions and why, the themed-name table with plain names.
-  - [ ] 26.2 Write `KIRO.md`: spec phases, each steering file and what it changed, the output of `python3 scripts/hook_report.py`, and a plain list of anything planned but never seen to run.
-  - [ ] 26.3 Write `docs/demo-script.md` with the scenes in req 19.6, each with a target length, totalling under 3 minutes.
-  - [ ] 26.4 Extend `tests/test_spec_hygiene.py`: README names the category and both spells; `KIRO.md` contains a hook report table; the demo script's scene lengths sum to under 180 seconds.
+- [x] 26. README, KIRO.md and demo script
+  - [x] 26.1 Write `README.md`: what Conjure does, Skeleton Crew category, the two showcase spells, install steps, permissions and why, the themed-name table with plain names.
+  - [x] 26.2 Write `KIRO.md`: spec phases, each steering file and what it changed, the output of `python3 scripts/hook_report.py`, and a plain list of anything planned but never seen to run.
+  - [x] 26.3 Write `docs/demo-script.md` with the scenes in req 19.6, each with a target length, totalling under 3 minutes.
+  - [x] 26.4 Extend `tests/test_spec_hygiene.py`: README names the category and both spells; `KIRO.md` contains a hook report table; the demo script's scene lengths sum to under 180 seconds.
   - Verify: `python3 -m pytest tests/test_spec_hygiene.py`.
   - _Requirements: 19.5, 19.6, 19.7, 19.8, 18.1_

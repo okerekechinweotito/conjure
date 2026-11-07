@@ -39,3 +39,20 @@ def test_steering_files_have_front_matter():
 
 def test_license_is_mit():
     assert (ROOT / "LICENSE").read_text().startswith("MIT License")
+
+
+def test_readme_names_category_and_showcase_spells():
+    text = (ROOT / "README.md").read_text()
+    assert "Skeleton Crew" in text and "Graveyard Shift" in text and "Haunted Ledger" in text
+
+
+def test_kiro_md_has_hook_report_and_unseen_list():
+    text = (ROOT / "KIRO.md").read_text()
+    assert "| Hook | Runs | Last run | Pass | Fail |" in text
+    assert "## Planned, but not seen to run" in text
+
+
+def test_demo_script_is_under_three_minutes():
+    rows = [l for l in (ROOT / "docs" / "demo-script.md").read_text().splitlines() if re.match(r"^\| \d+ \|", l)]
+    seconds = [int(l.split("|")[3].strip()) for l in rows]
+    assert len(rows) >= 8 and sum(seconds) < 180
