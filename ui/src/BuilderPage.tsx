@@ -6,7 +6,7 @@ import { Ingredients } from './Ingredients'
 import { withNeeds } from './needs'
 import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
-import { cssVars, type Mode } from './tokens'
+import { cssVars, resolveMode } from './tokens'
 import type { BuildEntry } from './types'
 // Inlined so the single ESM bundle carries its own styles (the host loads only index.mjs).
 import themeCss from './theme.css?inline'
@@ -20,7 +20,7 @@ export interface BuilderSlots {
 }
 
 export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
-  const { mode } = useTheme()
+  const mode = resolveMode(useTheme()?.mode)
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [spells, setSpells] = useState<Spell[]>([])
   const [docs, setDocs] = useState<DocsStatus | null>(null)
@@ -36,14 +36,15 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
 
   const refreshBuilds = useCallback(async () => {
     const r = await api.get<{ builds: BuildEntry[] }>('/builds')
-    setBuilds(r.builds)
-    const live = r.builds.find((b) => b.status === 'running' || b.status === 'waiting_user')
+    const list = r.builds ?? []
+    setBuilds(list)
+    const live = list.find((b) => b.status === 'running' || b.status === 'waiting_user')
     setCurrent((c) => c ?? live?.id ?? null)
   }, [])
 
   useEffect(() => {
-    api.get<{ ingredients: Ingredient[] }>('/ingredients').then((r) => setIngredients(r.ingredients)).catch(() => setError('Could not load the app parts.'))
-    api.get<{ spells: Spell[] }>('/spells').then((r) => setSpells(r.spells)).catch(() => undefined)
+    api.get<{ ingredients: Ingredient[] }>('/ingredients').then((r) => setIngredients(r.ingredients ?? [])).catch(() => setError('Could not load the app parts.'))
+    api.get<{ spells: Spell[] }>('/spells').then((r) => setSpells(r.spells ?? [])).catch(() => undefined)
     api.get<DocsStatus>('/docs/status').then(setDocs).catch(() => undefined)
     refreshBuilds().catch(() => undefined)
   }, [refreshBuilds])
@@ -92,7 +93,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   }
 
   return (
-    <div className="conjure" data-mode={mode} style={cssVars((mode as Mode) ?? 'dark') as React.CSSProperties}>
+    <div className="conjure" data-mode={mode} style={cssVars(mode) as React.CSSProperties}>
       <style>{themeCss}</style>
       <header className="cj-row" style={{ justifyContent: 'space-between', marginBottom: 16 }}>
         <h1>

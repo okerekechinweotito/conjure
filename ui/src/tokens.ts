@@ -57,6 +57,16 @@ export function contrast(a: string, b: string) {
   return (x + 0.05) / (y + 0.05)
 }
 
-export function cssVars(mode: Mode): Record<string, string> {
-  return Object.fromEntries(Object.entries(PALETTE[mode]).map(([k, v]) => [`--cj-${k}`, v]))
+// The host's useTheme().mode is the page's data-theme attribute, which carries the colour theme
+// as well ("dark", "light", "ocean-dark", "custom-x-light", ...). Map anything to one of our two.
+export function resolveMode(raw: unknown): Mode {
+  const s = typeof raw === 'string' ? raw.toLowerCase() : ''
+  if (s === 'light' || s.endsWith('-light')) return 'light'
+  if (s === 'dark' || s.endsWith('-dark')) return 'dark'
+  const docMode = typeof document !== 'undefined' ? document.documentElement.dataset.mode : undefined
+  return docMode === 'light' ? 'light' : 'dark'
+}
+
+export function cssVars(mode: unknown): Record<string, string> {
+  return Object.fromEntries(Object.entries(PALETTE[resolveMode(mode)]).map(([k, v]) => [`--cj-${k}`, v]))
 }
