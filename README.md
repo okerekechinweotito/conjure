@@ -2,11 +2,38 @@
 
 A Kiro Crew app that builds other Kiro Crew apps. Built for **Kiroween 2026**, category **Skeleton Crew**.
 
+Describe a Kiro Crew app in plain words. Conjure builds it the way Crew expects: the recommended folder structure, a valid app.json, agents, skills and UI, the least permission the app needs, and @kirocrew/app-sdk hooks and components. It proves the result works with code, then helps you install it. Conjure suggests the lightest app type that fits and can combine types.
+
+**How it works**
+
+- **Describe.** Say what you want in a few sentences, or start from a Spellbook idea.
+- **Build.** The agent starts from Crew's recommended structure and works from a local copy of the docs, not memory.
+- **Check.** A separate checker and live smoke tests decide pass or fail. The agent never grades itself.
+- **Fix.** Failures go back to the agent, up to three rounds. An app that still fails is reported, never installed.
+- **Install.** You get a build report, then Conjure helps you install, change or remove the app.
+
+**Features**
+
+- **Docs, not memory:** a local copy of the manifest, SDK and publishing docs.
+- **The Pact:** 58 concrete checks from those docs, like required fields and naming formats.
+- **Knows the conventions:** manifest, agents, SKILL.md, crons, commands, panel tabs, session controls and hooks.
+- **Crew-ready code:** SDK-based UI pages, and backends that verify the proxy signature and bind to 127.0.0.1.
+- **Safe by design:** the build agent has no shell and writes only inside Conjure's data folder.
+
+**Use cases**
+
+- Dashboard pages get their own sidebar entry.
+- Panel tabs open in the chat side panel.
+- Command Bar entries show up under Cmd+K.
+- Session controls sit beside the agent and project chips in the composer.
+- File actions appear in file menus.
+- Skills, agents, scheduled jobs, backends and MCP tool servers work behind the scenes.
+
 Open the **Sorcerer's Kitchen** (the builder page) from the Crew sidebar. Pick the parts your app needs, describe it in a few sentences, and Conjure:
 
 1. **Divine** (plan): shows what it will build, what it will not build and why, and the permissions the app will declare. Nothing is written until you approve.
 2. **Brew** (generate): starts from the official `kirocrew app init` scaffold and Conjure's templates, then the Conjurer agent writes the app.
-3. **Taste** (check): the Inquisitor (`python3 -m validator`) checks the app against the Pact, 57 rules taken from the Crew docs, then the app is built and started for a moment.
+3. **Taste** (check): the Inquisitor (`python3 -m validator`) checks the app against the Pact, 58 rules taken from the Crew docs, then the app is built and started for a moment.
 4. **Exorcise** (fix): the agent fixes error findings, up to 3 rounds.
 5. **Omen** (report): writes `CONJURE_REPORT.md` with every rule's result, what was not built, and a ready App Store registry entry.
 6. **Summon** (install): asks once, then installs and enables the app, or hands you the exact steps when Crew needs you, the owner, to do it.
