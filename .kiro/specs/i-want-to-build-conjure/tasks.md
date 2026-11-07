@@ -3,7 +3,7 @@
 Work top to bottom. Each task ends with its verification passing and a commit whose message starts `task <n>:` (req 14.2). Python commands use `python3`; UI commands run in `ui/`. Paths are relative to `/Users/okerekechinweotito/Desktop/conjure`.
 
 - [ ] 1. Spike: settle the open risks from design section 16
-  - [ ] 1.1 Write `scripts/spike_probe.py`, a throwaway app backend packaged under `$KIROCREW_SCRATCH/conjure-spike/` that, when enabled, tries in turn: `kirocrew app list` as a subprocess; `CrewClient(app_name=...)` `create_slot(name, agent=...)`, `send_message`, `get_slot_history`; and records every gateway path it called and every error to a JSON file in its data dir.
+  - [x] 1.1 Write `scripts/spike_probe.py`, a throwaway app backend packaged under `$KIROCREW_SCRATCH/conjure-spike/` that, when enabled, tries in turn: `kirocrew app list` as a subprocess; the app-token exchange, `POST /api/chat/slots`, `POST /api/chat` and `GET /api/chat/slots/<slot>` (no `kirocrew-client`: it is not published), plus an agent `fs_write` under its data dir; and records every gateway path it called and every error to a JSON file in its data dir.
   - [ ] 1.2 Install and enable the probe app with the Crew CLI, read the result file, then uninstall the probe app.
   - [ ] 1.3 Write the answers to all four risks into design.md section 16 and into `.kiro/steering/tech.md` (created in task 2 if not yet present), including the exact `permissions.api` list and whether Summon/Banish run the CLI or fall back to manual commands.
   - Verify: the probe result file exists and each of the four risks has a written answer.
