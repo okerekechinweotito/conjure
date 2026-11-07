@@ -19,6 +19,10 @@ Standalone backends bind to `127.0.0.1` only, never `0.0.0.0` or all interfaces.
 
 The Crew gateway signs proxied requests with `X-KiroCrew-Proxy: <ts>:<hmac>` (the docs call it `X-Crew-Proxy`). The HMAC-SHA256 is over `<ts>:<METHOD>:<raw path and query>:<sha256 of body>` keyed by the `KIROCREW_PROXY_SECRET` environment variable, and the timestamp must be within 60 seconds. `kirocrew-client` is not published on PyPI, so backends verify this header with their own code.
 
+## Agent tools
+
+An agent can only do what its tools allow. If an agent's prompt tells it to call a gateway path such as `/api/sessions`, it must have a tool that makes HTTP requests: one of the app's own MCP servers (listed in `tools` as `@<server>`), or a built-in that fetches (`web_fetch`, `fetch`, `http_request`, `execute_bash`, `shell`). Crew's own tools cover the common needs without HTTP: `@kirocrew-core` has `list_sessions`, `get_chat_session` and `search_chat_history`, and `@kirocrew-cron` has `cron_list` (the calling session's own jobs). Prefer those, and drop `permissions.api` entries no code uses.
+
 ## README
 
 `README.md` has these sections: What it does, Install, Use, Permissions.

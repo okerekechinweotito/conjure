@@ -39,6 +39,8 @@ This file is both the Conjurer's skill and the repo's `app-rules` steering file 
 
 - `skills/<name>/SKILL.md` starts with front matter holding `name` and `description` (and optional `triggers`).
 - `agents/<name>.json` has `name`, `description`, `prompt` and only the tools it needs.
+- An agent can only do what its tools allow. Never tell an agent to call `/api/...` unless it has a tool that makes HTTP requests (one of the app's own MCP servers, as `@<server>`). Use Crew's tools instead: `@kirocrew-core` has `list_sessions`, `get_chat_session`, `search_chat_history`, `send_message`; `@kirocrew-cron` has `cron_list` (the calling session's own jobs), `cron_add`, `cron_trigger`. Name the tools in the prompt and list the servers in `tools` (rule `AGENT-003`).
+- Declare `permissions.api` only for paths your backend or UI code calls; an agent using MCP tools needs none.
 
 ## Always
 

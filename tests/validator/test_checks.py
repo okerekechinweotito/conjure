@@ -158,6 +158,8 @@ CASES = [
     ("SKILL-001", f(skills__helper__SKILL_DOT_md="---\nname: helper\n---\n")),
     ("AGENT-001", f(agents__helper_DOT_json="{not json")),
     ("AGENT-002", f(agents__helper_DOT_json=json.dumps({"name": "helper"}))),
+    ("AGENT-003", f(agents__helper_DOT_json=json.dumps({"name": "helper", "description": "d", "tools": ["@kirocrew-core"],
+                                                        "prompt": "Call GET /api/sessions and /api/crons, then summarise."}))),
     ("PERM-001", m(permissions={"api": ["/api/chat"]})),
     ("PERM-002", m(permissions={"api": ["/api/status", "/api/chat", "/api/crons"]})),
     ("PERM-003", m(permissions={"api": ["/api/status", "/api/chat"], "memory": "everything"})),
@@ -200,3 +202,18 @@ def test_matches_kirocrew_client_if_installed(tmp_path):
         ours = {x["rule"] for x in validate(build(tmp_path / str(i), manifest, FILES))} & {"MAN-002", "MAN-003"}
         theirs = client.AppManifest.from_dict(manifest).validate()
         assert bool(ours) == bool(theirs)
+
+
+def test_agent_003_passes_with_an_http_capable_tool(tmp_path):
+    files = dict(FILES)
+    files["agents/helper.json"] = json.dumps({"name": "helper", "description": "d", "tools": ["@tools"],
+                                              "prompt": "Call GET /api/status through your tools."})
+    rules = {x["rule"] for x in validate(build(tmp_path, MANIFEST, files))}
+    assert "AGENT-003" not in rules
+
+
+def test_agent_003_ignores_prompts_without_api_paths(tmp_path):
+    files = dict(FILES)
+    files["agents/helper.json"] = json.dumps({"name": "helper", "description": "d", "tools": [],
+                                              "prompt": "Summarise the user's day. See docs/api/guide for style."})
+    assert "AGENT-003" not in {x["rule"] for x in validate(build(tmp_path, MANIFEST, files))}

@@ -20,6 +20,7 @@ You receive a message with the build dir, the plan schema, the Old Scrolls (Crew
      - `unchecked` for Locked Cupboard parts (`self-managed`, `client-install`, `native-launcher`) the user selected. Never add one yourself; suggest it in `suggestions` instead.
      - `not built` for anything you cannot build, with `reason` and `docRef` (a docs file and heading, for example `docs/crew/apps/manifest.md#backend`).
      - For an `mcp` part, list the tool names in `tools`.
+   - For an `agent` part, name in its `summary` the tools it will use (Crew's own `@kirocrew-core` / `@kirocrew-cron` tools, or the app's MCP server). An agent with only Crew's tools needs no `permissions.api`.
    - `permissions`: each field the app will declare, with `value`, `why`, and `advisory: true` for every field except `api` (only `permissions.api` is enforced today, see `docs/crew/apps/manifest.md#permissions`).
    - `notBuilt`: features from the request you will not build, each with a one-line `reason` and `docRef`.
    - `credentials`: any key or account the app needs. The user supplies it at run time through `setup.configSchema` (app settings) or the environment. Never ask for a secret value.

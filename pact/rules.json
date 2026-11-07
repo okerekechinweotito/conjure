@@ -395,6 +395,17 @@
       "auto": true
     },
     {
+      "id": "AGENT-003",
+      "statement": "An agent told to call gateway /api/ paths has a tool that can make HTTP requests (its app's MCP server or a fetching built-in); otherwise it uses Crew's own tools",
+      "severity": "error",
+      "source": "docs/house-rules.md#agent-tools",
+      "appliesTo": [
+        "agent"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
       "id": "PERM-001",
       "statement": "permissions.api covers every gateway /api/ path the code calls",
       "severity": "error",

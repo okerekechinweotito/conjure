@@ -13,7 +13,7 @@ The app source dir already holds the official scaffold (without its sample files
 1. Read the approved plan (DATA block) and the files already in the app source dir.
 2. Write `app.json` with every field the plan needs. Required: `name`, `version` (`0.1.0` for a new app), `displayName`, `description`, `author`, `tags`, `minKiroCrewVersion: "0.12.0"`, `iconPath`, `heroImage`, `heroImageDark` (point them at the files in `assets/`).
 3. Write each part in the plan with label `build` or `unchecked`:
-   - agents in `agents/<name>.json`, skills in `skills/<name>/SKILL.md`, SOPs in `sops/<name>.md`;
+   - agents in `agents/<name>.json`, skills in `skills/<name>/SKILL.md`, SOPs in `sops/<name>.md`. Give each agent the tools for what its prompt asks: Crew's own (`@kirocrew-core` `list_sessions`, `@kirocrew-cron` `cron_list`, ...) rather than telling it to call `/api/...` paths it has no way to reach (see `conjure-app-rules`, rule `AGENT-003`);
    - UI modules in `ui/src/`, one Vite entry each in `ui/vite.config.ts`, using `@kirocrew/app-sdk` hooks and components;
    - backend routes in `backend/server.py` (or `.mjs`) by adding to `ROUTES` / `routes`; keep the signature check and the `127.0.0.1` bind;
    - MCP tools in `mcp/server.py` with `@tool(...)`, one per name in the plan's `tools`;

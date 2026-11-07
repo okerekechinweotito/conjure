@@ -1,6 +1,7 @@
-"""SKILL-001, AGENT-001, AGENT-002: skills and agent definitions."""
+"""SKILL-001, AGENT-001, AGENT-002, AGENT-003: skills and agent definitions."""
 
 import json
+import re
 
 from ..pact import check
 
@@ -36,6 +37,34 @@ def skills(ctx):
         for k in ("name", "description"):
             if not fm.get(k):
                 yield "SKILL-001", md, f"front matter is missing {k}"
+
+
+API_IN_PROMPT = re.compile(r"(?<![\w/])/api/[A-Za-z0-9_\-/{}]+")
+HTTP_BUILTINS = {"web_fetch", "fetch", "http_request", "execute_bash", "shell", "*"}
+
+
+@check("AGENT-003")
+def agent_can_call_its_apis(ctx):
+    """An agent told to call /api/... paths needs a tool that can make HTTP requests."""
+    own_servers = {f"@{name}" for name in (ctx.get("mcpServers") or {})}
+    for rel in ctx.get("agents") or []:
+        if not isinstance(rel, str) or not ctx.inside(rel) or not ctx.exists(rel):
+            continue
+        try:
+            data = json.loads(ctx.read(rel) or "")
+        except ValueError:
+            continue  # AGENT-001 reports it
+        if not isinstance(data, dict):
+            continue
+        paths = sorted(set(API_IN_PROMPT.findall(str(data.get("prompt") or ""))))
+        if not paths:
+            continue
+        tools = {t for t in data.get("tools") or [] if isinstance(t, str)}
+        if tools & (HTTP_BUILTINS | own_servers):
+            continue
+        yield ("AGENT-003", rel,
+               f"prompt tells the agent to call {', '.join(paths[:3])} but none of its tools can make HTTP requests; "
+               "use Crew's tools (@kirocrew-core list_sessions, @kirocrew-cron cron_list) or give it an MCP server")
 
 
 @check("AGENT-001", "AGENT-002")
