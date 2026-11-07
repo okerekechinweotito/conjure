@@ -1,0 +1,191 @@
+# Tasks: Conjure
+
+Work top to bottom. Each task ends with its verification passing and a commit whose message starts `task <n>:` (req 14.2). Python commands use `python3`; UI commands run in `ui/`. Paths are relative to `/Users/okerekechinweotito/Desktop/conjure`.
+
+- [ ] 1. Spike: settle the open risks from design section 16
+  - [ ] 1.1 Write `scripts/spike_probe.py`, a throwaway app backend packaged under `$KIROCREW_SCRATCH/conjure-spike/` that, when enabled, tries in turn: `kirocrew app list` as a subprocess; `CrewClient(app_name=...)` `create_slot(name, agent=...)`, `send_message`, `get_slot_history`; and records every gateway path it called and every error to a JSON file in its data dir.
+  - [ ] 1.2 Install and enable the probe app with the Crew CLI, read the result file, then uninstall the probe app.
+  - [ ] 1.3 Write the answers to all four risks into design.md section 16 and into `.kiro/steering/tech.md` (created in task 2 if not yet present), including the exact `permissions.api` list and whether Summon/Banish run the CLI or fall back to manual commands.
+  - Verify: the probe result file exists and each of the four risks has a written answer.
+  - _Requirements: 11.2, 11.6, 11.7, 13.3, NFR Safety 6_
+
+- [x] 2. Repo skeleton and steering
+  - [x] 2.1 Add `LICENSE` (MIT), `.gitignore` (ignores `ui/node_modules/`, `__pycache__/`, `.venv/`, `.pytest_cache/`; does not ignore `.kiro/` or `ui/dist/`), `pytest.ini` with `testpaths = tests`.
+  - [x] 2.2 Write `.kiro/steering/product.md`, `tech.md`, `structure.md`, `security.md`, `naming.md` with the front matter and rules in design section 12; each rule names a file, command or symbol.
+  - [x] 2.3 Write `tests/test_spec_hygiene.py`: fails if any task in `tasks.md` lacks a `_Requirements:_` line, if `.gitignore` lists `.kiro`, or if a steering file lacks front matter.
+  - Verify: `python3 -m pytest tests/test_spec_hygiene.py`.
+  - _Requirements: 14.1, 14.4, 14.5, 19.3, 19.4_
+
+- [ ] 3. Hook infrastructure and run log
+  - [ ] 3.1 Write `scripts/hook_run.py <id> [--file PATH] [--event EVENT]`: looks up the hook's command in `scripts/hooks.json` (id, patterns, command), runs it, appends one line to `.kiro/hook-runs.jsonl` with `at`, `hook`, `event`, `file`, `result`, `ms` under `fcntl.flock`, prints a warning and keeps the command's exit code if logging fails.
+  - [ ] 3.2 Write `scripts/hook_dispatch.py`: reads a Kiro CLI `postToolUse` event JSON from stdin, extracts the written path, runs `hook_run.py` for every hook whose patterns match, with `--event postToolUse`.
+  - [ ] 3.3 Write `scripts/hook_report.py`: prints runs, last run, pass and fail per hook id in `scripts/hooks.json`, and "never fired" for zero runs.
+  - [ ] 3.4 Add the `spec-sync` hook: entry in `scripts/hooks.json`, `.kiro/hooks/spec-sync.kiro.hook`, and `.kiro/agents/conjure-dev.json` with the `postToolUse` hook on `fs_write` calling the dispatcher.
+  - [ ] 3.5 Tests in `tests/scripts/test_hooks.py`: log line has exactly the six fields; a failing command logs `fail`; an unstartable command logs `error`; a read-only log file still returns the command's exit code; dispatcher matches globs; report lists "never fired".
+  - Verify: `python3 -m pytest tests/scripts/test_hooks.py` and `python3 scripts/hook_run.py spec-sync --event manual` appends a line.
+  - _Requirements: 14.7, 14.8, 15.1, 15.2, 15.3, 15.4, 15.5_
+
+- [ ] 4. The Old Scrolls (docs library)
+  - [ ] 4.1 Write `scripts/sync_docs.py` with the page list from design section 10: temp-file download, replace only on non-empty success, update `docs/crew/SOURCES.json` with `path`, `url`, `fetchedAt`, `sha256`, print changed and failed pages.
+  - [ ] 4.2 Run it to create the initial copies under `docs/crew/` and commit them.
+  - [ ] 4.3 Tests in `tests/scripts/test_sync_docs.py` against a local fake HTTP server: unchanged page, changed page, failed page keeps old copy, empty body rejected.
+  - Verify: `python3 -m pytest tests/scripts/test_sync_docs.py`; `docs/crew/SOURCES.json` lists 9 entries.
+  - _Requirements: 6.1, 6.2, 6.3, 6.4_
+
+- [ ] 5. The Pact
+  - [ ] 5.1 Write `pact/rules.json` with every rule listed in req 7.2, using the id prefixes in design section 4, each citing a `docs/crew/` file and section and stating `appliesTo` and `auto`.
+  - [ ] 5.2 Tests in `tests/validator/test_pact.py`: ids unique and well-formed; severities valid; every `source` file exists; every `appliesTo` value is an ingredient id or `*`.
+  - Verify: `python3 -m pytest tests/validator/test_pact.py`.
+  - _Requirements: 7.1, 7.2, 6.6_
+
+- [ ] 6. Inquisitor core
+  - [ ] 6.1 Write `validator/pact.py` (load rules, registry mapping rule id to check function), `validator/__main__.py` (`python3 -m validator <dir> [--json] [--only]`, exit 0/1/2, findings sorted by rule then path), stdlib only, Python 3.9 syntax.
+  - [ ] 6.2 Write `validator/affected.py`: `python3 -m validator.affected <docs file>` prints the rules whose `source` is that file.
+  - [ ] 6.3 Add the `docs-changed` hook (`scripts/hooks.json` entry and `.kiro/hooks/docs-changed.kiro.hook`).
+  - [ ] 6.4 Tests in `tests/validator/test_core.py`: exit codes; JSON shape `{rule, severity, path, message}`; running twice gives identical bytes; `--only` filters; `affected` output; registry and Pact agree (every `auto: true` rule has a check, every check has a rule) — marked `xfail` until task 7 finishes, then strict.
+  - Verify: `python3 -m pytest tests/validator/test_core.py`.
+  - _Requirements: 7.3, 9.8, 9.9, NFR Reliability 2_
+
+- [ ] 7. Inquisitor checks (one module per area, each with a passing and a failing fixture app per rule under `tests/fixtures/`)
+  - [ ] 7.1 `checks/manifest.py`, `checks/paths.py`, `checks/crons.py`: required fields, kebab-case name, semver, path containment and no absolute or `..` paths, cron `every` xor `cron_expr`, boolean `enabled`.
+  - [ ] 7.2 `checks/ui.py`, `checks/contributes.py`: pages have `route` and `label`; panel tab, session control and file-menu limits and required fields; command `autoSend` needs `argument`; `hosts` only on URL arguments; file-menu items need a backend.
+  - [ ] 7.3 `checks/packaging.py`: host modules external in `vite.config.ts`; declared bundles present; no runtime file under `node_modules`, `.git`, `__pycache__`, `.venv`.
+  - [ ] 7.4 `checks/backend.py`, `checks/mcp.py`: HMAC verification present (Python and Node), no `0.0.0.0`, `backend.hooks` format `module.path:callable`, `type: "exec"` for binary launchers, MCP entries use `command`/`args`/`url`/`env`.
+  - [ ] 7.5 `checks/skills.py`, `checks/agents.py`: skill front matter `name` and `description`; agent JSON valid with `name`; SOP files exist.
+  - [ ] 7.6 `checks/permissions.py`, `checks/setup.py`, `checks/store.py`: used `/api/` literals covered by `permissions.api` (error) and unused prefixes (warning); `configSchema` is valid JSON Schema shape; at most 5 screenshots and 10 highlights; art files exist at declared paths.
+  - [ ] 7.7 `checks/files.py`: `README.md` present with the four required sections; secret patterns; placeholder patterns (`TODO`, `FIXME`, `lorem ipsum`, `sample-agent`, `sample-skill`).
+  - [ ] 7.8 Make the registry-agreement test from 6.4 strict; add a test that `kirocrew_client.AppManifest.validate()` (skipped if not installed) agrees with the manifest checks on every manifest fixture.
+  - [ ] 7.9 Add the `validate-on-save` hook (`scripts/hooks.json` entry and `.kiro/hooks/validate-on-save.kiro.hook`).
+  - Verify: `python3 -m pytest tests/validator`.
+  - _Requirements: 7.2, 9.1, 9.8, NFR Safety 1, NFR Safety 2, NFR Safety 3_
+
+- [ ] 8. Templates and the shared app-rules file
+  - [ ] 8.1 Write `templates/`: `ui/vite.config.ts` with the externals, `backend/python/server.py` (aiohttp, `127.0.0.1`, `$PORT`, `verify_proxy_request`, `/health`), `backend/node/server.mjs` (same with `verifyProxyRequest`), `mcp/server.py` (stdio JSON-RPC `initialize` and `tools/list`), `README.md.tmpl` with the four sections, `art/icon.svg`, `art/hero-light.svg`, `art/hero-dark.svg`.
+  - [ ] 8.2 Write `skills/conjure-app-rules/SKILL.md` with combined front matter (`name`, `description`, `inclusion: fileMatch`, `fileMatchPattern: "templates/**"`) and the app-writing rules; create `.kiro/steering/app-rules.md` as a relative symlink to it.
+  - [ ] 8.3 Tests in `tests/test_templates.py`: a fixture app assembled from every template passes `python3 -m validator` with zero errors; the steering symlink resolves inside the repo.
+  - Verify: `python3 -m pytest tests/test_templates.py`.
+  - _Requirements: 8.4, 8.5, 8.6, 8.7, 14.6, NFR Safety 3_
+
+- [ ] 9. The Spellbook
+  - [ ] 9.1 Write `backend/ingredients.py` with the table in design section 5 (id, field, needs, scaffold flag, Taste steps, level, one-line explanation, plain and themed labels).
+  - [ ] 9.2 Write at least 6 spells in `spells/*.json`, including `graveyard-shift` (agent, cron, command, skill) and `haunted-ledger` (UI page, Python backend, MCP server, skill), both `showcase: true`.
+  - [ ] 9.3 Tests in `tests/test_spells.py`: every spell has the required fields; ingredients are valid ids; together the spells cover every Full ingredient; no spell uses a Locked Cupboard ingredient.
+  - Verify: `python3 -m pytest tests/test_spells.py`.
+  - _Requirements: 16.1, 16.2, 16.3, 16.6, 19.1, 2.1_
+
+- [ ] 10. Backend foundation
+  - [ ] 10.1 Write `backend/server.py` (aiohttp on `127.0.0.1:$PORT`), `backend/auth.py` (`require_proxy` middleware using `verify_proxy_request`, `/health` exempt), `backend/store.py` (data dir, atomic `write_json`, per-build locks, `builds.json` index), and `requirements.txt` with `kirocrew-client`.
+  - [ ] 10.2 Add routes `GET /health`, `GET /ingredients`, `GET /spells`, `GET /docs/status` (30-day stale flag from `SOURCES.json`), `POST /docs/sync` (runs `scripts/sync_docs.py`, returns changed pages and affected rules).
+  - [ ] 10.3 Add the `test-on-save` hook (`scripts/hooks.json` entry and `.kiro/hooks/test-on-save.kiro.hook`).
+  - [ ] 10.4 Tests in `tests/backend/test_foundation.py`: unsigned and stale requests get 401; `/health` open; atomic write leaves no partial file on a simulated crash; stale flag at 31 days, not at 29.
+  - Verify: `python3 -m pytest tests/backend/test_foundation.py`.
+  - _Requirements: 6.5, 2.1, NFR Safety 3, NFR Safety 6, NFR Reliability 1_
+
+- [ ] 11. Crew CLI and gateway wrappers
+  - [ ] 11.1 Write `backend/crew_cli.py`: `run(verb, *args)` with the allow-list, list-form arguments, kebab-case name check, path containment under `data/apps`, per-verb timeouts, result recorded for build history.
+  - [ ] 11.2 Write `backend/gateway.py`: `CrewClient(app_name="conjure")` wrapper for `create_slot`, `send_message`, `get_slot_history`, `chat_done`/`chat_error` subscription by slot, using the paths settled in task 1; plus `FakeGateway` and `FakeCli` in `tests/backend/fakes.py`.
+  - [ ] 11.3 Tests in `tests/backend/test_wrappers.py`: disallowed verbs and bad names refused; path outside `data/apps` refused; timeout returns a failure, not an exception.
+  - Verify: `python3 -m pytest tests/backend/test_wrappers.py`.
+  - _Requirements: 11.2, 11.8, 17.5, NFR Safety 4_
+
+- [ ] 12. Taste steps
+  - [ ] 12.1 Write `backend/taste.py` with every step and timeout in design section 9 (UI build, Python compile, Node parse, backend smoke with unsigned-request 401 check, MCP smoke, `bash -n`, dependency probe), producing `TASTE-*` findings.
+  - [ ] 12.2 Add `tests/fixtures/taste/` with a tiny good and bad backend and MCP server; tests in `tests/backend/test_taste.py` for each step's pass and fail, and that started processes are always stopped.
+  - Verify: `python3 -m pytest tests/backend/test_taste.py`.
+  - _Requirements: 9.2, 9.3, 9.4, 9.5_
+
+- [ ] 13. Pipeline: Divine
+  - [ ] 13.1 Write `backend/schemas/plan.schema.json` and a stdlib schema checker for it.
+  - [ ] 13.2 Write `backend/pipeline.py` start of the stage machine: `POST /builds` (409 when the global build lock is held), docs staleness warning, slot creation with agent `conjurer`, seed message with selections, incantation in a `DATA` block and absolute paths; wait on `chat_done`; validate `plan.json`, send schema errors back once.
+  - [ ] 13.3 Add routes `GET /builds`, `GET /builds/<id>`, `GET|POST /builds/<id>/messages`, `POST /builds/<id>/approve`, `POST /builds/<id>/cancel`.
+  - [ ] 13.4 Tests in `tests/backend/test_divine.py` with fakes: busy returns 409; incantation is fenced; invalid plan gets one retry then `waiting_user`; approve without a valid plan refused; cancel keeps files and sets `cancelled`.
+  - Verify: `python3 -m pytest tests/backend/test_divine.py`.
+  - _Requirements: 3.1, 3.2, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 5.4, 5.5, NFR Safety 5_
+
+- [ ] 14. Pipeline: Brew, Taste, Exorcise
+  - [ ] 14.1 Brew: refuse when `data/apps/<name>` exists and return the choice (new name or change build); run `kirocrew app init` with flags from the ingredients; drop unneeded sample files; copy templates; send the Brew message; wait for `chat_done` plus `signals/brew.done`.
+  - [ ] 14.2 Taste and Exorcise loop: run the Inquisitor and Taste, write `findings-<round>.json`, send error findings for up to 3 rounds, wait for `signals/exorcise-<n>.done`, set `failed` after round 3; 15-minute agent stage timeout; `POST /builds/<id>/retry`.
+  - [ ] 14.3 Tests in `tests/backend/test_brew_loop.py`: existing dir is never overwritten; pass on round 0 goes to Omen; errors fixed on round 2 pass; errors after round 3 set `failed` and hide Summon; timeout sets `failed` with reason; retry re-sends the stage message.
+  - Verify: `python3 -m pytest tests/backend/test_brew_loop.py`.
+  - _Requirements: 5.1, 5.2, 8.1, 8.3, 8.4, 8.9, 9.1, 9.6, 9.7_
+
+- [ ] 15. Omen (build report)
+  - [ ] 15.1 Write `backend/omen.py`: render `CONJURE_REPORT.md` with built items and levels, not-built items and reasons, every Pact rule as pass/fail/warning/reviewed-by-Conjurer, unchecked parts with their manual tests, differences from the request, user actions, install commands, a registry entry and the publishing checklist.
+  - [ ] 15.2 On pass: `git init`, `git add -A`, `git commit -m "conjure: <name> <version>"` in the source dir. Report is also written on failure and cancel.
+  - [ ] 15.3 Tests in `tests/backend/test_omen.py`: unchecked parts never shown as passed; failed and cancelled builds still get a report; registry entry `name` matches `app.json`.
+  - Verify: `python3 -m pytest tests/backend/test_omen.py`.
+  - _Requirements: 8.8, 10.1, 10.2, 10.3, 10.4, 10.5_
+
+- [ ] 16. Summon (install and enable)
+  - [ ] 16.1 `POST /builds/<id>/summon {replaceExisting}`: return the declared permissions for the one question; detect a name clash with `kirocrew app list` and require `replaceExisting`; run install, enable, info; on enable failure uninstall to avoid a half-installed app; on any failure return the error and the manual commands; when the task 1 fallback applies, return only the manual commands.
+  - [ ] 16.2 Tests in `tests/backend/test_summon.py`: clash without `replaceExisting` refused; success sets `installed`; enable failure rolls back; failure leaves source untouched; never calls the CLI for an app not in this build.
+  - Verify: `python3 -m pytest tests/backend/test_summon.py`.
+  - _Requirements: 11.1, 11.2, 11.4, 11.5, 11.6, 11.7, 11.8, NFR Reliability 1_
+
+- [ ] 17. Change a generated app and copy source
+  - [ ] 17.1 `POST /builds/<id>/change`: new build with `kind: "change"` on the existing source; Divine plan lists files to change and a `bump`; Change message replaces Brew; Omen bumps `version` and commits; Summon re-installs after one yes.
+  - [ ] 17.2 `POST /builds/<id>/copy {target}`: refuses an existing target, copies the source tree.
+  - [ ] 17.3 Tests in `tests/backend/test_change.py`: patch, minor and major bumps; checks re-run; copy refuses existing target.
+  - Verify: `python3 -m pytest tests/backend/test_change.py`.
+  - _Requirements: 12.1, 12.2, 12.3, 12.4, 8.2_
+
+- [ ] 18. Banish
+  - [ ] 18.1 `POST /builds/<id>/banish {deleteSource}` following design section 6: refuse names not in `builds.json` and `conjure`; uninstall and confirm; on failure keep source; contained `rmtree` only when `deleteSource`; set `banished`.
+  - [ ] 18.2 Tests in `tests/backend/test_banish.py`: refuses `conjure` and unknown apps; uninstall failure keeps source; symlink pointing outside `data/apps` is refused; `deleteSource: false` keeps source and report.
+  - Verify: `python3 -m pytest tests/backend/test_banish.py`.
+  - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
+
+- [ ] 19. The Conjurer agent and skills
+  - [ ] 19.1 Write `agents/conjurer.json` per design section 8, adjusted to the task 1 answers on slot binding and `allowedPaths`.
+  - [ ] 19.2 Write `skills/conjure-divine/SKILL.md`, `skills/conjure-brew/SKILL.md`, `skills/conjure-exorcise/SKILL.md` with the procedures in design section 8, the DATA-block rule, the 3-question limit, the build/unchecked/not built labels, the advisory-permission note, the credentials rule, and the signal files written last.
+  - [ ] 19.3 Tests in `tests/test_agent_assets.py`: the agent has no shell tool; skills pass the Inquisitor's skill checks; each skill names the signal file it writes.
+  - Verify: `python3 -m pytest tests/test_agent_assets.py`.
+  - _Requirements: 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 6.6, 8.5, 8.9, NFR Safety 5_
+
+- [ ] 20. UI foundation and theme
+  - [ ] 20.1 Create `ui/package.json`, `ui/vite.config.ts` (ESM library build, externals), `ui/tsconfig.json`, Vitest + Testing Library setup, and an SDK module mock for tests.
+  - [ ] 20.2 Write `ui/src/theme.css` with the tokens in design section 11 scoped to `.conjure[data-mode]`, the `cj-bubble` keyframes and the reduced-motion override; write `ui/src/ThemedLabel.tsx`.
+  - [ ] 20.3 Write `scripts/naming_check.py` and add the `naming-check` hook (`scripts/hooks.json` entry and `.kiro/hooks/naming-check.kiro.hook`).
+  - [ ] 20.4 Tests: `ui/src/theme.test.ts` checks WCAG contrast for every text/background pair and no gradients; `ThemedLabel` always renders the plain name; `tests/scripts/test_naming_check.py` flags a themed identifier and a bare themed UI string.
+  - Verify: `cd ui && npm install && npm test -- --run` and `python3 -m pytest tests/scripts/test_naming_check.py`.
+  - _Requirements: 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 14.7_
+
+- [ ] 21. UI: Kitchen, Spellbook, Ingredients, Incantation
+  - [ ] 21.1 Write `Kitchen.tsx` (one-screen layout from design section 11, docs-stale banner with Sync), `Spellbook.tsx`, `Ingredients.tsx` (needs auto-select with reason, options for runtime, OS and lifecycle, "Let Conjure decide"), `LockedCupboard.tsx` (collapsed, nothing selected, "not fully checked" tags, skipped-checks notice), `Incantation.tsx` with the Divine (Plan) button.
+  - [ ] 21.2 Tests: spell fills incantation and ingredients without calling `POST /builds`; selecting `file-menu` selects `backend` and shows why; Locked Cupboard starts closed with nothing ticked; submit allowed with no selection; busy (409) shows the running build's name.
+  - Verify: `cd ui && npm test -- --run`.
+  - _Requirements: 1.3, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 6.5, 16.4, 16.5_
+
+- [ ] 22. UI: live build view
+  - [ ] 22.1 Write `StageTrack.tsx` (six stages, bubble only while running), `PlanCard.tsx` (labels, reasons with doc refs, permissions with advisory notes, Approve and Ask for changes), `ChatThread.tsx` (history and reply box), `Findings.tsx` (rule, path, message, fix round), `OmenView.tsx` (`MarkdownRenderer`), `SummonPanel.tsx` (one question with permissions, clash question, Open app via `useNavigate`, manual commands on failure or no).
+  - [ ] 22.2 Poll `GET /builds/<id>` every 2 s while open and unfinished; reopening the page restores the current build.
+  - [ ] 22.3 Tests: stages render for each status; Summon hidden when `failed`; clash shows a separate question; Open app navigates to the page route; polling stops when done.
+  - Verify: `cd ui && npm test -- --run`.
+  - _Requirements: 3.2, 3.5, 3.6, 3.7, 5.1, 5.2, 5.3, 5.4, 5.5, 9.7, 10.1, 11.1, 11.3, 11.5, 11.6, 11.7_
+
+- [ ] 23. UI: the Crypt, Change and Banish
+  - [ ] 23.1 Write `Crypt.tsx` (name, status, version, Open, Change, Copy source, Banish) and `BanishDialog.tsx` (app name, what will be removed, "Also delete the source" unticked).
+  - [ ] 23.2 Tests: Banish asks before acting; "delete source" unticked by default; banished builds show "Banished"; Change opens a change build.
+  - Verify: `cd ui && npm test -- --run`.
+  - _Requirements: 1.3, 8.2, 12.1, 17.1, 17.2, 17.4, 17.7_
+
+- [ ] 24. Conjure's own manifest, art and bundle
+  - [ ] 24.1 Write `ui/assets/cauldron.svg`, `ui/assets/icon.png` (512×512), `ui/assets/hero-light.svg`, `ui/assets/hero-dark.svg` in the palette.
+  - [ ] 24.2 Write `app.json` per design section 3 with `permissions.api` from task 1; build `ui/dist/index.mjs` and commit it.
+  - [ ] 24.3 Add `tests/test_self_check.py`: `python3 -m validator .` returns zero errors on the repo.
+  - Verify: `cd ui && npm run build`, `python3 -m pytest tests/test_self_check.py`.
+  - _Requirements: 1.1, 1.2, 1.4, 13.1, 13.2, 18.8_
+
+- [ ] 25. Install Conjure and smoke-test it
+  - [ ] 25.1 Write `scripts/e2e_smoke.py`: installs and enables Conjure from the repo with the Crew CLI, checks `kirocrew app info conjure` shows enabled, calls `/apps/conjure/api/health` through the gateway, and prints the page URL.
+  - [ ] 25.2 Run it, then run the full suites.
+  - Verify: `python3 scripts/e2e_smoke.py`, `python3 -m pytest`, `cd ui && npm test -- --run`.
+  - _Requirements: 13.3, 1.1, 1.4_
+
+- [ ] 26. README, KIRO.md and demo script
+  - [ ] 26.1 Write `README.md`: what Conjure does, Skeleton Crew category, the two showcase spells, install steps, permissions and why, the themed-name table with plain names.
+  - [ ] 26.2 Write `KIRO.md`: spec phases, each steering file and what it changed, the output of `python3 scripts/hook_report.py`, and a plain list of anything planned but never seen to run.
+  - [ ] 26.3 Write `docs/demo-script.md` with the scenes in req 19.6, each with a target length, totalling under 3 minutes.
+  - [ ] 26.4 Extend `tests/test_spec_hygiene.py`: README names the category and both spells; `KIRO.md` contains a hook report table; the demo script's scene lengths sum to under 180 seconds.
+  - Verify: `python3 -m pytest tests/test_spec_hygiene.py`.
+  - _Requirements: 19.5, 19.6, 19.7, 19.8, 18.1_

@@ -1,0 +1,103 @@
+{
+  "decisions": [
+    {
+      "id": "conjure-surface",
+      "title": "How does the user start Conjure?",
+      "options": [
+        "Chat agent + Command Bar row",
+        "Chat agent + Command Bar row + dashboard page"
+      ],
+      "recommended": "Chat agent + Command Bar row",
+      "answer": "Sidebar icon opening a Conjure builder view (dashboard page), plus Command Bar row"
+    },
+    {
+      "id": "v1-build-scope",
+      "title": "Which app parts can Conjure build in v1?",
+      "options": [
+        "Skills, agents, crons, commands, UI page, Python backend, MCP server",
+        "Skills, agents, crons, commands, UI page only"
+      ],
+      "recommended": "Skills, agents, crons, commands, UI page, Python backend, MCP server",
+      "answer": "Everything the docs define as an app part, chosen in a part picker before the first prompt"
+    },
+    {
+      "id": "install-consent",
+      "title": "When may Conjure install and enable a generated app?",
+      "options": [
+        "Ask once, then install and enable",
+        "Never install, only give commands",
+        "Install without asking, ask before enable"
+      ],
+      "recommended": "Ask once, then install and enable",
+      "answer": "Ask once, then install and enable"
+    },
+    {
+      "id": "source-location",
+      "title": "Where does generated app source live?",
+      "options": [
+        "Conjure data folder (~/.kiro/crew/apps/conjure/data/apps/<name>)",
+        "Directly in ~/.kiro/crew/apps/<name>",
+        "~/conjure-apps/<name>"
+      ],
+      "recommended": "Conjure data folder (~/.kiro/crew/apps/conjure/data/apps/<name>)",
+      "answer": "Conjure data folder (~/.kiro/crew/apps/conjure/data/apps/<name>)"
+    },
+    {
+      "id": "partial-parts",
+      "title": "What to do with parts Conjure cannot fully check?",
+      "options": [
+        "Keep in an Advanced group, off by default, marked unchecked",
+        "Drop from v1",
+        "Treat like every other part"
+      ],
+      "recommended": "Keep in an Advanced group, off by default, marked unchecked",
+      "answer": "Keep in an Advanced group, off by default, marked unchecked"
+    },
+    {
+      "id": "kiroween-category",
+      "title": "Which Kiroween 2026 category does Conjure enter?",
+      "options": [
+        "Skeleton Crew",
+        "Costume Contest",
+        "Frankenstein"
+      ],
+      "recommended": "Skeleton Crew",
+      "answer": "Skeleton Crew"
+    },
+    {
+      "id": "extra-features",
+      "title": "Which suggested extras go into the requirements?",
+      "options": [
+        "All suggested extras",
+        "Hackathon must-haves only",
+        "None"
+      ],
+      "recommended": "All suggested extras",
+      "answer": "Hook run log, Spellbook and Banish only"
+    },
+    {
+      "id": "theme-names",
+      "title": "Themed names for Kitchen, cupboard, docs and check stage",
+      "options": [
+        "Sorcerer's Kitchen, Locked Cupboard, Old Scrolls, Taste"
+      ],
+      "recommended": "Sorcerer's Kitchen, Locked Cupboard, Old Scrolls, Taste",
+      "answer": "Sorcerer's Kitchen, Locked Cupboard, Old Scrolls, Taste"
+    },
+    {
+      "id": "summon-path",
+      "title": "Crew only lets the owner install apps. How should Summon work?",
+      "options": [
+        "One click opens the App Store install dialog with the path copied",
+        "Show copy-paste steps only"
+      ],
+      "recommended": "One click opens the App Store install dialog with the path copied",
+      "answer": null
+    }
+  ],
+  "blocking": "Task 1 blocked: the probe app must be installed by the owner from the dashboard, and Summon needs a new install path.",
+  "context": {
+    "template": "spec-builder (built-in Crew app: UI page + backend + agent skill)",
+    "phase": "execution"
+  }
+}
