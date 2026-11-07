@@ -73,11 +73,11 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/test_spells.py`.
   - _Requirements: 16.1, 16.2, 16.3, 16.6, 19.1, 2.1_
 
-- [ ] 10. Backend foundation
-  - [ ] 10.1 Write `backend/server.py` (aiohttp on `127.0.0.1:$PORT`), `backend/auth.py` (`require_proxy` middleware using `verify_proxy_request`, `/health` exempt), `backend/store.py` (data dir, atomic `write_json`, per-build locks, `builds.json` index), and `requirements.txt` with `kirocrew-client`.
-  - [ ] 10.2 Add routes `GET /health`, `GET /ingredients`, `GET /spells`, `GET /docs/status` (30-day stale flag from `SOURCES.json`), `POST /docs/sync` (runs `scripts/sync_docs.py`, returns changed pages and affected rules).
-  - [ ] 10.3 Add the `test-on-save` hook (`scripts/hooks.json` entry and `.kiro/hooks/test-on-save.kiro.hook`).
-  - [ ] 10.4 Tests in `tests/backend/test_foundation.py`: unsigned and stale requests get 401; `/health` open; atomic write leaves no partial file on a simulated crash; stale flag at 31 days, not at 29.
+- [x] 10. Backend foundation
+  - [x] 10.1 Write `backend/server.py` (aiohttp on `127.0.0.1:$PORT`), `backend/auth.py` (`require_proxy` middleware using `verify_proxy_request`, `/health` exempt), `backend/store.py` (data dir, atomic `write_json`, per-build locks, `builds.json` index). No `requirements.txt`: `kirocrew-client` is not published (design section 16) and `aiohttp` comes with the gateway's interpreter.
+  - [x] 10.2 Add routes `GET /health`, `GET /ingredients`, `GET /spells`, `GET /docs/status` (30-day stale flag from `SOURCES.json`), `POST /docs/sync` (runs `scripts/sync_docs.py`, returns changed pages and affected rules).
+  - [x] 10.3 Add the `test-on-save` hook (`scripts/hooks.json` entry and `.kiro/hooks/test-on-save.kiro.hook`).
+  - [x] 10.4 Tests in `tests/backend/test_foundation.py`: unsigned and stale requests get 401; `/health` open; atomic write leaves no partial file on a simulated crash; stale flag at 31 days, not at 29.
   - Verify: `python3 -m pytest tests/backend/test_foundation.py`.
   - _Requirements: 6.5, 2.1, NFR Safety 3, NFR Safety 6, NFR Reliability 1_
 

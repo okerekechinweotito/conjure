@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Test on save",
+  "description": "When a source file under backend/, validator/, scripts/ or ui/src/ changes, run that area's unit tests. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["backend/**/*.py", "validator/**/*.py", "scripts/**/*.py", "ui/src/**"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py test-on-save --event fileEdited"
+  }
+}

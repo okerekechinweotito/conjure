@@ -39,6 +39,21 @@
         "scripts/validate_on_save.py",
         "{file}"
       ]
+    },
+    {
+      "id": "test-on-save",
+      "description": "Run the unit tests for the area a saved source file belongs to",
+      "patterns": [
+        "backend/**/*.py",
+        "validator/**/*.py",
+        "scripts/**/*.py",
+        "ui/src/**"
+      ],
+      "command": [
+        "python3",
+        "scripts/test_on_save.py",
+        "{file}"
+      ]
     }
   ]
 }
