@@ -10,6 +10,7 @@ signal files the agent writes last, with a timeout.
 
 import asyncio
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from .schema_check import check_plan
 from .store import read_json, utc_now
 
 AGENT = "conjurer"
+logger = logging.getLogger("conjure.pipeline")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ACTIVE = {"running"}
 
@@ -39,6 +41,7 @@ class Pipeline:
         self.poll_s = poll_s
         self.stage_timeout_s = stage_timeout_s
         self.tasks = {}
+        self._sends = {}
 
     # -- paths -------------------------------------------------------------
     def build_dir(self, build_id):
@@ -78,12 +81,35 @@ class Pipeline:
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # any stage crash becomes a visible failed build
+            logger.exception("build %s: stage crashed", build_id)
+            reason = str(exc) or type(exc).__name__  # some errors (timeouts) have no message
             rec = self.store.get(build_id)
             if rec and rec.get("status") not in ("cancelled",):
-                self.store.note(rec, f"Stage failed: {exc}", status="failed", failure=str(exc))
+                self.store.note(rec, f"Stage failed: {reason}", status="failed", failure=reason)
         rec = self.store.get(build_id)
         if rec and rec.get("status") == "failed" and not rec.get("reportPath") and self.on_report:
             await self.on_report(build_id)  # every failed build gets a report (req 10.1)
+
+    def dispatch(self, build_id, message):
+        """Send a stage message without waiting for the agent's turn to end.
+
+        ``POST /api/chat`` stays open for the whole turn, so it runs as a background task;
+        :meth:`wait_for` watches for the stage's signal file and re-raises a failed send.
+        """
+        rec = self.store.get(build_id)
+        task = asyncio.ensure_future(self.gateway.send(rec["slotKey"], message))
+        self._sends[build_id] = task
+        return task
+
+    async def turn_end(self, build_id, limit_s=120):
+        """Wait, bounded, for the in-flight chat turn to end. Its errors are reported by wait_for."""
+        send = self._sends.get(build_id)
+        if send is None or send.done():
+            return
+        try:
+            await asyncio.wait_for(asyncio.shield(send), limit_s)
+        except (asyncio.TimeoutError, Exception):
+            pass
 
     async def wait_for(self, build_id, *names):
         """Wait until one of the signal paths exists. Returns its name, or None on timeout/cancel."""
@@ -95,6 +121,9 @@ class Pipeline:
             for n in names:
                 if (self.build_dir(build_id) / n).exists():
                     return n
+            send = self._sends.get(build_id)
+            if send is not None and send.done() and not send.cancelled() and send.exception() is not None:
+                raise send.exception()
             if asyncio.get_event_loop().time() >= deadline:
                 return None
             await asyncio.sleep(self.poll_s)
@@ -142,7 +171,7 @@ class Pipeline:
     async def _plan(self, build_id, message):
         rec = self.store.get(build_id)
         self._clear(build_id, "plan.json", "signals/questions.json")
-        await self.gateway.send(rec["slotKey"], message)
+        self.dispatch(build_id, message)
         retried = False
         while True:
             got = await self.wait_for(build_id, "plan.json", "signals/questions.json")
@@ -153,6 +182,7 @@ class Pipeline:
                 self.store.note(rec, "The Conjurer did not finish planning in time", status="failed",
                                 failure="The Conjurer did not finish")
                 return
+            await self.turn_end(build_id)  # let the agent finish writing before reading its files
             if got == "signals/questions.json":
                 q = read_json(self.build_dir(build_id) / got, {}).get("questions", [])[:3]
                 self.store.note(rec, "The Conjurer has questions", status="waiting_user", questions=q)
@@ -163,7 +193,7 @@ class Pipeline:
             if errors and not retried:
                 retried = True
                 self._clear(build_id, "plan.json")
-                await self.gateway.send(rec["slotKey"], messages.schema_errors(errors))
+                self.dispatch(build_id, messages.schema_errors(errors))
                 continue
             if errors:
                 self.store.note(rec, "The plan does not match the schema", status="waiting_user", planErrors=errors, plan=None)
@@ -188,9 +218,9 @@ class Pipeline:
         rec = self._get(build_id)
         if rec["status"] not in ("running", "waiting_user"):
             raise PipelineError("This build has already finished.", 409, "finished")
-        task = self.tasks.pop(build_id, None)
-        if task and not task.done():
-            task.cancel()
+        for task in (self.tasks.pop(build_id, None), self._sends.pop(build_id, None)):
+            if task and not task.done():
+                task.cancel()
         try:
             await self.gateway.stop(rec["slotKey"])
         except Exception:

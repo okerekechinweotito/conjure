@@ -11,6 +11,7 @@ owner consents to in the trust dialog. Without it the chat routes answer 403.
 The token goes in the ``?token=`` query; an Authorization header is ignored.
 """
 
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -64,13 +65,13 @@ class Gateway:
             self._token = data["token"]
             return self._token
 
-    async def _call(self, method, path, body=None, retry=True, query=None):
+    async def _call(self, method, path, body=None, retry=True, query=None, timeout=None):
         s = await self._http()
         # The chat routes read an app token from the ?token= query (or a cookie), never from an
         # Authorization header: the spike's Bearer calls were refused as "no token".
         params = {**(query or {}), "token": await self.token()}
         try:
-            async with s.request(method, f"{self.origin}{path}", json=body, params=params) as r:
+            async with s.request(method, f"{self.origin}{path}", json=body, params=params, timeout=timeout) as r:
                 # Some routes (POST /api/chat) answer with an empty or streamed body, not JSON.
                 text = await r.text()
                 try:
@@ -79,13 +80,15 @@ class Gateway:
                     data = {"text": text[:2000]}
                 if r.status in (401, 403) and retry:
                     await self.token(refresh=True)
-                    return await self._call(method, path, body, retry=False, query=query)
+                    return await self._call(method, path, body, retry=False, query=query, timeout=timeout)
                 if r.status >= 400:
                     err = (data or {}).get("error") if isinstance(data, dict) else str(data)
                     code = (data or {}).get("code", "") if isinstance(data, dict) else ""
                     raise GatewayError(f"Crew refused {method} {path}: {err or f'HTTP {r.status}'}"
                                        + (f" ({code})" if code else ""), r.status, code or "refused")
                 return data
+        except asyncio.TimeoutError as exc:
+            raise GatewayError(f"Crew did not answer {method} {path} in time", code="timeout") from exc
         except aiohttp.ClientError as exc:
             raise GatewayError(f"Crew gateway is not reachable: {exc}", code="no_gateway") from exc
 
@@ -97,7 +100,10 @@ class Gateway:
         return await self._call("POST", "/api/chat/slots", body)
 
     async def send(self, slot, message):
-        return await self._call("POST", "/api/chat", {"slot": slot, "message": message})
+        # POST /api/chat stays open until the agent's turn ends (minutes), so it gets no total
+        # timeout; the pipeline runs it in the background and waits on signal files instead.
+        no_total = aiohttp.ClientTimeout(total=None, sock_connect=10)
+        return await self._call("POST", "/api/chat", {"slot": slot, "message": message}, timeout=no_total)
 
     async def history(self, slot, limit=50):
         return await self._call("GET", f"/api/chat/slots/{slot}", None, query={"limit": str(int(limit))})

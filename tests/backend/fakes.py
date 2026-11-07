@@ -5,13 +5,19 @@ from backend.gateway import GatewayError
 
 
 class FakeGateway:
-    """Records calls; ``on_send(slot, message)`` lets a test act as the Conjurer."""
+    """Records calls; ``on_send(slot, message)`` lets a test act as the Conjurer.
 
-    def __init__(self, on_send=None, fail=False):
+    ``turn_s`` keeps each send open that long after on_send runs, like Crew's POST /api/chat,
+    which answers only when the agent's turn ends. ``send_error`` makes every send fail.
+    """
+
+    def __init__(self, on_send=None, fail=False, turn_s=0.0, send_error=None):
         self.slots = {}
         self.sent = []
         self.on_send = on_send
         self.fail = fail
+        self.turn_s = turn_s
+        self.send_error = send_error
 
     async def create_slot(self, name, agent, title):
         if self.fail:
@@ -22,10 +28,16 @@ class FakeGateway:
     async def send(self, slot, message):
         self.sent.append((slot, message))
         self.slots.setdefault(slot, {"messages": []})["messages"].append({"role": "user", "content": message})
+        if self.send_error:
+            raise self.send_error
         if self.on_send:
             reply = self.on_send(slot, message)
             if reply:
                 self.slots[slot]["messages"].append({"role": "assistant", "content": reply})
+        if self.turn_s:
+            import asyncio
+
+            await asyncio.sleep(self.turn_s)
         return {"ok": True}
 
     async def history(self, slot, limit=50):

@@ -104,6 +104,27 @@ async def test_agent_timeout_fails_with_reason(make_client, tmp_path):
     assert view["build"]["status"] == "failed" and "did not finish" in view["build"]["failure"]
 
 
+async def test_long_chat_turn_does_not_time_out_the_stage(make_client, tmp_path):
+    # Regression: POST /api/chat stays open for the whole agent turn; a 30 s client timeout
+    # killed the stage with an empty "Stage failed:" after the plan had been written.
+    sim = AgentSim(tmp_path / "data", {"Divine": write_plan()})
+    gw = FakeGateway(on_send=sim, turn_s=0.5)
+    c, app = await make_client(gateway=gw, poll_s=0.01, stage_timeout_s=2)
+    _, body = await start(c)
+    view = await settle(c, body["build"]["id"])
+    assert view["build"]["status"] == "waiting_user" and view["build"]["plan"]["name"] == "night-watch"
+
+
+async def test_failed_send_fails_the_build_with_a_reason(make_client, tmp_path):
+    from backend.gateway import GatewayError
+
+    gw = FakeGateway(send_error=GatewayError("Crew did not answer POST /api/chat in time", code="timeout"))
+    c, app = await make_client(gateway=gw, poll_s=0.01, stage_timeout_s=2)
+    _, body = await start(c)
+    view = await settle(c, body["build"]["id"])
+    assert view["build"]["status"] == "failed" and "did not answer" in view["build"]["failure"]
+
+
 async def test_gateway_down_returns_503(make_client, tmp_path):
     c, app = await make_client(gateway=FakeGateway(fail=True), poll_s=0.01)
     r, body = await start(c)

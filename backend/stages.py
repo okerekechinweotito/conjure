@@ -86,7 +86,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
         else:
             msg = messages.change(rec, pipe.paths(rec))
         pipe._clear(build_id, "signals/generate.done")
-        await pipe.gateway.send(rec["slotKey"], msg)
+        pipe.dispatch(build_id, msg)
         got = await pipe.wait_for(build_id, "signals/generate.done")
         rec = pipe.store.get(build_id)
         if rec["status"] == "cancelled":
@@ -143,7 +143,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
         pipe.store.note(rec, f"Fix round {rnd}: {len(errors)} error(s)", stage="fix", fixRound=rnd)
         sig = f"signals/fix-{rnd}.done"
         pipe._clear(build_id, sig)
-        await pipe.gateway.send(rec["slotKey"], messages.fix(rnd, errors, pipe.paths(rec)))
+        pipe.dispatch(build_id, messages.fix(rnd, errors, pipe.paths(rec)))
         got = await pipe.wait_for(build_id, sig)
         rec = pipe.store.get(build_id)
         if rec["status"] == "cancelled":
@@ -179,7 +179,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
         rec = pipe.store.get(build_id)
         if Path(rec["sourcePath"]).exists():
             msg = messages.generate(rec, pipe.paths(rec)) if rec["kind"] == "new" else messages.change(rec, pipe.paths(rec))
-            await pipe.gateway.send(rec["slotKey"], msg)
+            pipe.dispatch(build_id, msg)
             got = await pipe.wait_for(build_id, "signals/generate.done")
             rec = pipe.store.get(build_id)
             if got is None:
