@@ -59,10 +59,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/validator`.
   - _Requirements: 7.2, 9.1, 9.8, NFR Safety 1, NFR Safety 2, NFR Safety 3_
 
-- [ ] 8. Templates and the shared app-rules file
-  - [ ] 8.1 Write `templates/`: `ui/vite.config.ts` with the externals, `backend/python/server.py` (aiohttp, `127.0.0.1`, `$PORT`, `verify_proxy_request`, `/health`), `backend/node/server.mjs` (same with `verifyProxyRequest`), `mcp/server.py` (stdio JSON-RPC `initialize` and `tools/list`), `README.md.tmpl` with the four sections, `art/icon.svg`, `art/hero-light.svg`, `art/hero-dark.svg`.
-  - [ ] 8.2 Write `skills/conjure-app-rules/SKILL.md` with combined front matter (`name`, `description`, `inclusion: fileMatch`, `fileMatchPattern: "templates/**"`) and the app-writing rules; create `.kiro/steering/app-rules.md` as a relative symlink to it.
-  - [ ] 8.3 Tests in `tests/test_templates.py`: a fixture app assembled from every template passes `python3 -m validator` with zero errors; the steering symlink resolves inside the repo.
+- [x] 8. Templates and the shared app-rules file
+  - [x] 8.1 Write `templates/`: `ui/vite.config.ts` with the externals, `backend/python/server.py` (aiohttp, `127.0.0.1`, `$PORT`, `verify_proxy_request`, `/health`), `backend/node/server.mjs` (same with `verifyProxyRequest`), `mcp/server.py` (stdio JSON-RPC `initialize` and `tools/list`), `README.md.tmpl` with the four sections, `art/icon.svg`, `art/hero-light.svg`, `art/hero-dark.svg`.
+  - [x] 8.2 Write `skills/conjure-app-rules/SKILL.md` with combined front matter (`name`, `description`, `inclusion: fileMatch`, `fileMatchPattern: "templates/**"`) and the app-writing rules; create `.kiro/steering/app-rules.md` as a relative symlink to it.
+  - [x] 8.3 Tests in `tests/test_templates.py`: a fixture app assembled from every template passes `python3 -m validator` with zero errors; the steering symlink resolves inside the repo.
   - Verify: `python3 -m pytest tests/test_templates.py`.
   - _Requirements: 8.4, 8.5, 8.6, 8.7, 14.6, NFR Safety 3_
 

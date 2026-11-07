@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="$display_name">
+  <rect width="1200" height="675" fill="#111827"/>
+  <rect x="80" y="230" width="200" height="200" rx="44" fill="#F9FAFB"/>
+  <text x="180" y="355" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="96" font-weight="700" fill="#111827">$initials</text>
+  <text x="330" y="320" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="700" fill="#F9FAFB">$display_name</text>
+  <text x="330" y="390" font-family="Inter, Arial, sans-serif" font-size="32" fill="#D1D5DB">$tagline</text>
+</svg>

@@ -1,0 +1,1 @@
+../../skills/conjure-app-rules/SKILL.md
