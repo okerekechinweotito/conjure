@@ -8,7 +8,7 @@ class P extends Error {
     super(String(c.error ?? `HTTP ${t}`)), this.status = t, this.code = String(c.code ?? ""), this.body = c;
   }
 }
-async function W(n, t, c) {
+async function U(n, t, c) {
   const s = await fetch(`${ae}${t}`, {
     method: n,
     credentials: "same-origin",
@@ -19,8 +19,8 @@ async function W(n, t, c) {
   return l;
 }
 const v = {
-  get: (n) => W("GET", n),
-  post: (n, t = {}) => W("POST", n, t)
+  get: (n) => U("GET", n),
+  post: (n, t = {}) => U("POST", n, t)
 }, te = {
   builder: { themed: "Sorcerer's Kitchen", plain: "Build Crew apps" },
   ingredients: { themed: "Ingredients", plain: "App parts" },
@@ -35,7 +35,7 @@ const v = {
   agent: { themed: "The Conjurer", plain: "Build agent" },
   uninstall: { themed: "Banish", plain: "Uninstall" },
   removed: { themed: "Banished", plain: "Removed" }
-}, O = [
+}, F = [
   { id: "plan", themed: "Divine", plain: "Plan" },
   { id: "generate", themed: "Brew", plain: "Generate" },
   { id: "check", themed: "Taste", plain: "Check" },
@@ -55,7 +55,7 @@ function k(n) {
   ] });
 }
 function se({ value: n, onChange: t, onPlan: c, disabled: s, error: l }) {
-  const p = O[0];
+  const p = F[0];
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-labelledby": "cj-description", children: [
     /* @__PURE__ */ e("label", { htmlFor: "cj-description-text", id: "cj-description", children: /* @__PURE__ */ e(k, { name: "description", as: "h2" }) }),
     /* @__PURE__ */ e(
@@ -220,8 +220,8 @@ function pe({ renderBuild: n, renderCrypt: t }) {
   const c = q((Y = ee()) == null ? void 0 : Y.mode), [s, l] = u([]), [p, g] = u([]), [r, h] = u(null), [o, f] = u([]), [i, y] = u(L), [j, d] = u({}), [N, m] = u(""), [T, C] = u(null), [D, B] = u(null), [$, E] = u(null), [A, x] = u(!1), [S, M] = u(!1), R = z(async () => {
     const w = (await v.get("/builds")).builds ?? [];
     f(w);
-    const I = w.find((F) => F.status === "running" || F.status === "waiting_user");
-    B((F) => F ?? (I == null ? void 0 : I.id) ?? null);
+    const I = w.find((O) => O.status === "running" || O.status === "waiting_user");
+    B((O) => O ?? (I == null ? void 0 : I.id) ?? null);
   }, []);
   _(() => {
     v.get("/ingredients").then((b) => l(b.ingredients ?? [])).catch(() => E("Could not load the app parts.")), v.get("/spells").then((b) => g(b.spells ?? [])).catch(() => {
@@ -316,12 +316,7 @@ function me({ buildId: n, slotKey: t, canReply: c, questions: s, onReply: l, ver
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Chat with the build agent", children: [
     /* @__PURE__ */ a("div", { className: "cj-row", style: { justifyContent: "space-between" }, children: [
       /* @__PURE__ */ e("strong", { children: "Conversation" }),
-      /* @__PURE__ */ a("span", { className: "cj-muted", children: [
-        "Full transcript: ",
-        /* @__PURE__ */ e("a", { href: "/chat", children: "Chat" }),
-        ", session ",
-        /* @__PURE__ */ e("code", { children: t })
-      ] })
+      /* @__PURE__ */ e("span", { className: "cj-muted", children: /* @__PURE__ */ e("a", { href: `/chat?sid=${encodeURIComponent(t)}`, children: "Open the full chat" }) })
     ] }),
     s && s.length > 0 && /* @__PURE__ */ e("div", { className: "cj-stack", role: "group", "aria-label": "Questions", children: s.map((j, d) => /* @__PURE__ */ a("p", { children: [
       /* @__PURE__ */ e("strong", { children: j.question }),
@@ -362,7 +357,7 @@ function ge({ findings: n, round: t }) {
     ] })
   ] });
 }
-const U = O[5];
+const W = F[5];
 function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
   const l = H(), [p, g] = u(!1), [r, h] = u(!1), [o, f] = u(!1), [i, y] = u(null), [j, d] = u(null), [N, m] = u(!1), [T, C] = u(!1);
   if (n.status === "failed" || n.status === "cancelled") return null;
@@ -387,7 +382,7 @@ function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
     }
   }
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Install", children: [
-    /* @__PURE__ */ e("h3", { children: /* @__PURE__ */ e(k, { themed: U.themed, plain: U.plain }) }),
+    /* @__PURE__ */ e("h3", { children: /* @__PURE__ */ e(k, { themed: W.themed, plain: W.plain }) }),
     D ? /* @__PURE__ */ a("div", { className: "cj-row", children: [
       /* @__PURE__ */ e("span", { className: "cj-ok", children: "Installed and enabled." }),
       c && /* @__PURE__ */ e("button", { className: "cj-primary", onClick: () => l(c), children: "Open app" })
@@ -546,14 +541,14 @@ function ye({ report: n }) {
   ] });
 }
 function V(n, t) {
-  const c = O.findIndex((s) => s.id === n.stage);
+  const c = F.findIndex((s) => s.id === n.stage);
   return t < c ? "done" : t > c ? "todo" : n.status === "failed" || n.status === "cancelled" ? "failed" : n.status === "installed" || n.status === "passed" && n.stage === "report" ? "done" : "current";
 }
 function ke({ build: n }) {
   const t = n.status === "running";
   return /* @__PURE__ */ a("div", { className: "cj-row", "aria-label": "Build stages", children: [
     /* @__PURE__ */ e("span", { className: "cj-cauldron", "data-running": t, "aria-hidden": "true", children: "🧪" }),
-    /* @__PURE__ */ e("ol", { className: "cj-stages", children: O.map((c, s) => /* @__PURE__ */ e("li", { className: "cj-stage", "data-state": V(n, s), "aria-current": V(n, s) === "current" ? "step" : void 0, children: /* @__PURE__ */ e(k, { themed: c.themed, plain: c.plain }) }, c.id)) }),
+    /* @__PURE__ */ e("ol", { className: "cj-stages", children: F.map((c, s) => /* @__PURE__ */ e("li", { className: "cj-stage", "data-state": V(n, s), "aria-current": V(n, s) === "current" ? "step" : void 0, children: /* @__PURE__ */ e(k, { themed: c.themed, plain: c.plain }) }, c.id)) }),
     n.stage === "fix" && /* @__PURE__ */ a("span", { className: "cj-warn", children: [
       "Fix round ",
       n.fixRound,

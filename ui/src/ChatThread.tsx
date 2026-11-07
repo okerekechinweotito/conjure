@@ -44,7 +44,7 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
       <div className="cj-row" style={{ justifyContent: 'space-between' }}>
         <strong>Conversation</strong>
         <span className="cj-muted">
-          Full transcript: <a href="/chat">Chat</a>, session <code>{slotKey}</code>
+          <a href={`/chat?sid=${encodeURIComponent(slotKey)}`}>Open the full chat</a>
         </span>
       </div>
       {questions && questions.length > 0 && (
