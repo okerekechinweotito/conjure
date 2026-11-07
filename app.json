@@ -1,8 +1,8 @@
 {
   "name": "conjure",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "displayName": "Conjure",
-  "description": "Describe a Crew app in a few sentences; Conjure brews it from the Crew docs, checks it against the rules, and helps you install it.",
+  "description": "Describe a Kiro Crew app in plain words and Conjure builds it the way the Crew docs say an app must be built: a valid app.json manifest, agent definitions, skills, and @kirocrew/app-sdk pages, from a local copy of the docs and conventions. Then code checks it, and it is fixed before you install.",
   "author": "okerekechinweotito",
   "license": "MIT",
   "minKiroCrewVersion": "0.12.0",
@@ -13,8 +13,11 @@
     "kiroween"
   ],
   "highlights": [
-    "Pick app parts first, then describe the app in plain words",
-    "Shows a plan with what will and will not be built before writing anything",
+    "Ships its own local copy of the Kiro Crew app docs (manifest reference, SDK, publishing guide) plus a 58-rule Pact, so the build agent works from the docs, not from memory",
+    "Knows the conventions so you don't have to: app.json fields, agent definitions, SKILL.md front matter, crons, contributes.commands, panel tabs, session controls, setup lifecycle hooks and backend.hooks",
+    "UI pages use @kirocrew/app-sdk hooks and components with React and the SDK kept external; backends verify the X-KiroCrew-Proxy signature and bind 127.0.0.1",
+    "Unlike a plain chat agent, pass or fail is decided by code: a separate checker plus live smoke tests that build the UI, boot the backend and list the MCP tools",
+    "Starts from the official kirocrew app init scaffold, and its build agent has no shell, only file access inside Conjure's own data folder",
     "Checks every app against rules taken from the Crew docs, then fixes what fails",
     "Writes a build report and helps you install, change or remove the app"
   ],
@@ -22,6 +25,8 @@
   "iconPathDark": "ui/assets/icon-dark.png",
   "heroImage": "ui/assets/hero-light.svg",
   "heroImageDark": "ui/assets/hero-dark.svg",
+  "heroImageDetail": "ui/assets/hero-detail.png",
+  "heroImageDetailDark": "ui/assets/hero-detail.png",
   "agents": [
     "agents/conjurer.json"
   ],

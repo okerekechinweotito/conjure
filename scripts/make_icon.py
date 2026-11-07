@@ -40,32 +40,8 @@ def in_ghost(x, y, inset=0):
     return False
 
 
-STAR = (420, 92, 34)  # a four-point sparkle above the ghost's shoulder: x, y, radius
-TRAIL = ((444, 68), (500, 12), 7, 150)  # shooting-star tail: from, to, half width, start strength
-
-
-def _star(x, y):
-    sx, sy, r = STAR
-    dx, dy = abs(x - sx) / r, abs(y - sy) / r
-    return dx <= 1 and dy <= 1 and dx ** 0.5 + dy ** 0.5 <= 1
-
-
-def _trail(x, y):
-    """Strength (0-255) of the fading tail at a point, 0 off the tail."""
-    (ax, ay), (bx, by), half, start = TRAIL
-    vx, vy = bx - ax, by - ay
-    t = ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)
-    if not 0 <= t <= 1:
-        return 0
-    px, py = ax + t * vx, ay + t * vy
-    width = half * (1 - 0.8 * t)  # thins out as it fades
-    if (x - px) ** 2 + (y - py) ** 2 > width * width:
-        return 0
-    return int(start * (1 - t))
-
-
 def coverage():
-    """Alpha (0-255) per pixel: the ghost's outline, two eyes and a faint shooting star, antialiased."""
+    """Alpha (0-255) per pixel: the ghost's outline and two eyes, antialiased."""
     n = SIZE * SS
     scale = 1 / SS
     hits = bytearray(n * n)  # strength 0-255 per subsample
@@ -74,10 +50,8 @@ def coverage():
         row = j * n
         for i in range(n):
             x = (i + 0.5) * scale
-            if (in_ghost(x, y) and not in_ghost(x, y, STROKE)) or _star(x, y):
+            if in_ghost(x, y) and not in_ghost(x, y, STROKE):
                 hits[row + i] = 255
-            elif x > 380 and y < 140:
-                hits[row + i] = _trail(x, y)
     for ex, ey, er in EYES:
         for j in range(int((ey - er) * SS), int((ey + er) * SS) + 1):
             for i in range(int((ex - er) * SS), int((ex + er) * SS) + 1):
