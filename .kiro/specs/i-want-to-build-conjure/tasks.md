@@ -46,16 +46,16 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/validator/test_core.py`.
   - _Requirements: 7.3, 9.8, 9.9, NFR Reliability 2_
 
-- [ ] 7. Inquisitor checks (one module per area, each with a passing and a failing fixture app per rule under `tests/fixtures/`)
-  - [ ] 7.1 `checks/manifest.py`, `checks/paths.py`, `checks/crons.py`: required fields, kebab-case name, semver, path containment and no absolute or `..` paths, cron `every` xor `cron_expr`, boolean `enabled`.
-  - [ ] 7.2 `checks/ui.py`, `checks/contributes.py`: pages have `route` and `label`; panel tab, session control and file-menu limits and required fields; command `autoSend` needs `argument`; `hosts` only on URL arguments; file-menu items need a backend.
-  - [ ] 7.3 `checks/packaging.py`: host modules external in `vite.config.ts`; declared bundles present; no runtime file under `node_modules`, `.git`, `__pycache__`, `.venv`.
-  - [ ] 7.4 `checks/backend.py`, `checks/mcp.py`: HMAC verification present (Python and Node), no `0.0.0.0`, `backend.hooks` format `module.path:callable`, `type: "exec"` for binary launchers, MCP entries use `command`/`args`/`url`/`env`.
-  - [ ] 7.5 `checks/skills.py`, `checks/agents.py`: skill front matter `name` and `description`; agent JSON valid with `name`; SOP files exist.
-  - [ ] 7.6 `checks/permissions.py`, `checks/setup.py`, `checks/store.py`: used `/api/` literals covered by `permissions.api` (error) and unused prefixes (warning); `configSchema` is valid JSON Schema shape; at most 5 screenshots and 10 highlights; art files exist at declared paths.
-  - [ ] 7.7 `checks/files.py`: `README.md` present with the four required sections; secret patterns; placeholder patterns (`TODO`, `FIXME`, `lorem ipsum`, `sample-agent`, `sample-skill`).
-  - [ ] 7.8 Make the registry-agreement test from 6.4 strict; add a test that `kirocrew_client.AppManifest.validate()` (skipped if not installed) agrees with the manifest checks on every manifest fixture.
-  - [ ] 7.9 Add the `validate-on-save` hook (`scripts/hooks.json` entry and `.kiro/hooks/validate-on-save.kiro.hook`).
+- [x] 7. Inquisitor checks (one module per area, each with a passing and a failing fixture app per rule under `tests/fixtures/`)
+  - [x] 7.1 `checks/manifest.py`, `checks/paths.py`, `checks/crons.py`: required fields, kebab-case name, semver, path containment and no absolute or `..` paths, cron `every` xor `cron_expr`, boolean `enabled`.
+  - [x] 7.2 `checks/ui.py`, `checks/contributes.py`: pages have `route` and `label`; panel tab, session control and file-menu limits and required fields; command `autoSend` needs `argument`; `hosts` only on URL arguments; file-menu items need a backend.
+  - [x] 7.3 `checks/packaging.py`: host modules external in `vite.config.ts`; declared bundles present; no runtime file under `node_modules`, `.git`, `__pycache__`, `.venv`.
+  - [x] 7.4 `checks/backend.py`, `checks/mcp.py`: HMAC verification present (Python and Node), no `0.0.0.0`, `backend.hooks` format `module.path:callable`, `type: "exec"` for binary launchers, MCP entries use `command`/`args`/`url`/`env`.
+  - [x] 7.5 `checks/skills.py`, `checks/agents.py`: skill front matter `name` and `description`; agent JSON valid with `name`; SOP files exist.
+  - [x] 7.6 `checks/permissions.py`, `checks/setup.py`, `checks/store.py`: used `/api/` literals covered by `permissions.api` (error) and unused prefixes (warning); `configSchema` is valid JSON Schema shape; at most 5 screenshots and 10 highlights; art files exist at declared paths.
+  - [x] 7.7 `checks/files.py`: `README.md` present with the four required sections; secret patterns; placeholder patterns (`TODO`, `FIXME`, `lorem ipsum`, `sample-agent`, `sample-skill`).
+  - [x] 7.8 Make the registry-agreement test from 6.4 strict; add a test that `kirocrew_client.AppManifest.validate()` (skipped if not installed) agrees with the manifest checks on every manifest fixture.
+  - [x] 7.9 Add the `validate-on-save` hook (`scripts/hooks.json` entry and `.kiro/hooks/validate-on-save.kiro.hook`).
   - Verify: `python3 -m pytest tests/validator`.
   - _Requirements: 7.2, 9.1, 9.8, NFR Safety 1, NFR Safety 2, NFR Safety 3_
 

@@ -78,7 +78,6 @@ def test_affected_lists_rules_for_a_doc():
     assert proc.returncode == 0 and "MAN-002" in proc.stdout
 
 
-@pytest.mark.xfail(reason="checks land in task 7", strict=False)
 def test_registry_and_pact_agree():
     rules = load_rules()
     validator_rules = {rid for rid, r in rules.items() if r["checker"] == "validator"}

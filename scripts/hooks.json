@@ -26,6 +26,19 @@
         "validator.affected",
         "{file}"
       ]
+    },
+    {
+      "id": "validate-on-save",
+      "description": "Run the Inquisitor on the app that contains a saved app.json or template file",
+      "patterns": [
+        "**/app.json",
+        "templates/**"
+      ],
+      "command": [
+        "python3",
+        "scripts/validate_on_save.py",
+        "{file}"
+      ]
     }
   ]
 }

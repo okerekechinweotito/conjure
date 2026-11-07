@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Validate on save",
+  "description": "When an app.json or a template changes, run the Inquisitor (python3 -m validator) and show its findings. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["**/app.json", "templates/**"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py validate-on-save --event fileEdited"
+  }
+}
