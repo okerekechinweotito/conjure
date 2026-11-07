@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Ghost } from 'lucide-react'
 import { useTheme } from '@kirocrew/app-sdk'
 import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
@@ -97,8 +98,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       <style>{themeCss}</style>
       <header className="cj-row" style={{ justifyContent: 'space-between', marginBottom: 16 }}>
         <h1>
-          <span className="cj-cauldron" data-running={builds.some((b) => b.status === 'running')} aria-hidden="true">
-            🧪
+          <span className="cj-ghost" data-running={builds.some((b) => b.status === 'running')} aria-hidden="true">
+            <Ghost size={26} />
           </span>{' '}
           <ThemedLabel name="builder" />
         </h1>

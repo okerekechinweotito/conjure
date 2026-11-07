@@ -1,3 +1,4 @@
+import { Ghost } from 'lucide-react'
 import { STAGES } from './names'
 import { ThemedLabel } from './ThemedLabel'
 import type { Build } from './types'
@@ -15,8 +16,8 @@ export function StageTrack({ build }: { build: Build }) {
   const running = build.status === 'running'
   return (
     <div className="cj-row" aria-label="Build stages">
-      <span className="cj-cauldron" data-running={running} aria-hidden="true">
-        🧪
+      <span className="cj-ghost" data-running={running} aria-hidden="true">
+        <Ghost size={22} />
       </span>
       <ol className="cj-stages">
         {STAGES.map((s, i) => (

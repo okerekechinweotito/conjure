@@ -16,7 +16,9 @@ def test_repo_has_zero_errors():
 
 def test_manifest_declares_page_command_backend_agent_and_skills():
     m = json.loads((ROOT / "app.json").read_text())
-    assert m["ui"]["pages"][0]["route"] == "/apps/conjure" and m["ui"]["pages"][0]["iconUrl"]
+    page = m["ui"]["pages"][0]
+    assert page["route"] == "/apps/conjure" and page["label"] == "Conjure"
+    assert page["icon"] == "Ghost" and "iconUrl" not in page  # a built-in line icon follows every theme
     assert m["contributes"]["commands"][0]["title"] == "New Conjure app"
     assert m["backend"]["entryPoint"] == "backend/server.py"
     assert m["agents"] == ["agents/conjurer.json"] and len(m["skills"]) == 4

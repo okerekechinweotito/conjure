@@ -26,10 +26,10 @@ describe('theme', () => {
     expect(offenders).toEqual([])
   })
 
-  it('animates only the cauldron and turns it off for reduced motion', () => {
+  it('animates only the ghost and turns it off for reduced motion', () => {
     const css = readFileSync(join(SRC, 'theme.css'), 'utf8')
     expect(css.match(/@keyframes/g)).toHaveLength(1)
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-cauldron\[data-running='true'\] { animation: none; }/)
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-ghost\[data-running='true'\] { animation: none; }/)
     expect(css).not.toMatch(/fade|opacity\s*:\s*0[;\s]/)
   })
 })

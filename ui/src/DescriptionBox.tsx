@@ -1,3 +1,4 @@
+import { WandSparkles } from 'lucide-react'
 import { STAGES } from './names'
 import { ThemedLabel } from './ThemedLabel'
 
@@ -29,7 +30,8 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error }: Pro
         </p>
       )}
       <div className="cj-row">
-        <button className="cj-primary" onClick={onPlan} disabled={disabled}>
+        <button className="cj-primary cj-with-icon" onClick={onPlan} disabled={disabled}>
+          <WandSparkles size={16} aria-hidden="true" />
           <ThemedLabel themed={plan.themed} plain={plan.plain} />
         </button>
       </div>

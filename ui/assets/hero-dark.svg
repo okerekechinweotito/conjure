@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Conjure: describe a Crew app and it is brewed for you">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Conjure: describe a Crew app and it is built for you">
   <rect width="1200" height="675" fill="#0F0D12"/>
   <circle cx="1040" cy="120" r="70" fill="#F3EDE4"/>
   <circle cx="1068" cy="104" r="62" fill="#0F0D12"/>
-  <circle cx="330" cy="190" r="22" fill="#7CFFB2"/>
-  <circle cx="390" cy="140" r="14" fill="#B48CF2"/>
-  <circle cx="300" cy="120" r="10" fill="#7CFFB2"/>
-  <rect x="150" y="250" width="380" height="40" rx="20" fill="#FF8A2B"/>
-  <path d="M180 290h320c0 140-72 230-160 230S180 430 180 290z" fill="#1C1822" stroke="#FF8A2B" stroke-width="10"/>
-  <rect x="230" y="510" width="34" height="60" rx="10" fill="#FF8A2B"/>
-  <rect x="416" y="510" width="34" height="60" rx="10" fill="#FF8A2B"/>
+  <circle cx="560" cy="150" r="14" fill="#FF8A2B"/>
+  <circle cx="120" cy="200" r="10" fill="#B48CF2"/>
+  <circle cx="530" cy="250" r="8" fill="#B48CF2"/>
+  <path d="M190 330 A150 150 0 0 1 490 330 V540 L440 500 L390 540 L340 500 L290 540 L240 500 L190 540 Z" fill="#7CFFB2"/>
+  <circle cx="285" cy="330" r="24" fill="#0F0D12"/>
+  <circle cx="395" cy="330" r="24" fill="#0F0D12"/>
+  <circle cx="340" cy="395" r="16" fill="#FF8A2B"/>
   <text x="620" y="330" font-family="Georgia, serif" font-size="110" font-weight="700" fill="#FF8A2B">Conjure</text>
-  <text x="624" y="400" font-family="Inter, Arial, sans-serif" font-size="34" fill="#F3EDE4">Describe a Crew app. It gets brewed,</text>
-  <text x="624" y="446" font-family="Inter, Arial, sans-serif" font-size="34" fill="#F3EDE4">checked against the docs, and summoned.</text>
+  <text x="624" y="400" font-family="Inter, Arial, sans-serif" font-size="34" fill="#F3EDE4">Describe a Crew app. It gets built,</text>
+  <text x="624" y="446" font-family="Inter, Arial, sans-serif" font-size="34" fill="#F3EDE4">checked against the docs, and installed.</text>
 </svg>

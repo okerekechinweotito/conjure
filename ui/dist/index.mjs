@@ -1,15 +1,16 @@
-import { jsxs as a, jsx as e, Fragment as K } from "react/jsx-runtime";
-import { useState as u, useCallback as z, useEffect as _, useRef as Z } from "react";
-import { useTheme as ee, useNavigate as H } from "@kirocrew/app-sdk";
-import { MarkdownRenderer as ne } from "@kirocrew/app-sdk/ui";
-const ae = "/apps/conjure/api";
+import { jsxs as a, jsx as e, Fragment as V } from "react/jsx-runtime";
+import { useState as h, useCallback as K, useEffect as _, useRef as ee } from "react";
+import { WandSparkles as ne, Ghost as G } from "lucide-react";
+import { useTheme as ae, useNavigate as H } from "@kirocrew/app-sdk";
+import { MarkdownRenderer as te } from "@kirocrew/app-sdk/ui";
+const se = "/apps/conjure/api";
 class P extends Error {
   constructor(t, c) {
     super(String(c.error ?? `HTTP ${t}`)), this.status = t, this.code = String(c.code ?? ""), this.body = c;
   }
 }
-async function U(n, t, c) {
-  const s = await fetch(`${ae}${t}`, {
+async function W(n, t, c) {
+  const s = await fetch(`${se}${t}`, {
     method: n,
     credentials: "same-origin",
     headers: c === void 0 ? {} : { "Content-Type": "application/json" },
@@ -19,9 +20,9 @@ async function U(n, t, c) {
   return l;
 }
 const v = {
-  get: (n) => U("GET", n),
-  post: (n, t = {}) => U("POST", n, t)
-}, te = {
+  get: (n) => W("GET", n),
+  post: (n, t = {}) => W("POST", n, t)
+}, ce = {
   builder: { themed: "Sorcerer's Kitchen", plain: "Build Crew apps" },
   ingredients: { themed: "Ingredients", plain: "App parts" },
   advanced: { themed: "The Locked Cupboard", plain: "Advanced, not fully checked" },
@@ -44,7 +45,7 @@ const v = {
   { id: "install", themed: "Summon", plain: "Install" }
 ];
 function k(n) {
-  const { themed: t, plain: c } = n.name ? te[n.name] : { themed: n.themed, plain: n.plain }, s = n.as ?? "span";
+  const { themed: t, plain: c } = n.name ? ce[n.name] : { themed: n.themed, plain: n.plain }, s = n.as ?? "span";
   return /* @__PURE__ */ a(s, { className: "cj-label", title: c, children: [
     /* @__PURE__ */ e("span", { className: "cj-label-themed", children: t }),
     /* @__PURE__ */ a("span", { className: "cj-label-plain", children: [
@@ -54,7 +55,7 @@ function k(n) {
     ] })
   ] });
 }
-function se({ value: n, onChange: t, onPlan: c, disabled: s, error: l }) {
+function re({ value: n, onChange: t, onPlan: c, disabled: s, error: l }) {
   const p = F[0];
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-labelledby": "cj-description", children: [
     /* @__PURE__ */ e("label", { htmlFor: "cj-description-text", id: "cj-description", children: /* @__PURE__ */ e(k, { name: "description", as: "h2" }) }),
@@ -69,15 +70,18 @@ function se({ value: n, onChange: t, onPlan: c, disabled: s, error: l }) {
       }
     ),
     l && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: l }),
-    /* @__PURE__ */ e("div", { className: "cj-row", children: /* @__PURE__ */ e("button", { className: "cj-primary", onClick: c, disabled: s, children: /* @__PURE__ */ e(k, { themed: p.themed, plain: p.plain }) }) })
+    /* @__PURE__ */ e("div", { className: "cj-row", children: /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", onClick: c, disabled: s, children: [
+      /* @__PURE__ */ e(ne, { size: 16, "aria-hidden": "true" }),
+      /* @__PURE__ */ e(k, { themed: p.themed, plain: p.plain })
+    ] }) })
   ] });
 }
-const ce = {
+const ie = {
   "self-managed": "Conjure checks the files and the registration code, but cannot start your program. Start it yourself and confirm it appears in Apps → Library.",
   "client-install": "Conjure checks the install command for syntax errors, but cannot run it on your machine. Run the steps yourself.",
   "native-launcher": "Conjure checks the open command, but cannot build or open native programs. Click Open in Apps → Library yourself."
 };
-function re({ items: n, selected: t, onToggle: c }) {
+function le({ items: n, selected: t, onToggle: c }) {
   const s = n.filter((l) => t.includes(l.id));
   return /* @__PURE__ */ a("details", { className: "cj-panel", children: [
     /* @__PURE__ */ e("summary", { children: /* @__PURE__ */ e(k, { name: "advanced" }) }),
@@ -92,24 +96,24 @@ function re({ items: n, selected: t, onToggle: c }) {
       s.map((l) => /* @__PURE__ */ a("p", { children: [
         l.label,
         ": ",
-        ce[l.id] ?? l.reason
+        ie[l.id] ?? l.reason
       ] }, l.id))
     ] })
   ] });
 }
-function G(n, t) {
+function q(n, t) {
   var p, g;
   const c = Object.fromEntries(t.map((r) => [r.id, r])), s = [...new Set(n)], l = {};
   for (let r = 0; r < s.length; r++)
-    for (const h of ((p = c[s[r]]) == null ? void 0 : p.needs) ?? [])
-      s.includes(h) || (s.push(h), l[h] = `${c[s[r]].label} needs a ${((g = c[h]) == null ? void 0 : g.label.toLowerCase()) ?? h}`);
+    for (const u of ((p = c[s[r]]) == null ? void 0 : p.needs) ?? [])
+      s.includes(u) || (s.push(u), l[u] = `${c[s[r]].label} needs a ${((g = c[u]) == null ? void 0 : g.label.toLowerCase()) ?? u}`);
   return { ids: s, added: l };
 }
-const ie = ["macos", "linux", "windows"];
-function le({ all: n, value: t, onChange: c, added: s }) {
+const de = ["macos", "linux", "windows"];
+function oe({ all: n, value: t, onChange: c, added: s }) {
   const l = n.filter((r) => r.level === "full"), p = n.filter((r) => r.level === "unchecked");
   function g(r) {
-    const h = t.ingredients.includes(r) ? t.ingredients.filter((f) => f !== r) : [...t.ingredients, r], o = G(h, n);
+    const u = t.ingredients.includes(r) ? t.ingredients.filter((f) => f !== r) : [...t.ingredients, r], o = q(u, n);
     c({ ...t, ingredients: o.ids, letConjureDecide: !1 }, o.added);
   }
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-labelledby": "cj-ingredients", children: [
@@ -134,7 +138,7 @@ function le({ all: n, value: t, onChange: c, added: s }) {
         s[r.id]
       ] })
     ] }, r.id)) }),
-    /* @__PURE__ */ e(re, { items: p, selected: t.ingredients, onToggle: g }),
+    /* @__PURE__ */ e(le, { items: p, selected: t.ingredients, onToggle: g }),
     /* @__PURE__ */ a("fieldset", { className: "cj-stack", children: [
       /* @__PURE__ */ e("legend", { children: "Options" }),
       /* @__PURE__ */ a("div", { className: "cj-row", role: "radiogroup", "aria-label": "Backend runtime", children: [
@@ -146,13 +150,13 @@ function le({ all: n, value: t, onChange: c, added: s }) {
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-row", role: "group", "aria-label": "Supported systems", children: [
         "Runs on:",
-        ie.map((r) => /* @__PURE__ */ a("label", { className: "cj-row", children: [
+        de.map((r) => /* @__PURE__ */ a("label", { className: "cj-row", children: [
           /* @__PURE__ */ e(
             "input",
             {
               type: "checkbox",
               checked: t.os.includes(r),
-              onChange: () => c({ ...t, os: t.os.includes(r) ? t.os.filter((h) => h !== r) : [...t.os, r] }, s)
+              onChange: () => c({ ...t, os: t.os.includes(r) ? t.os.filter((u) => u !== r) : [...t.os, r] }, s)
             }
           ),
           r === "macos" ? "macOS" : r[0].toUpperCase() + r.slice(1)
@@ -168,7 +172,7 @@ function le({ all: n, value: t, onChange: c, added: s }) {
     ] })
   ] });
 }
-function de({ spells: n, onPick: t }) {
+function he({ spells: n, onPick: t }) {
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-labelledby": "cj-starters", children: [
     /* @__PURE__ */ e("h2", { id: "cj-starters", children: /* @__PURE__ */ e(k, { name: "starters" }) }),
     n.length === 0 && /* @__PURE__ */ e("p", { className: "cj-muted", children: "No starter ideas found." }),
@@ -180,7 +184,7 @@ function de({ spells: n, onPick: t }) {
     ] }) }, c.id)) })
   ] });
 }
-const oe = {
+const ue = {
   dark: {
     bg: "#0F0D12",
     // night
@@ -207,17 +211,17 @@ const oe = {
     border: "#B8A88C"
   }
 };
-function q(n) {
+function J(n) {
   const t = typeof n == "string" ? n.toLowerCase() : "";
   return t === "light" || t.endsWith("-light") ? "light" : t === "dark" || t.endsWith("-dark") ? "dark" : (typeof document < "u" ? document.documentElement.dataset.mode : void 0) === "light" ? "light" : "dark";
 }
-function ue(n) {
-  return Object.fromEntries(Object.entries(oe[q(n)]).map(([t, c]) => [`--cj-${t}`, c]));
+function pe(n) {
+  return Object.fromEntries(Object.entries(ue[J(n)]).map(([t, c]) => [`--cj-${t}`, c]));
 }
-const he = ".conjure{background:var(--cj-bg);color:var(--cj-text);min-height:100%;font-family:inherit;padding:24px;box-sizing:border-box}.conjure *{box-sizing:border-box}.conjure h1,.conjure h2,.conjure h3{color:var(--cj-text);margin:0 0 8px}.conjure .cj-label-plain{color:var(--cj-muted);font-weight:400;font-size:.85em}.conjure .cj-muted{color:var(--cj-muted)}.conjure .cj-panel{background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:12px;padding:16px}.conjure .cj-grid{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px}@media (max-width: 860px){.conjure .cj-grid{grid-template-columns:1fr}}.conjure .cj-stack{display:flex;flex-direction:column;gap:12px}.conjure .cj-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.conjure button.cj-primary{background:var(--cj-pumpkin);color:var(--cj-bg);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.conjure button.cj-primary:disabled{opacity:.6;cursor:not-allowed}.conjure button.cj-secondary{background:transparent;color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:8px 12px;cursor:pointer}.conjure button:focus-visible,.conjure input:focus-visible,.conjure textarea:focus-visible,.conjure summary:focus-visible{outline:2px solid var(--cj-ghost);outline-offset:2px}.conjure textarea,.conjure input[type=text]{width:100%;background:var(--cj-bg);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:10px;font:inherit}.conjure .cj-tag{display:inline-block;border:1px solid var(--cj-bruise);color:var(--cj-bruise);border-radius:999px;padding:0 8px;font-size:.75em}.conjure .cj-warn{color:var(--cj-pumpkin)}.conjure .cj-ok{color:var(--cj-ghost)}.conjure .cj-error{color:var(--cj-danger)}.conjure .cj-stages{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0}.conjure .cj-stage{border:1px solid var(--cj-border);border-radius:8px;padding:6px 10px;color:var(--cj-muted)}.conjure .cj-stage[data-state=done]{color:var(--cj-ghost);border-color:var(--cj-ghost)}.conjure .cj-stage[data-state=current]{color:var(--cj-pumpkin);border-color:var(--cj-pumpkin);font-weight:700}.conjure .cj-stage[data-state=failed]{color:var(--cj-danger);border-color:var(--cj-danger)}.conjure table{width:100%;border-collapse:collapse}.conjure th,.conjure td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cj-border)}.conjure .cj-cauldron{display:inline-block}.conjure .cj-cauldron[data-running=true]{animation:cj-bubble 1.2s ease-in-out infinite}@keyframes cj-bubble{0%,to{transform:translateY(0)}50%{transform:translateY(-3px)}}@media (prefers-reduced-motion: reduce){.conjure .cj-cauldron[data-running=true]{animation:none}}", L = { ingredients: [], backendRuntime: "python", os: ["macos", "linux"], lifecycle: "gateway", letConjureDecide: !1 };
-function pe({ renderBuild: n, renderCrypt: t }) {
+const me = ".conjure{background:var(--cj-bg);color:var(--cj-text);min-height:100%;font-family:inherit;padding:24px;box-sizing:border-box}.conjure *{box-sizing:border-box}.conjure h1,.conjure h2,.conjure h3{color:var(--cj-text);margin:0 0 8px}.conjure .cj-label-plain{color:var(--cj-muted);font-weight:400;font-size:.85em}.conjure .cj-muted{color:var(--cj-muted)}.conjure .cj-panel{background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:12px;padding:16px}.conjure .cj-grid{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px}@media (max-width: 860px){.conjure .cj-grid{grid-template-columns:1fr}}.conjure .cj-stack{display:flex;flex-direction:column;gap:12px}.conjure .cj-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.conjure button.cj-primary{background:var(--cj-pumpkin);color:var(--cj-bg);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.conjure button.cj-primary:disabled{opacity:.6;cursor:not-allowed}.conjure button.cj-secondary{background:transparent;color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:8px 12px;cursor:pointer}.conjure button:focus-visible,.conjure input:focus-visible,.conjure textarea:focus-visible,.conjure summary:focus-visible{outline:2px solid var(--cj-ghost);outline-offset:2px}.conjure textarea,.conjure input[type=text]{width:100%;background:var(--cj-bg);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:10px;font:inherit}.conjure .cj-tag{display:inline-block;border:1px solid var(--cj-bruise);color:var(--cj-bruise);border-radius:999px;padding:0 8px;font-size:.75em}.conjure .cj-warn{color:var(--cj-pumpkin)}.conjure .cj-ok{color:var(--cj-ghost)}.conjure .cj-error{color:var(--cj-danger)}.conjure .cj-stages{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0}.conjure .cj-stage{border:1px solid var(--cj-border);border-radius:8px;padding:6px 10px;color:var(--cj-muted)}.conjure .cj-stage[data-state=done]{color:var(--cj-ghost);border-color:var(--cj-ghost)}.conjure .cj-stage[data-state=current]{color:var(--cj-pumpkin);border-color:var(--cj-pumpkin);font-weight:700}.conjure .cj-stage[data-state=failed]{color:var(--cj-danger);border-color:var(--cj-danger)}.conjure table{width:100%;border-collapse:collapse}.conjure th,.conjure td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cj-border)}.conjure .cj-with-icon{display:inline-flex;align-items:center;gap:8px}.conjure .cj-ghost{display:inline-flex;vertical-align:middle;color:var(--cj-ghost)}.conjure .cj-ghost[data-running=true]{animation:cj-float 1.4s ease-in-out infinite}@keyframes cj-float{0%,to{transform:translateY(0)}50%{transform:translateY(-3px)}}@media (prefers-reduced-motion: reduce){.conjure .cj-ghost[data-running=true]{animation:none}}", L = { ingredients: [], backendRuntime: "python", os: ["macos", "linux"], lifecycle: "gateway", letConjureDecide: !1 };
+function ge({ renderBuild: n, renderCrypt: t }) {
   var Y;
-  const c = q((Y = ee()) == null ? void 0 : Y.mode), [s, l] = u([]), [p, g] = u([]), [r, h] = u(null), [o, f] = u([]), [i, y] = u(L), [j, d] = u({}), [N, m] = u(""), [T, C] = u(null), [D, B] = u(null), [$, E] = u(null), [A, x] = u(!1), [S, M] = u(!1), R = z(async () => {
+  const c = J((Y = ae()) == null ? void 0 : Y.mode), [s, l] = h([]), [p, g] = h([]), [r, u] = h(null), [o, f] = h([]), [i, y] = h(L), [j, d] = h({}), [N, m] = h(""), [T, C] = h(null), [D, B] = h(null), [$, E] = h(null), [A, x] = h(!1), [S, M] = h(!1), R = K(async () => {
     const w = (await v.get("/builds")).builds ?? [];
     f(w);
     const I = w.find((O) => O.status === "running" || O.status === "waiting_user");
@@ -225,12 +229,12 @@ function pe({ renderBuild: n, renderCrypt: t }) {
   }, []);
   _(() => {
     v.get("/ingredients").then((b) => l(b.ingredients ?? [])).catch(() => E("Could not load the app parts.")), v.get("/spells").then((b) => g(b.spells ?? [])).catch(() => {
-    }), v.get("/docs/status").then(h).catch(() => {
+    }), v.get("/docs/status").then(u).catch(() => {
     }), R().catch(() => {
     });
   }, [R]);
-  function J(b) {
-    const w = G(b.ingredients, s);
+  function Q(b) {
+    const w = q(b.ingredients, s);
     m(b.description), y({
       ...L,
       ingredients: w.ids,
@@ -238,7 +242,7 @@ function pe({ renderBuild: n, renderCrypt: t }) {
       os: b.options.os ?? L.os
     }), d(w.added), C(b.id), E(null);
   }
-  async function Q() {
+  async function X() {
     E(null), M(!0);
     try {
       const b = await v.post("/builds", { description: N, selections: i, spellId: T });
@@ -253,19 +257,19 @@ function pe({ renderBuild: n, renderCrypt: t }) {
       M(!1);
     }
   }
-  async function X() {
+  async function Z() {
     x(!0);
     try {
-      await v.post("/docs/sync"), h(await v.get("/docs/status"));
+      await v.post("/docs/sync"), u(await v.get("/docs/status"));
     } finally {
       x(!1);
     }
   }
-  return /* @__PURE__ */ a("div", { className: "conjure", "data-mode": c, style: ue(c), children: [
-    /* @__PURE__ */ e("style", { children: he }),
+  return /* @__PURE__ */ a("div", { className: "conjure", "data-mode": c, style: pe(c), children: [
+    /* @__PURE__ */ e("style", { children: me }),
     /* @__PURE__ */ a("header", { className: "cj-row", style: { justifyContent: "space-between", marginBottom: 16 }, children: [
       /* @__PURE__ */ a("h1", { children: [
-        /* @__PURE__ */ e("span", { className: "cj-cauldron", "data-running": o.some((b) => b.status === "running"), "aria-hidden": "true", children: "🧪" }),
+        /* @__PURE__ */ e("span", { className: "cj-ghost", "data-running": o.some((b) => b.status === "running"), "aria-hidden": "true", children: /* @__PURE__ */ e(G, { size: 26 }) }),
         " ",
         /* @__PURE__ */ e(k, { name: "builder" })
       ] }),
@@ -276,14 +280,14 @@ function pe({ renderBuild: n, renderCrypt: t }) {
           r.staleDays,
           " days old."
         ] }),
-        /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: X, disabled: A, children: A ? "Syncing…" : "Sync docs" })
+        /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: Z, disabled: A, children: A ? "Syncing…" : "Sync docs" })
       ] })
     ] }),
     /* @__PURE__ */ a("div", { className: "cj-grid", children: [
-      /* @__PURE__ */ e(de, { spells: p, onPick: J }),
+      /* @__PURE__ */ e(he, { spells: p, onPick: Q }),
       /* @__PURE__ */ a("div", { className: "cj-stack", children: [
         /* @__PURE__ */ e(
-          le,
+          oe,
           {
             all: s,
             value: i,
@@ -293,22 +297,22 @@ function pe({ renderBuild: n, renderCrypt: t }) {
             }
           }
         ),
-        /* @__PURE__ */ e(se, { value: N, onChange: m, onPlan: Q, disabled: S, error: $ })
+        /* @__PURE__ */ e(re, { value: N, onChange: m, onPlan: X, disabled: S, error: $ })
       ] })
     ] }),
     D && n && /* @__PURE__ */ e("div", { style: { marginTop: 16 }, children: n(D, () => R()) }),
     t && /* @__PURE__ */ e("div", { style: { marginTop: 16 }, children: t(o, B, () => R()) })
   ] });
 }
-function me({ buildId: n, slotKey: t, canReply: c, questions: s, onReply: l, version: p }) {
-  const [g, r] = u([]), [h, o] = u(""), [f, i] = u(!1);
+function je({ buildId: n, slotKey: t, canReply: c, questions: s, onReply: l, version: p }) {
+  const [g, r] = h([]), [u, o] = h(""), [f, i] = h(!1);
   _(() => {
     v.get(`/builds/${n}/messages?limit=30`).then((j) => r(j.messages ?? [])).catch(() => r([]));
   }, [n, p]);
   async function y() {
     i(!0);
     try {
-      await l(h), o("");
+      await l(u), o("");
     } finally {
       i(!1);
     }
@@ -328,12 +332,12 @@ function me({ buildId: n, slotKey: t, canReply: c, questions: s, onReply: l, ver
     ] }, d)) }),
     /* @__PURE__ */ e("ul", { className: "cj-stack", style: { listStyle: "none", padding: 0, margin: 0, maxHeight: 240, overflowY: "auto" }, children: g.slice(-10).map((j, d) => /* @__PURE__ */ e("li", { className: j.role === "user" ? "cj-muted" : void 0, children: (j.content ?? j.text ?? "").slice(0, 600) }, d)) }),
     c && /* @__PURE__ */ a("div", { className: "cj-row", children: [
-      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Reply", value: h, onChange: (j) => o(j.target.value), placeholder: "Answer the questions" }),
-      /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: y, disabled: !h.trim() || f, children: "Send" })
+      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Reply", value: u, onChange: (j) => o(j.target.value), placeholder: "Answer the questions" }),
+      /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: y, disabled: !u.trim() || f, children: "Send" })
     ] })
   ] });
 }
-function ge({ findings: n, round: t }) {
+function fe({ findings: n, round: t }) {
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Check findings", children: [
     /* @__PURE__ */ a("h3", { children: [
       /* @__PURE__ */ e(k, { name: "checker" }),
@@ -357,9 +361,9 @@ function ge({ findings: n, round: t }) {
     ] })
   ] });
 }
-const W = F[5];
-function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
-  const l = H(), [p, g] = u(!1), [r, h] = u(!1), [o, f] = u(!1), [i, y] = u(null), [j, d] = u(null), [N, m] = u(!1), [T, C] = u(!1);
+const z = F[5];
+function be({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
+  const l = H(), [p, g] = h(!1), [r, u] = h(!1), [o, f] = h(!1), [i, y] = h(null), [j, d] = h(null), [N, m] = h(!1), [T, C] = h(!1);
   if (n.status === "failed" || n.status === "cancelled") return null;
   const D = n.status === "installed", B = [`kirocrew app install ${n.sourcePath}`, `kirocrew app enable ${n.appName}`, `kirocrew app dev ${n.appName}`];
   async function $(A, x = {}) {
@@ -382,7 +386,7 @@ function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
     }
   }
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Install", children: [
-    /* @__PURE__ */ e("h3", { children: /* @__PURE__ */ e(k, { themed: W.themed, plain: W.plain }) }),
+    /* @__PURE__ */ e("h3", { children: /* @__PURE__ */ e(k, { themed: z.themed, plain: z.plain }) }),
     D ? /* @__PURE__ */ a("div", { className: "cj-row", children: [
       /* @__PURE__ */ e("span", { className: "cj-ok", children: "Installed and enabled." }),
       c && /* @__PURE__ */ e("button", { className: "cj-primary", onClick: () => l(c), children: "Open app" })
@@ -426,7 +430,7 @@ function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
       /* @__PURE__ */ a("div", { className: "cj-row", children: [
         /* @__PURE__ */ e("button", { className: "cj-primary", disabled: N, onClick: () => $(`/builds/${n.id}/install`, { replaceExisting: !0 }), children: "Yes, replace it" }),
         /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: () => {
-          f(!1), h(!0);
+          f(!1), u(!0);
         }, children: "No, keep the installed one" })
       ] })
     ] }) : /* @__PURE__ */ a("div", { className: "cj-stack", children: [
@@ -440,7 +444,7 @@ function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
         /* @__PURE__ */ e("button", { className: "cj-primary", disabled: N || p, onClick: () => {
           g(!0), $(`/builds/${n.id}/install`);
         }, children: "Yes, install it" }),
-        /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: () => h(!0), children: "Not now" })
+        /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: () => u(!0), children: "Not now" })
       ] })
     ] }),
     j && /* @__PURE__ */ a("div", { role: "alert", className: "cj-error cj-stack", children: [
@@ -450,9 +454,9 @@ function je({ build: n, permissions: t, pageRoute: c, onChanged: s }) {
     ] })
   ] });
 }
-const fe = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
-function be({ plan: n, onApprove: t, onAskChanges: c, nameClash: s, busy: l }) {
-  const [p, g] = u(""), [r, h] = u("");
+const ye = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
+function ke({ plan: n, onApprove: t, onAskChanges: c, nameClash: s, busy: l }) {
+  const [p, g] = h(""), [r, u] = h("");
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Build plan", children: [
     /* @__PURE__ */ a("h3", { children: [
       n.displayName,
@@ -472,7 +476,7 @@ function be({ plan: n, onApprove: t, onAskChanges: c, nameClash: s, busy: l }) {
       ] }) }),
       /* @__PURE__ */ e("tbody", { children: n.contributions.map((o, f) => /* @__PURE__ */ a("tr", { children: [
         /* @__PURE__ */ e("td", { children: o.ingredient }),
-        /* @__PURE__ */ e("td", { className: fe[o.label], children: o.label }),
+        /* @__PURE__ */ e("td", { className: ye[o.label], children: o.label }),
         /* @__PURE__ */ a("td", { children: [
           o.summary,
           o.reason && /* @__PURE__ */ e("div", { className: "cj-muted", children: o.reason }),
@@ -508,7 +512,7 @@ function be({ plan: n, onApprove: t, onAskChanges: c, nameClash: s, busy: l }) {
     n.filesToChange && n.filesToChange.length > 0 && /* @__PURE__ */ a("p", { children: [
       "Files that will change: ",
       /* @__PURE__ */ e("code", { children: n.filesToChange.join(", ") }),
-      n.bump && /* @__PURE__ */ a(K, { children: [
+      n.bump && /* @__PURE__ */ a(V, { children: [
         " (version bump: ",
         n.bump,
         ")"
@@ -521,7 +525,7 @@ function be({ plan: n, onApprove: t, onAskChanges: c, nameClash: s, busy: l }) {
         " already exists. Pick a new name, or make a new version of it."
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-row", children: [
-        /* @__PURE__ */ e("input", { type: "text", "aria-label": "New app name", value: r, onChange: (o) => h(o.target.value), placeholder: "new-app-name" }),
+        /* @__PURE__ */ e("input", { type: "text", "aria-label": "New app name", value: r, onChange: (o) => u(o.target.value), placeholder: "new-app-name" }),
         /* @__PURE__ */ e("button", { className: "cj-primary", disabled: !r || l, onClick: () => t({ rename: r }), children: "Use this name" }),
         /* @__PURE__ */ e("button", { className: "cj-secondary", disabled: l, onClick: () => t({ asNewVersion: !0 }), children: "Make a new version" })
       ] })
@@ -534,21 +538,21 @@ function be({ plan: n, onApprove: t, onAskChanges: c, nameClash: s, busy: l }) {
     ] })
   ] });
 }
-function ye({ report: n }) {
+function Ne({ report: n }) {
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Build report", children: [
     /* @__PURE__ */ e("h3", { children: /* @__PURE__ */ e(k, { name: "report" }) }),
-    /* @__PURE__ */ e(ne, { content: n })
+    /* @__PURE__ */ e(te, { content: n })
   ] });
 }
-function V(n, t) {
+function U(n, t) {
   const c = F.findIndex((s) => s.id === n.stage);
   return t < c ? "done" : t > c ? "todo" : n.status === "failed" || n.status === "cancelled" ? "failed" : n.status === "installed" || n.status === "passed" && n.stage === "report" ? "done" : "current";
 }
-function ke({ build: n }) {
+function we({ build: n }) {
   const t = n.status === "running";
   return /* @__PURE__ */ a("div", { className: "cj-row", "aria-label": "Build stages", children: [
-    /* @__PURE__ */ e("span", { className: "cj-cauldron", "data-running": t, "aria-hidden": "true", children: "🧪" }),
-    /* @__PURE__ */ e("ol", { className: "cj-stages", children: F.map((c, s) => /* @__PURE__ */ e("li", { className: "cj-stage", "data-state": V(n, s), "aria-current": V(n, s) === "current" ? "step" : void 0, children: /* @__PURE__ */ e(k, { themed: c.themed, plain: c.plain }) }, c.id)) }),
+    /* @__PURE__ */ e("span", { className: "cj-ghost", "data-running": t, "aria-hidden": "true", children: /* @__PURE__ */ e(G, { size: 22 }) }),
+    /* @__PURE__ */ e("ol", { className: "cj-stages", children: F.map((c, s) => /* @__PURE__ */ e("li", { className: "cj-stage", "data-state": U(n, s), "aria-current": U(n, s) === "current" ? "step" : void 0, children: /* @__PURE__ */ e(k, { themed: c.themed, plain: c.plain }) }, c.id)) }),
     n.stage === "fix" && /* @__PURE__ */ a("span", { className: "cj-warn", children: [
       "Fix round ",
       n.fixRound,
@@ -556,9 +560,9 @@ function ke({ build: n }) {
     ] })
   ] });
 }
-const Ne = 2e3;
-function we({ buildId: n, onChanged: t, pollMs: c = Ne }) {
-  const [s, l] = u(null), [p, g] = u(null), [r, h] = u(null), [o, f] = u(!1), i = Z(null), y = z(async () => {
+const ve = 2e3;
+function Ce({ buildId: n, onChanged: t, pollMs: c = ve }) {
+  const [s, l] = h(null), [p, g] = h(null), [r, u] = h(null), [o, f] = h(!1), i = ee(null), y = K(async () => {
     const m = await v.get(`/builds/${n}`);
     return l(m), m;
   }, [n]);
@@ -579,13 +583,13 @@ function we({ buildId: n, onChanged: t, pollMs: c = Ne }) {
   async function j(m, T = {}) {
     f(!0), g(null);
     try {
-      await v.post(m, T), h(null), (await y()).build.status === "running" && (i.current = setTimeout(function D() {
+      await v.post(m, T), u(null), (await y()).build.status === "running" && (i.current = setTimeout(function D() {
         y().then((B) => {
           B.build.status === "running" ? i.current = setTimeout(D, c) : t();
         });
       }, c));
     } catch (C) {
-      C instanceof P && C.code === "name_exists" ? h({ choices: C.body.choices ?? [] }) : g(C instanceof Error ? C.message : "Something went wrong.");
+      C instanceof P && C.code === "name_exists" ? u({ choices: C.body.choices ?? [] }) : g(C instanceof Error ? C.message : "Something went wrong.");
     } finally {
       f(!1);
     }
@@ -601,7 +605,7 @@ function we({ buildId: n, onChanged: t, pollMs: c = Ne }) {
           d.status === "failed" && (d.failure ?? "").includes("did not finish") && /* @__PURE__ */ e("button", { className: "cj-secondary", disabled: o, onClick: () => j(`/builds/${d.id}/retry`), children: "Try again" })
         ] })
       ] }),
-      /* @__PURE__ */ e(ke, { build: d }),
+      /* @__PURE__ */ e(we, { build: d }),
       d.failure && /* @__PURE__ */ a("p", { className: "cj-error", children: [
         "Stopped: ",
         d.failure
@@ -610,7 +614,7 @@ function we({ buildId: n, onChanged: t, pollMs: c = Ne }) {
       p && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: p })
     ] }),
     N && d.plan && /* @__PURE__ */ e(
-      be,
+      ke,
       {
         plan: d.plan,
         busy: o,
@@ -624,7 +628,7 @@ function we({ buildId: n, onChanged: t, pollMs: c = Ne }) {
       d.planErrors.join("; ")
     ] }),
     /* @__PURE__ */ e(
-      me,
+      je,
       {
         buildId: d.id,
         slotKey: d.slotKey,
@@ -634,24 +638,24 @@ function we({ buildId: n, onChanged: t, pollMs: c = Ne }) {
         onReply: (m) => j(`/builds/${d.id}/messages`, { text: m })
       }
     ),
-    s.findings && /* @__PURE__ */ e(ge, { findings: s.findings.findings, round: s.findings.round }),
-    s.report && /* @__PURE__ */ e(ye, { report: s.report }),
-    (d.status === "passed" || d.status === "installed") && d.stage !== "plan" && /* @__PURE__ */ e(je, { build: d, permissions: s.permissions ?? {}, pageRoute: s.pageRoute, onChanged: () => {
+    s.findings && /* @__PURE__ */ e(fe, { findings: s.findings.findings, round: s.findings.round }),
+    s.report && /* @__PURE__ */ e(Ne, { report: s.report }),
+    (d.status === "passed" || d.status === "installed") && d.stage !== "plan" && /* @__PURE__ */ e(be, { build: d, permissions: s.permissions ?? {}, pageRoute: s.pageRoute, onChanged: () => {
       y(), t();
     } })
   ] });
 }
-function ve({ build: n, installed: t, onClose: c, onDone: s }) {
-  const l = H(), [p, g] = u(!1), [r, h] = u(!1), [o, f] = u(null), [i, y] = u(null);
+function xe({ build: n, installed: t, onClose: c, onDone: s }) {
+  const l = H(), [p, g] = h(!1), [r, u] = h(!1), [o, f] = h(null), [i, y] = h(null);
   async function j(d, N = {}) {
-    h(!0), y(null);
+    u(!0), y(null);
     try {
       const m = await v.post(d, N);
       m.handOff ? f(m.handOff) : s();
     } catch (m) {
       y(m instanceof P ? { text: m.message, commands: m.body.commands } : { text: "Something went wrong." });
     } finally {
-      h(!1);
+      u(!1);
     }
   }
   return /* @__PURE__ */ a("div", { role: "dialog", "aria-modal": "true", "aria-labelledby": "cj-uninstall-title", className: "cj-panel cj-stack", children: [
@@ -698,7 +702,7 @@ function ve({ build: n, installed: t, onClose: c, onDone: s }) {
     ] })
   ] });
 }
-const Ce = {
+const Se = {
   running: "Working",
   waiting_user: "Waiting for you",
   passed: "Passed",
@@ -706,22 +710,22 @@ const Ce = {
   cancelled: "Cancelled",
   installed: "Installed"
 };
-function xe({ builds: n, onOpen: t, refresh: c }) {
-  const [s, l] = u(null), [p, g] = u(""), [r, h] = u(null);
+function Te({ builds: n, onOpen: t, refresh: c }) {
+  const [s, l] = h(null), [p, g] = h(""), [r, u] = h(null);
   async function o() {
     if (s) {
-      h(null);
+      u(null);
       try {
         if (s.kind === "change") {
           const i = await v.post(`/builds/${s.build.id}/change`, { description: p });
           t(i.build.id);
         } else if (s.kind === "copy") {
           const i = await v.post(`/builds/${s.build.id}/copy`, { target: p });
-          h(`Copied to ${i.copiedTo}`);
+          u(`Copied to ${i.copiedTo}`);
         }
         l(null), g(""), c();
       } catch (i) {
-        h(i instanceof P ? i.message : "Something went wrong.");
+        u(i instanceof P ? i.message : "Something went wrong.");
       }
     }
   }
@@ -737,11 +741,11 @@ function xe({ builds: n, onOpen: t, refresh: c }) {
       ] }) }),
       /* @__PURE__ */ e("tbody", { children: n.map((i) => /* @__PURE__ */ a("tr", { children: [
         /* @__PURE__ */ e("td", { children: i.appName ?? i.id }),
-        /* @__PURE__ */ e("td", { children: i.status === "removed" ? /* @__PURE__ */ e(k, { name: "removed" }) : Ce[i.status] ?? i.status }),
+        /* @__PURE__ */ e("td", { children: i.status === "removed" ? /* @__PURE__ */ e(k, { name: "removed" }) : Se[i.status] ?? i.status }),
         /* @__PURE__ */ e("td", { children: i.version ?? "" }),
         /* @__PURE__ */ a("td", { className: "cj-row", children: [
           /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: () => t(i.id), children: "Open" }),
-          f(i) && /* @__PURE__ */ a(K, { children: [
+          f(i) && /* @__PURE__ */ a(V, { children: [
             /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: () => {
               l({ kind: "change", build: i }), g("");
             }, children: "Change this app" }),
@@ -768,7 +772,7 @@ function xe({ builds: n, onOpen: t, refresh: c }) {
       /* @__PURE__ */ e("button", { className: "cj-secondary", onClick: () => l(null), children: "Close" })
     ] }),
     (s == null ? void 0 : s.kind) === "uninstall" && /* @__PURE__ */ e(
-      ve,
+      xe,
       {
         build: s.build,
         installed: s.build.status === "installed",
@@ -781,15 +785,15 @@ function xe({ builds: n, onOpen: t, refresh: c }) {
     r && /* @__PURE__ */ e("p", { role: "status", children: r })
   ] });
 }
-function Ee() {
+function $e() {
   return /* @__PURE__ */ e(
-    pe,
+    ge,
     {
-      renderBuild: (n, t) => /* @__PURE__ */ e(we, { buildId: n, onChanged: t }, n),
-      renderCrypt: (n, t, c) => /* @__PURE__ */ e(xe, { builds: n, onOpen: t, refresh: c })
+      renderBuild: (n, t) => /* @__PURE__ */ e(Ce, { buildId: n, onChanged: t }, n),
+      renderCrypt: (n, t, c) => /* @__PURE__ */ e(Te, { builds: n, onOpen: t, refresh: c })
     }
   );
 }
 export {
-  Ee as default
+  $e as default
 };

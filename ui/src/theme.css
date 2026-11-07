@@ -1,5 +1,5 @@
 /* Sorcerer's Kitchen styles. Colours come from --cj-* variables set on .conjure (tokens.ts).
-   Flat fills only. The only animation is the cauldron bubble while a build runs. */
+   Flat fills only. The only animation is the ghost floating while a build runs. */
 .conjure {
   background: var(--cj-bg);
   color: var(--cj-text);
@@ -73,12 +73,13 @@
 .conjure table { width: 100%; border-collapse: collapse; }
 .conjure th, .conjure td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--cj-border); }
 
-.conjure .cj-cauldron { display: inline-block; }
-.conjure .cj-cauldron[data-running='true'] { animation: cj-bubble 1.2s ease-in-out infinite; }
-@keyframes cj-bubble {
+.conjure .cj-with-icon { display: inline-flex; align-items: center; gap: 8px; }
+.conjure .cj-ghost { display: inline-flex; vertical-align: middle; color: var(--cj-ghost); }
+.conjure .cj-ghost[data-running='true'] { animation: cj-float 1.4s ease-in-out infinite; }
+@keyframes cj-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .conjure .cj-cauldron[data-running='true'] { animation: none; }
+  .conjure .cj-ghost[data-running='true'] { animation: none; }
 }

@@ -1,36 +1,37 @@
-"""Draw Conjure's 512x512 store icon (a cauldron in the palette) as a PNG, stdlib only.
+"""Draw Conjure's 512x512 store icon (a ghost in the palette) as a PNG, stdlib only.
 
 Usage: python3 scripts/make_icon.py [OUT]   (default ui/assets/icon.png)
 """
 
+import math
 import struct
 import sys
 import zlib
 from pathlib import Path
 
 SIZE = 512
-NIGHT, SURFACE, PUMPKIN, GHOST, BRUISE = (15, 13, 18), (28, 24, 34), (255, 138, 43), (124, 255, 178), (180, 140, 242)
+NIGHT, PUMPKIN, GHOST, BRUISE = (15, 13, 18), (255, 138, 43), (124, 255, 178), (180, 140, 242)
+
+LEFT, RIGHT, HEAD_Y, HEAD_R, HEM_Y = 116, 396, 236, 140, 420
+BUMP = (RIGHT - LEFT) / 3
 
 
 def pixel(x, y):
-    cx = SIZE / 2
-    # bubbles
-    for bx, by, r, c in ((210, 110, 34, GHOST), (290, 80, 22, BRUISE), (250, 150, 16, GHOST)):
+    # sparkles
+    for bx, by, r, c in ((410, 110, 20, PUMPKIN), (448, 168, 11, BRUISE), (92, 150, 13, BRUISE)):
         if (x - bx) ** 2 + (y - by) ** 2 <= r * r:
             return c
-    # rim
-    if 190 <= y <= 230 and 80 <= x <= 432:
-        return PUMPKIN
-    # bowl: lower half-ellipse with an orange outline
-    if 230 <= y <= 440:
-        dx, dy = (x - cx) / 176, (y - 230) / 210
-        d = dx * dx + dy * dy
-        if d <= 1:
-            return PUMPKIN if d > 0.86 else SURFACE
-    # legs
-    if 420 <= y <= 470 and (150 <= x <= 180 or 332 <= x <= 362):
-        return PUMPKIN
-    return NIGHT
+    # eyes and mouth first, so they sit on the body
+    for ex, ey, r, c in ((212, 232, 24, NIGHT), (300, 232, 24, NIGHT), (256, 300, 15, PUMPKIN)):
+        if (x - ex) ** 2 + (y - ey) ** 2 <= r * r:
+            return c
+    # body: a round head over a straight body with three scalloped bumps along the hem
+    in_head = (x - 256) ** 2 + (y - HEAD_Y) ** 2 <= HEAD_R * HEAD_R
+    in_body = False
+    if LEFT <= x <= RIGHT:
+        hem = HEM_Y + 38 * math.sin(math.pi * (((x - LEFT) % BUMP) / BUMP))
+        in_body = HEAD_Y <= y <= hem
+    return GHOST if (in_head or in_body) else NIGHT
 
 
 def png(width, height, rows):

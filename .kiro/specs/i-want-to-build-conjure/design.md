@@ -99,11 +99,11 @@ conjure/
   "skills": ["skills/conjure-plan", "skills/conjure-generate", "skills/conjure-fix", "skills/conjure-app-rules"],
   "ui": {
     "entry": "dist/index.mjs",
-    "pages": [{ "route": "/apps/conjure", "label": "Sorcerer's Kitchen", "iconUrl": "assets/cauldron.svg", "icon": "FlaskConical" }]
+    "pages": [{ "route": "/apps/conjure", "label": "Conjure", "icon": "Ghost" }]
   },
   "backend": { "entryPoint": "backend/server.py", "type": "python", "port": "auto", "healthCheck": "/health", "routes": "/api/apps/conjure" },
   "contributes": {
-    "commands": [{ "id": "new-app", "title": "New Conjure app", "subtitle": "Open the Sorcerer's Kitchen", "icon": "FlaskConical", "keywords": ["conjure", "app", "build"], "prompt": "Open the Sorcerer's Kitchen at /apps/conjure so I can conjure a new Crew app." }]
+    "commands": [{ "id": "new-app", "title": "New Conjure app", "subtitle": "Open Conjure", "icon": "Ghost", "keywords": ["conjure", "app", "build"], "prompt": "Open the Sorcerer's Kitchen at /apps/conjure so I can conjure a new Crew app." }]
   },
   "permissions": { "api": ["/api/apps/conjure"], "events": ["chat_done", "chat_error", "app_reload"], "storage": true, "network": true },
   "dependencies": { "commands": ["kirocrew", "git", "node", "npm", "python3"] },
@@ -403,7 +403,7 @@ Components: `Kitchen` (page), `Spellbook`, `Ingredients`, `LockedCupboard`, `Inc
 
 Flat fills only; no `linear-gradient` or `radial-gradient` (a unit test greps the CSS). The only animation is `@keyframes cj-bubble` on the cauldron icon in `StageTrack`, applied only while `status === "running"`, and disabled under `@media (prefers-reduced-motion: reduce)`. No fade-ins.
 
-Art: `ui/assets/cauldron.svg` (sidebar), `icon.png` 512×512, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
+Art: the sidebar uses the built-in `Ghost` line icon (no file, so it follows every theme); `icon.png` 512×512, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
 
 ## 12. Kiro patterns in the repo
 
