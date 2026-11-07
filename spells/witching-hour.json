@@ -1,0 +1,22 @@
+{
+  "id": "witching-hour",
+  "name": "Witching Hour",
+  "summary": "Gentle end-of-day reminders",
+  "description": "At 18:00 on weekdays, remind me to write tomorrow's top three tasks. In settings I can set my own reminder text. A Cmd+K command snoozes today's reminder.",
+  "ingredients": [
+    "cron",
+    "command",
+    "config-schema",
+    "skill",
+    "store-art"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "os": [
+      "macos",
+      "linux"
+    ],
+    "lifecycle": "gateway"
+  },
+  "showcase": false
+}

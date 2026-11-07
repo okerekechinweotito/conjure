@@ -1,0 +1,20 @@
+{
+  "id": "crystal-ball",
+  "name": "Crystal Ball",
+  "summary": "See a session's vital signs beside the chat",
+  "description": "A side-panel tab that shows the current chat's message count and last activity time, and a small composer control that shows which project the session is bound to.",
+  "ingredients": [
+    "panel-tab",
+    "session-control",
+    "ui-page"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "os": [
+      "macos",
+      "linux"
+    ],
+    "lifecycle": "gateway"
+  },
+  "showcase": false
+}

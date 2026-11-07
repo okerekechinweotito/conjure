@@ -1,0 +1,22 @@
+{
+  "id": "graveyard-shift",
+  "name": "Graveyard Shift",
+  "summary": "A night-watch agent that posts a morning digest",
+  "description": "Every weekday at 7:00, an agent reads my open chat sessions and scheduled jobs and writes a short digest of what ran overnight, what failed and what needs me. A Cmd+K command lets me ask for the digest on demand.",
+  "ingredients": [
+    "agent",
+    "cron",
+    "command",
+    "skill",
+    "store-art"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "os": [
+      "macos",
+      "linux"
+    ],
+    "lifecycle": "gateway"
+  },
+  "showcase": true
+}

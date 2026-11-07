@@ -1,0 +1,23 @@
+{
+  "id": "cobweb-sweeper",
+  "name": "Cobweb Sweeper",
+  "summary": "Find stale git branches in a repo you choose",
+  "description": "In settings I enter a repository path. On enable, an in-gateway hook checks that git is installed. An agent can then list branches with no commits in 90 days and suggest which to delete; it never deletes anything itself. Install runs a quick git version check.",
+  "ingredients": [
+    "backend-hooks",
+    "setup",
+    "config-schema",
+    "dependencies",
+    "agent",
+    "skill"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "os": [
+      "macos",
+      "linux"
+    ],
+    "lifecycle": "gateway"
+  },
+  "showcase": false
+}

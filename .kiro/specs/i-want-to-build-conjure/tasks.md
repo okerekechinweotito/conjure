@@ -66,10 +66,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/test_templates.py`.
   - _Requirements: 8.4, 8.5, 8.6, 8.7, 14.6, NFR Safety 3_
 
-- [ ] 9. The Spellbook
-  - [ ] 9.1 Write `backend/ingredients.py` with the table in design section 5 (id, field, needs, scaffold flag, Taste steps, level, one-line explanation, plain and themed labels).
-  - [ ] 9.2 Write at least 6 spells in `spells/*.json`, including `graveyard-shift` (agent, cron, command, skill) and `haunted-ledger` (UI page, Python backend, MCP server, skill), both `showcase: true`.
-  - [ ] 9.3 Tests in `tests/test_spells.py`: every spell has the required fields; ingredients are valid ids; together the spells cover every Full ingredient; no spell uses a Locked Cupboard ingredient.
+- [x] 9. The Spellbook
+  - [x] 9.1 Write `backend/ingredients.py` with the table in design section 5 (id, field, needs, scaffold flag, Taste steps, level, one-line explanation, plain and themed labels).
+  - [x] 9.2 Write at least 6 spells in `spells/*.json`, including `graveyard-shift` (agent, cron, command, skill) and `haunted-ledger` (UI page, Python backend, MCP server, skill), both `showcase: true`.
+  - [x] 9.3 Tests in `tests/test_spells.py`: every spell has the required fields; ingredients are valid ids; together the spells cover every Full ingredient; no spell uses a Locked Cupboard ingredient.
   - Verify: `python3 -m pytest tests/test_spells.py`.
   - _Requirements: 16.1, 16.2, 16.3, 16.6, 19.1, 2.1_
 

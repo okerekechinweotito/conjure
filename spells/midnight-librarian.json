@@ -1,0 +1,21 @@
+{
+  "id": "midnight-librarian",
+  "name": "Midnight Librarian",
+  "summary": "Summarise any markdown file from the file menu",
+  "description": "Add a 'Summarise note' action to the file menu for .md files. The backend reads the file and returns a five-bullet summary written by an agent, following a short SOP for how summaries are structured.",
+  "ingredients": [
+    "file-menu",
+    "backend",
+    "sop",
+    "skill"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "os": [
+      "macos",
+      "linux"
+    ],
+    "lifecycle": "gateway"
+  },
+  "showcase": false
+}
