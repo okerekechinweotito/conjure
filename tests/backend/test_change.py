@@ -5,7 +5,7 @@ import pytest
 
 from agent_sim import GOOD_PLAN, settle, write_plan, write_signal
 from backend.stages import bump
-from test_brew_loop import BREWED, plan_and_approve, setup
+from test_generate_loop import GENERATED, plan_and_approve, setup
 
 
 def change_script(kind):
@@ -14,7 +14,7 @@ def change_script(kind):
     def divine(bdir, msg):
         write_plan(plan if "**change**" in msg else GOOD_PLAN)(bdir, msg)
 
-    return {"Divine": divine, "Brew": write_signal("brew.done")}
+    return {"Divine": divine, "Brew": write_signal("generate.done")}
 
 
 async def passed_build(c):
@@ -55,7 +55,7 @@ async def test_change_refused_for_unfinished_build(make_client, tmp_path):
 
 
 async def test_copy_refuses_existing_target_and_copies(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED)
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
     base = await passed_build(c)
     taken = tmp_path / "taken"
     taken.mkdir()

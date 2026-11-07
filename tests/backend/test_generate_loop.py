@@ -31,14 +31,14 @@ def counting(results):
     return fn
 
 
-async def setup(make_client, tmp_path, script, validate_results=((),), taste_results=((),), cli_script=None, timeout=2):
+async def setup(make_client, tmp_path, script, validate_results=((),), smoke_results=((),), cli_script=None, timeout=2):
     data = tmp_path / "data"
     sim = AgentSim(data, script)
     gw = FakeGateway(on_send=sim)
     cli = FakeCli(data / "apps", cli_script or {"init": scaffold})
     cli.scaffold_root = (data / "builds").resolve()
-    v, t = counting(validate_results), counting(taste_results)
-    c, app = await make_client(gateway=gw, cli=cli, poll_s=0.01, stage_timeout_s=timeout, validate_fn=v, taste_fn=t)
+    v, t = counting(validate_results), counting(smoke_results)
+    c, app = await make_client(gateway=gw, cli=cli, poll_s=0.01, stage_timeout_s=timeout, validate_fn=v, smoke_fn=t)
     return c, gw, sim, cli, v
 
 
@@ -50,11 +50,11 @@ async def plan_and_approve(c, **approve):
     return bid, r
 
 
-BREWED = {"Divine": write_plan(), "Brew": write_signal("brew.done")}
+GENERATED = {"Divine": write_plan(), "Brew": write_signal("generate.done")}
 
 
 async def test_pass_on_round_zero(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED)
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
     bid, r = await plan_and_approve(c)
     assert r.status == 200
     view = await settle(c, bid, until=("passed", "failed"))
@@ -69,7 +69,7 @@ async def test_pass_on_round_zero(make_client, tmp_path):
 
 
 async def test_errors_fixed_on_round_two(make_client, tmp_path):
-    script = dict(BREWED, **{"Exorcise": lambda bdir, m: write_signal(f"exorcise-{m.split('fix round ')[1][0]}.done")(bdir, m)})
+    script = dict(GENERATED, **{"Exorcise": lambda bdir, m: write_signal(f"fix-{m.split('fix round ')[1][0]}.done")(bdir, m)})
     c, gw, sim, cli, v = await setup(make_client, tmp_path, script, validate_results=([ERR], [ERR], []))
     bid, _ = await plan_and_approve(c)
     view = await settle(c, bid, until=("passed", "failed"))
@@ -79,7 +79,7 @@ async def test_errors_fixed_on_round_two(make_client, tmp_path):
 
 
 async def test_errors_after_three_rounds_fail(make_client, tmp_path):
-    script = dict(BREWED, **{"Exorcise": lambda bdir, m: write_signal(f"exorcise-{m.split('fix round ')[1][0]}.done")(bdir, m)})
+    script = dict(GENERATED, **{"Exorcise": lambda bdir, m: write_signal(f"fix-{m.split('fix round ')[1][0]}.done")(bdir, m)})
     c, gw, sim, cli, v = await setup(make_client, tmp_path, script, validate_results=([ERR],))
     bid, _ = await plan_and_approve(c)
     view = await settle(c, bid, until=("passed", "failed"))
@@ -89,7 +89,7 @@ async def test_errors_after_three_rounds_fail(make_client, tmp_path):
 
 
 async def test_existing_source_dir_never_overwritten(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED)
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
     existing = tmp_path / "data" / "apps" / "night-watch"
     existing.mkdir(parents=True)
     (existing / "mine.txt").write_text("keep")
@@ -104,7 +104,7 @@ async def test_existing_source_dir_never_overwritten(make_client, tmp_path):
 
 
 async def test_scaffold_failure_fails_build(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED, cli_script={"init": (1, "", "boom")})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED, cli_script={"init": (1, "", "boom")})
     bid, _ = await plan_and_approve(c)
     view = await settle(c, bid, until=("passed", "failed"))
     assert view["build"]["status"] == "failed" and "scaffold" in view["build"]["failure"]
@@ -115,7 +115,7 @@ async def test_timeout_then_retry(make_client, tmp_path):
 
     def maybe_done(bdir, m):
         if state["answer"]:
-            write_signal("brew.done")(bdir, m)
+            write_signal("generate.done")(bdir, m)
 
     c, gw, sim, cli, v = await setup(make_client, tmp_path, {"Divine": write_plan(), "Brew": maybe_done}, timeout=0.2)
     bid, _ = await plan_and_approve(c)
@@ -129,7 +129,7 @@ async def test_timeout_then_retry(make_client, tmp_path):
 
 
 async def test_retry_refused_for_non_timeout(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED, cli_script={"init": (1, "", "boom")})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED, cli_script={"init": (1, "", "boom")})
     bid, _ = await plan_and_approve(c)
     await settle(c, bid, until=("failed",))
     r = await c.post(f"/api/builds/{bid}/retry")

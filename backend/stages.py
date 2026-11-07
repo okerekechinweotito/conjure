@@ -2,9 +2,9 @@
 
 generate (Brew): scaffold with ``kirocrew app init`` into the build dir, copy it
   into the app source dir without the scaffold's sample files, lay down the
-  templates, then ask the Conjurer to write the app and wait for brew.done.
+  templates, then ask the Conjurer to write the app and wait for generate.done.
 check (Taste): Inquisitor + Taste; write findings-<round>.json.
-fix (Exorcise): send error findings, wait for exorcise-<n>.done, check again.
+fix (Exorcise): send error findings, wait for fix-<n>.done, check again.
 After at most 3 fix rounds the build passes or fails and moves to report.
 """
 
@@ -13,7 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import ingredients, messages, taste, templating
+from . import ingredients, messages, smoke, templating
 from .store import read_json, utc_now, write_json
 
 MAX_FIX_ROUNDS = 3
@@ -51,8 +51,8 @@ def _copy_scaffold(scaffold, dest):
             shutil.copy2(p, target)
 
 
-def wire(pipe, taste_fn=None, validate_fn=None):
-    taste_fn = taste_fn or taste.run_all
+def wire(pipe, smoke_fn=None, validate_fn=None):
+    smoke_fn = smoke_fn or smoke.run_all
     validate_fn = validate_fn or _validate
 
     async def generate(build_id):
@@ -81,12 +81,12 @@ def wire(pipe, taste_fn=None, validate_fn=None):
             variables = templating.default_vars(name, plan["displayName"], plan["description"], str(dest))
             written = templating.assemble(dest, sel, variables, runtime=runtime, overwrite=True)
             pipe.store.note(rec, f"Scaffold and {len(written)} template file(s) laid down")
-            msg = messages.brew(rec, pipe.paths(rec))
+            msg = messages.generate(rec, pipe.paths(rec))
         else:
             msg = messages.change(rec, pipe.paths(rec))
-        pipe._clear(build_id, "signals/brew.done")
+        pipe._clear(build_id, "signals/generate.done")
         await pipe.gateway.send(rec["slotKey"], msg)
-        got = await pipe.wait_for(build_id, "signals/brew.done")
+        got = await pipe.wait_for(build_id, "signals/generate.done")
         rec = pipe.store.get(build_id)
         if rec["status"] == "cancelled":
             return
@@ -115,7 +115,7 @@ def wire(pipe, taste_fn=None, validate_fn=None):
         rec = pipe.store.get(build_id)
         src = rec["sourcePath"]
         found = await asyncio.to_thread(validate_fn, src)
-        found += await asyncio.to_thread(taste_fn, src, planned_tools(rec.get("plan")))
+        found += await asyncio.to_thread(smoke_fn, src, planned_tools(rec.get("plan")))
         found = sorted({(f["rule"], f["path"], f["message"]): f for f in found}.values(),
                        key=lambda f: (f["rule"], f["path"], f["message"]))
         rnd = rec.get("fixRound", 0)
@@ -140,9 +140,9 @@ def wire(pipe, taste_fn=None, validate_fn=None):
     async def fix(build_id, rnd, errors):
         rec = pipe.store.get(build_id)
         pipe.store.note(rec, f"Fix round {rnd}: {len(errors)} error(s)", stage="fix", fixRound=rnd)
-        sig = f"signals/exorcise-{rnd}.done"
+        sig = f"signals/fix-{rnd}.done"
         pipe._clear(build_id, sig)
-        await pipe.gateway.send(rec["slotKey"], messages.exorcise(rnd, errors, pipe.paths(rec)))
+        await pipe.gateway.send(rec["slotKey"], messages.fix(rnd, errors, pipe.paths(rec)))
         got = await pipe.wait_for(build_id, sig)
         rec = pipe.store.get(build_id)
         if rec["status"] == "cancelled":
@@ -162,7 +162,7 @@ def wire(pipe, taste_fn=None, validate_fn=None):
             raise PipelineError("Only a build that timed out waiting for the Conjurer can be retried.", 409, "not_retryable")
         pipe.store.note(rec, "Retrying the current stage", status="running", failure=None, reportPath=None)
         if rec["stage"] == "plan":
-            coro = pipe._divine(build_id, messages.divine(rec, pipe.paths(rec), ingredients.INGREDIENTS))
+            coro = pipe._plan(build_id, messages.plan(rec, pipe.paths(rec), ingredients.INGREDIENTS))
         elif rec["stage"] == "generate":
             coro = _resend_generate(build_id)
         elif rec["stage"] == "fix":
@@ -177,9 +177,9 @@ def wire(pipe, taste_fn=None, validate_fn=None):
     async def _resend_generate(build_id):
         rec = pipe.store.get(build_id)
         if Path(rec["sourcePath"]).exists():
-            msg = messages.brew(rec, pipe.paths(rec)) if rec["kind"] == "new" else messages.change(rec, pipe.paths(rec))
+            msg = messages.generate(rec, pipe.paths(rec)) if rec["kind"] == "new" else messages.change(rec, pipe.paths(rec))
             await pipe.gateway.send(rec["slotKey"], msg)
-            got = await pipe.wait_for(build_id, "signals/brew.done")
+            got = await pipe.wait_for(build_id, "signals/generate.done")
             rec = pipe.store.get(build_id)
             if got is None:
                 pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",

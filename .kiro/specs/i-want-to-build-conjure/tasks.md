@@ -89,7 +89,7 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - _Requirements: 11.2, 11.8, 17.5, NFR Safety 4_
 
 - [x] 12. Taste steps
-  - [x] 12.1 Write `backend/taste.py` with every step and timeout in design section 9 (UI build, Python compile, Node parse, backend smoke with unsigned-request 401 check, MCP smoke, `bash -n`, dependency probe), producing `TASTE-*` findings.
+  - [x] 12.1 Write `backend/smoke.py` with every step and timeout in design section 9 (UI build, Python compile, Node parse, backend smoke with unsigned-request 401 check, MCP smoke, `bash -n`, dependency probe), producing `RUN-*` findings.
   - [x] 12.2 Add `tests/fixtures/taste/` with a tiny good and bad backend and MCP server; tests in `tests/backend/test_taste.py` for each step's pass and fail, and that started processes are always stopped.
   - Verify: `python3 -m pytest tests/backend/test_taste.py`.
   - _Requirements: 9.2, 9.3, 9.4, 9.5_
@@ -103,14 +103,14 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - _Requirements: 3.1, 3.2, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 5.4, 5.5, NFR Safety 5_
 
 - [x] 14. Pipeline: Brew, Taste, Exorcise
-  - [x] 14.1 Brew: refuse when `data/apps/<name>` exists and return the choice (new name or change build); run `kirocrew app init` with flags from the ingredients; drop unneeded sample files; copy templates; send the Brew message; wait for `chat_done` plus `signals/brew.done`.
-  - [x] 14.2 Taste and Exorcise loop: run the Inquisitor and Taste, write `findings-<round>.json`, send error findings for up to 3 rounds, wait for `signals/exorcise-<n>.done`, set `failed` after round 3; 15-minute agent stage timeout; `POST /builds/<id>/retry`.
+  - [x] 14.1 Brew: refuse when `data/apps/<name>` exists and return the choice (new name or change build); run `kirocrew app init` with flags from the ingredients; drop unneeded sample files; copy templates; send the Brew message; wait for `chat_done` plus `signals/generate.done`.
+  - [x] 14.2 Taste and Exorcise loop: run the Inquisitor and Taste, write `findings-<round>.json`, send error findings for up to 3 rounds, wait for `signals/fix-<n>.done`, set `failed` after round 3; 15-minute agent stage timeout; `POST /builds/<id>/retry`.
   - [x] 14.3 Tests in `tests/backend/test_brew_loop.py`: existing dir is never overwritten; pass on round 0 goes to Omen; errors fixed on round 2 pass; errors after round 3 set `failed` and hide Summon; timeout sets `failed` with reason; retry re-sends the stage message.
   - Verify: `python3 -m pytest tests/backend/test_brew_loop.py`.
   - _Requirements: 5.1, 5.2, 8.1, 8.3, 8.4, 8.9, 9.1, 9.6, 9.7_
 
 - [x] 15. Omen (build report)
-  - [x] 15.1 Write `backend/omen.py`: render `CONJURE_REPORT.md` with built items and levels, not-built items and reasons, every Pact rule as pass/fail/warning/reviewed-by-Conjurer, unchecked parts with their manual tests, differences from the request, user actions, install commands, a registry entry and the publishing checklist.
+  - [x] 15.1 Write `backend/report.py`: render `CONJURE_REPORT.md` with built items and levels, not-built items and reasons, every Pact rule as pass/fail/warning/reviewed-by-Conjurer, unchecked parts with their manual tests, differences from the request, user actions, install commands, a registry entry and the publishing checklist.
   - [x] 15.2 On pass: `git init`, `git add -A`, `git commit -m "conjure: <name> <version>"` in the source dir. Report is also written on failure and cancel.
   - [x] 15.3 Tests in `tests/backend/test_omen.py`: unchecked parts never shown as passed; failed and cancelled builds still get a report; registry entry `name` matches `app.json`.
   - Verify: `python3 -m pytest tests/backend/test_omen.py`.
@@ -137,7 +137,7 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
 
 - [x] 19. The Conjurer agent and skills
   - [x] 19.1 Write `agents/conjurer.json` per design section 8, adjusted to the task 1 answers on slot binding and `allowedPaths`.
-  - [x] 19.2 Write `skills/conjure-divine/SKILL.md`, `skills/conjure-brew/SKILL.md`, `skills/conjure-exorcise/SKILL.md` with the procedures in design section 8, the DATA-block rule, the 3-question limit, the build/unchecked/not built labels, the advisory-permission note, the credentials rule, and the signal files written last.
+  - [x] 19.2 Write `skills/conjure-plan/SKILL.md`, `skills/conjure-generate/SKILL.md`, `skills/conjure-fix/SKILL.md` with the procedures in design section 8, the DATA-block rule, the 3-question limit, the build/unchecked/not built labels, the advisory-permission note, the credentials rule, and the signal files written last.
   - [x] 19.3 Tests in `tests/test_agent_assets.py`: the agent has no shell tool; skills pass the Inquisitor's skill checks; each skill names the signal file it writes.
   - Verify: `python3 -m pytest tests/test_agent_assets.py`.
   - _Requirements: 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 6.6, 8.5, 8.9, NFR Safety 5_

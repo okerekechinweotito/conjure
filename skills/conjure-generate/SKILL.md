@@ -1,5 +1,5 @@
 ---
-name: conjure-brew
+name: conjure-generate
 description: How the Conjurer writes a complete Crew app from an approved plan during the Brew (generate) stage of a Conjure build.
 triggers: [brew, conjure generate]
 ---
@@ -19,10 +19,10 @@ The app source dir already holds the official scaffold (without its sample files
    - MCP tools in `mcp/server.py` with `@tool(...)`, one per name in the plan's `tools`;
    - settings in `setup.configSchema`; required commands in `dependencies.commands`.
 4. Fill `README.md` (already has the four sections): what it does, install, use, and each permission with its reason. Say which permissions are advisory.
-5. Write real, working content only. No placeholder words, no `TODO`, no sample leftovers, no secrets.
+5. Write real, working content only. No placeholder words, no `TODO`, no sample leftovers, no secrets. <!-- inquisitor-ignore: SEC-002 -->
 6. Do not run anything. Conjure builds and checks the app after you finish.
 7. For a **change** build, edit only the files in `filesToChange`.
 
 ## Signal
 
-Create `signals/brew.done` in the build dir as the **very last** step, after every app file is written.
+Create `signals/generate.done` in the build dir as the **very last** step, after every app file is written.

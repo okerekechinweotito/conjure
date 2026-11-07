@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
 
 from aiohttp import web  # noqa: E402
 
-from backend import auth, docs, ingredients, omen, routes, stages  # noqa: E402
+from backend import auth, docs, ingredients, report, routes, stages  # noqa: E402
 from backend.crew_cli import CrewCli  # noqa: E402
 from backend.gateway import Gateway  # noqa: E402
 from backend.pipeline import Pipeline  # noqa: E402
@@ -74,8 +74,8 @@ def create_app(root=None, data_dir=None, secret=None, **services):
     cli = services.get("cli") or CrewCli(store.apps_dir, scaffold_root=store.builds_dir)
     pipe = Pipeline(root, store, gw, cli, poll_s=services.get("poll_s", 2.0),
                     stage_timeout_s=services.get("stage_timeout_s", 900))
-    stages.wire(pipe, taste_fn=services.get("taste_fn"), validate_fn=services.get("validate_fn"))
-    omen.wire(pipe)
+    stages.wire(pipe, smoke_fn=services.get("smoke_fn"), validate_fn=services.get("validate_fn"))
+    report.wire(pipe)
     app[APP_KEY] = {"root": root, "store": store, "gateway": gw, "cli": cli, routes.PIPELINE_KEY: pipe,
                     **{k: v for k, v in services.items() if k not in ("gateway", "cli")}}
     routes.register(app)

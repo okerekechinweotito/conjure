@@ -4,17 +4,17 @@ import subprocess
 from pathlib import Path
 
 from agent_sim import GOOD_PLAN, settle, write_plan, write_signal
-from backend import omen
-from test_brew_loop import BREWED, plan_and_approve, setup
+from backend import report
+from test_generate_loop import GENERATED, plan_and_approve, setup
 
-RULES = omen.load_rules()
+RULES = report.load_rules()
 BUILD = {"id": "b-1", "status": "passed", "fixRound": 0, "appName": "night-watch", "sourcePath": "/x/night-watch"}
 
 
 def test_unchecked_parts_never_shown_as_passed():
     plan = dict(GOOD_PLAN, contributions=GOOD_PLAN["contributions"] + [
         {"ingredient": "self-managed", "label": "unchecked", "summary": "desktop helper"}])
-    text = omen.render(BUILD, plan, [], RULES)
+    text = report.render(BUILD, plan, [], RULES)
     assert "## Unchecked parts: test these yourself" in text
     assert "**Self-managed app** (unchecked)" in text
     assert "not fully checked" in text
@@ -25,19 +25,19 @@ def test_unchecked_parts_never_shown_as_passed():
 
 def test_failed_rule_and_finding_rows():
     f = [{"rule": "MAN-002", "severity": "error", "path": "app.json", "message": "bad name"}]
-    text = omen.render(dict(BUILD, status="failed", failure="1 error(s) remain"), GOOD_PLAN, f, RULES)
+    text = report.render(dict(BUILD, status="failed", failure="1 error(s) remain"), GOOD_PLAN, f, RULES)
     assert re.search(r"^\| MAN-002 \| fail \|", text, re.M)
     assert "↳ error | app.json: bad name" in text
     assert "> Stopped: 1 error(s) remain" in text
 
 
 def test_not_run_when_checks_never_ran():
-    text = omen.render(dict(BUILD, status="cancelled"), GOOD_PLAN, [], RULES, ran=False)
+    text = report.render(dict(BUILD, status="cancelled"), GOOD_PLAN, [], RULES, ran=False)
     assert re.search(r"^\| MAN-001 \| not run \|", text, re.M)
 
 
 def test_registry_entry_matches_app_name():
-    text = omen.render(BUILD, GOOD_PLAN, [], RULES)
+    text = report.render(BUILD, GOOD_PLAN, [], RULES)
     entry = json.loads(text.split("```json\n", 1)[1].split("```", 1)[0])
     assert entry[0]["name"] == "night-watch" and set(entry[0]) == {"name", "gitUrl", "branch"}
     assert "- [ ] `permissions` are minimal" in text
@@ -47,7 +47,7 @@ def test_differences_and_actions():
     plan = dict(GOOD_PLAN, credentials=[{"name": "SLACK_TOKEN", "where": "app settings"}],
                 notBuilt=[{"feature": "Slack delivery", "reason": "needs your token"}],
                 permissions=[{"field": "network", "value": True, "why": "fetch feeds", "advisory": True}])
-    text = omen.render(dict(BUILD, autoAdded={"backend": "File-menu action needs a backend"}), plan, [], RULES)
+    text = report.render(dict(BUILD, autoAdded={"backend": "File-menu action needs a backend"}), plan, [], RULES)
     assert "Supply **SLACK_TOKEN** in app settings." in text
     assert "**Slack delivery**: needs your token" in text
     assert "Backend was added: File-menu action needs a backend" in text
@@ -55,7 +55,7 @@ def test_differences_and_actions():
 
 
 async def test_passed_build_writes_report_and_commits(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED)
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
     bid, _ = await plan_and_approve(c)
     view = await settle(c, bid, until=("passed", "failed"))
     src = Path(view["build"]["sourcePath"])
@@ -69,7 +69,7 @@ async def test_passed_build_writes_report_and_commits(make_client, tmp_path):
 
 
 async def test_failed_and_cancelled_builds_still_get_reports(make_client, tmp_path):
-    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED, cli_script={"init": (1, "", "boom")})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED, cli_script={"init": (1, "", "boom")})
     bid, _ = await plan_and_approve(c)
     await settle(c, bid, until=("failed",))
     for _ in range(100):

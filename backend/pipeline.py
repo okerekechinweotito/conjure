@@ -105,11 +105,11 @@ class Pipeline:
             if p.exists():
                 p.unlink()
 
-    # -- start (Divine) -----------------------------------------------------
+    # -- start (plan) -----------------------------------------------------
     async def start(self, description, selections=None, spell_id=None, kind="new", base=None):
         running = self.busy()
         if running:
-            raise PipelineError(f"The cauldron is busy brewing {running.get('appName') or running['id']}.",
+            raise PipelineError(f"The cauldron is busy building {running.get('appName') or running['id']}.",
                                 409, "busy", running=running)
         if not isinstance(description, str) or not description.strip():
             if not (selections or {}).get("ingredients"):
@@ -133,10 +133,10 @@ class Pipeline:
         except Exception as exc:
             self.store.note(build, f"Could not reach Crew: {exc}", status="failed", failure=str(exc))
             raise PipelineError(f"Crew gateway is not reachable: {exc}", 503, "no_gateway", build=build)
-        self._spawn(build["id"], self._divine(build["id"], messages.divine(build, self.paths(build), ingredients.INGREDIENTS)))
+        self._spawn(build["id"], self._plan(build["id"], messages.plan(build, self.paths(build), ingredients.INGREDIENTS)))
         return build
 
-    async def _divine(self, build_id, message):
+    async def _plan(self, build_id, message):
         rec = self.store.get(build_id)
         self._clear(build_id, "plan.json", "signals/questions.json")
         await self.gateway.send(rec["slotKey"], message)
@@ -178,7 +178,7 @@ class Pipeline:
         if rec["stage"] != "plan" or rec["status"] != "waiting_user":
             raise PipelineError("Replies are only taken while planning.", 409, "wrong_stage")
         self.store.note(rec, "User replied", status="running", questions=[])
-        self._spawn(build_id, self._divine(build_id, messages.user_reply(text)))
+        self._spawn(build_id, self._plan(build_id, messages.user_reply(text)))
         return self.store.get(build_id)
 
     async def cancel(self, build_id):
@@ -251,7 +251,7 @@ class Pipeline:
         return self.store.get(build_id)
 
     on_approve = None  # the generate stage (backend/stages.py)
-    on_report = None  # the report stage (backend/omen.py)
+    on_report = None  # the report stage (backend/report.py)
     check = None
     retry = None
     start_change = None

@@ -1,5 +1,5 @@
 ---
-name: conjure-divine
+name: conjure-plan
 description: How the Conjurer turns a user's app description into plan.json during the Divine (plan) stage of a Conjure build.
 triggers: [divine, conjure plan]
 ---

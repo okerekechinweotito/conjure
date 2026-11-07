@@ -1,6 +1,6 @@
 """Taste: build and smoke-test a generated app (design section 9).
 
-Every step returns findings shaped like the Inquisitor's, with TASTE-* rule ids.
+Every step returns findings shaped like the Inquisitor's, with RUN-* rule ids.
 Every process started here is stopped before the step returns.
 """
 
@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-SEVERITY = {"TASTE-DEP": "warning"}
+SEVERITY = {"RUN-DEP": "warning"}
 UI_MODULE_KEYS = (("ui", "pages"), ("contributes", "panelTabs"), ("contributes", "sessionControls"))
 
 
@@ -57,13 +57,13 @@ def ui_build(app, runner=run):
         return []
     ui = Path(app) / "ui"
     if not (ui / "package.json").exists():
-        return [finding("TASTE-UI", "ui/package.json", "UI modules are declared but ui/package.json is missing")]
+        return [finding("RUN-UI", "ui/package.json", "UI modules are declared but ui/package.json is missing")]
     code, out = runner(["npm", "install", "--no-audit", "--no-fund"], ui, 600)
     if code != 0:
-        return [finding("TASTE-UI", "ui", f"npm install failed (environment or dependency problem): {out[-400:]}")]
+        return [finding("RUN-UI", "ui", f"npm install failed (environment or dependency problem): {out[-400:]}")]
     code, out = runner(["npm", "run", "build"], ui, 600)
     if code != 0:
-        return [finding("TASTE-UI", "ui", f"npm run build failed: {out[-600:]}")]
+        return [finding("RUN-UI", "ui", f"npm run build failed: {out[-600:]}")]
     bundles = []
     if (m.get("ui") or {}).get("entry"):
         bundles.append(m["ui"]["entry"])
@@ -71,7 +71,7 @@ def ui_build(app, runner=run):
         for item in (m.get(a) or {}).get(b) or []:
             if isinstance(item, dict) and item.get(key):
                 bundles.append(item[key])
-    return [finding("TASTE-UI", f"ui/{b}", "build did not produce this bundle") for b in bundles if not (ui / b).exists()]
+    return [finding("RUN-UI", f"ui/{b}", "build did not produce this bundle") for b in bundles if not (ui / b).exists()]
 
 
 def python_compile(app):
@@ -81,7 +81,7 @@ def python_compile(app):
             compile(p.read_bytes(), str(p), "exec", dont_inherit=True)
         except (SyntaxError, ValueError) as exc:
             line = getattr(exc, "lineno", None)
-            out.append(finding("TASTE-PY", p.relative_to(app).as_posix(), f"line {line}: {exc.msg if hasattr(exc, 'msg') else exc}"))
+            out.append(finding("RUN-PY", p.relative_to(app).as_posix(), f"line {line}: {exc.msg if hasattr(exc, 'msg') else exc}"))
     return out
 
 
@@ -95,7 +95,7 @@ def node_parse(app, runner=run):
     for p in _files(base, {".js", ".mjs", ".cjs"}):
         code, msg = runner(["node", "--check", str(p)], app, 60)
         if code != 0:
-            out.append(finding("TASTE-NODE", p.relative_to(app).as_posix(), msg.strip()[-300:]))
+            out.append(finding("RUN-NODE", p.relative_to(app).as_posix(), msg.strip()[-300:]))
     return out
 
 
@@ -140,28 +140,28 @@ def backend_smoke(app, wait_s=20):
         argv = [sys.executable, "-m", ep]
     port = _free_port()
     env = dict(os.environ, PORT=str(port), KIROCREW_APP_NAME=m.get("name", "app"),
-               KIROCREW_PROXY_SECRET="conjure-taste-secret", NODE_ENV="production")
+               KIROCREW_PROXY_SECRET="conjure-smoke-secret", NODE_ENV="production")
     health = be.get("healthCheck") or "/health"
     try:
         proc = subprocess.Popen(argv, cwd=str(app), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     except OSError as exc:
-        return [finding("TASTE-BE", ep, f"backend could not start: {exc}")]
+        return [finding("RUN-BE", ep, f"backend could not start: {exc}")]
     try:
         deadline = time.monotonic() + wait_s
         status = None
         while time.monotonic() < deadline:
             if proc.poll() is not None:
                 err = proc.stderr.read().decode(errors="replace")[-400:] if proc.stderr else ""
-                return [finding("TASTE-BE", ep, f"backend exited with code {proc.returncode}: {err}")]
+                return [finding("RUN-BE", ep, f"backend exited with code {proc.returncode}: {err}")]
             status = _get(f"http://127.0.0.1:{port}{health}")
             if status == 200:
                 break
             time.sleep(0.3)
         if status != 200:
-            return [finding("TASTE-BE", ep, f"health check {health} did not answer 200 within {wait_s}s")]
-        unsigned = _get(f"http://127.0.0.1:{port}/api/conjure-taste-probe")
+            return [finding("RUN-BE", ep, f"health check {health} did not answer 200 within {wait_s}s")]
+        unsigned = _get(f"http://127.0.0.1:{port}/api/conjure-smoke-probe")
         if unsigned != 401:
-            return [finding("TASTE-BE", ep, f"an unsigned request got {unsigned}, expected 401")]
+            return [finding("RUN-BE", ep, f"an unsigned request got {unsigned}, expected 401")]
         return []
     finally:
         _stop(proc)
@@ -177,7 +177,7 @@ def mcp_smoke(app, planned_tools=None, timeout=30):
         argv = [sys.executable if cmd in ("python3", "python") else cmd, *entry.get("args", [])]
         msgs = [
             {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-             "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "conjure-taste", "version": "1"}}},
+             "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "conjure-smoke", "version": "1"}}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         ]
@@ -186,10 +186,10 @@ def mcp_smoke(app, planned_tools=None, timeout=30):
             proc = subprocess.run(argv, cwd=str(app), input=stdin, capture_output=True, text=True, timeout=timeout,
                                   env=dict(os.environ, **(entry.get("env") or {})))
         except subprocess.TimeoutExpired:
-            out.append(finding("TASTE-MCP", f"mcpServers.{name}", f"no reply within {timeout}s after stdin closed"))
+            out.append(finding("RUN-MCP", f"mcpServers.{name}", f"no reply within {timeout}s after stdin closed"))
             continue
         except OSError as exc:
-            out.append(finding("TASTE-MCP", f"mcpServers.{name}", f"server could not start: {exc}"))
+            out.append(finding("RUN-MCP", f"mcpServers.{name}", f"server could not start: {exc}"))
             continue
         replies = {}
         for line in proc.stdout.splitlines():
@@ -200,11 +200,11 @@ def mcp_smoke(app, planned_tools=None, timeout=30):
                 continue
         tools = [t.get("name") for t in ((replies.get(2) or {}).get("result") or {}).get("tools", [])]
         if 1 not in replies or 2 not in replies:
-            out.append(finding("TASTE-MCP", f"mcpServers.{name}", "server did not answer initialize and tools/list"))
+            out.append(finding("RUN-MCP", f"mcpServers.{name}", "server did not answer initialize and tools/list"))
             continue
         missing = sorted(set(planned_tools or []) - set(tools))
         if missing:
-            out.append(finding("TASTE-MCP", f"mcpServers.{name}", f"planned tools missing: {', '.join(missing)}"))
+            out.append(finding("RUN-MCP", f"mcpServers.{name}", f"planned tools missing: {', '.join(missing)}"))
     return out
 
 
@@ -217,13 +217,13 @@ def shell_syntax(app, runner=run):
     for label, script in scripts:
         code, msg = runner(["bash", "-n", "-c", script], app, 10)
         if code != 0:
-            out.append(finding("TASTE-SH", label, msg.strip()[-300:] or "bash -n failed"))
+            out.append(finding("RUN-SH", label, msg.strip()[-300:] or "bash -n failed"))
     return out
 
 
 def dependency_probe(app):
     cmds = (_manifest(app).get("dependencies") or {}).get("commands") or []
-    return [finding("TASTE-DEP", "app.json", f"required command '{c}' is not on PATH") for c in cmds if not shutil.which(c)]
+    return [finding("RUN-DEP", "app.json", f"required command '{c}' is not on PATH") for c in cmds if not shutil.which(c)]
 
 
 def run_all(app, planned_tools=None, runner=run):
@@ -232,7 +232,7 @@ def run_all(app, planned_tools=None, runner=run):
     findings += ui_build(app, runner)
     findings += python_compile(app)
     findings += node_parse(app, runner)
-    if not any(f["rule"] == "TASTE-PY" for f in findings):
+    if not any(f["rule"] == "RUN-PY" for f in findings):
         findings += backend_smoke(app)
         findings += mcp_smoke(app, planned_tools)
     findings += shell_syntax(app, runner)

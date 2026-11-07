@@ -33,7 +33,7 @@ def test_fields_and_values():
     for r in RULES:
         assert set(r) == {"id", "statement", "severity", "source", "appliesTo", "checker", "auto"}, r["id"]
         assert r["severity"] in ("error", "warning")
-        assert r["checker"] in ("validator", "taste", "review")
+        assert r["checker"] in ("validator", "run", "review")
         assert r["auto"] == (r["checker"] != "review")
         assert r["statement"].strip()
 

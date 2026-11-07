@@ -560,7 +560,7 @@
       "auto": true
     },
     {
-      "id": "TASTE-UI",
+      "id": "RUN-UI",
       "statement": "npm install and npm run build succeed in ui/ and produce every declared bundle",
       "severity": "error",
       "source": "docs/crew/apps/build-first-app.md#6-build-the-ui",
@@ -569,11 +569,11 @@
         "panel-tab",
         "session-control"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     },
     {
-      "id": "TASTE-PY",
+      "id": "RUN-PY",
       "statement": "Every Python file compiles",
       "severity": "error",
       "source": "docs/crew/apps/build-first-app.md#adding-a-backend",
@@ -583,22 +583,22 @@
         "mcp",
         "self-managed"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     },
     {
-      "id": "TASTE-NODE",
+      "id": "RUN-NODE",
       "statement": "Every Node backend file parses",
       "severity": "error",
       "source": "docs/crew/apps/build-first-app.md#adding-a-backend",
       "appliesTo": [
         "backend"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     },
     {
-      "id": "TASTE-BE",
+      "id": "RUN-BE",
       "statement": "The backend starts, answers its health check, and rejects an unsigned request",
       "severity": "error",
       "source": "docs/crew/apps/build-first-app.md#adding-a-backend",
@@ -606,22 +606,22 @@
         "backend",
         "file-menu"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     },
     {
-      "id": "TASTE-MCP",
+      "id": "RUN-MCP",
       "statement": "The MCP server starts and lists every planned tool",
       "severity": "error",
       "source": "docs/crew/apps/manifest.md#resources",
       "appliesTo": [
         "mcp"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     },
     {
-      "id": "TASTE-SH",
+      "id": "RUN-SH",
       "statement": "setup and clientInstall shell commands pass bash -n",
       "severity": "error",
       "source": "docs/crew/apps/manifest.md#setup",
@@ -629,18 +629,18 @@
         "setup",
         "client-install"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     },
     {
-      "id": "TASTE-DEP",
+      "id": "RUN-DEP",
       "statement": "Every dependencies.commands entry is on PATH",
       "severity": "warning",
       "source": "docs/crew/apps/manifest.md#dependencies",
       "appliesTo": [
         "dependencies"
       ],
-      "checker": "taste",
+      "checker": "run",
       "auto": true
     }
   ]
