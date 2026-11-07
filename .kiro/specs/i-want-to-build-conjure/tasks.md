@@ -102,10 +102,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_divine.py`.
   - _Requirements: 3.1, 3.2, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 5.4, 5.5, NFR Safety 5_
 
-- [ ] 14. Pipeline: Brew, Taste, Exorcise
-  - [ ] 14.1 Brew: refuse when `data/apps/<name>` exists and return the choice (new name or change build); run `kirocrew app init` with flags from the ingredients; drop unneeded sample files; copy templates; send the Brew message; wait for `chat_done` plus `signals/brew.done`.
-  - [ ] 14.2 Taste and Exorcise loop: run the Inquisitor and Taste, write `findings-<round>.json`, send error findings for up to 3 rounds, wait for `signals/exorcise-<n>.done`, set `failed` after round 3; 15-minute agent stage timeout; `POST /builds/<id>/retry`.
-  - [ ] 14.3 Tests in `tests/backend/test_brew_loop.py`: existing dir is never overwritten; pass on round 0 goes to Omen; errors fixed on round 2 pass; errors after round 3 set `failed` and hide Summon; timeout sets `failed` with reason; retry re-sends the stage message.
+- [x] 14. Pipeline: Brew, Taste, Exorcise
+  - [x] 14.1 Brew: refuse when `data/apps/<name>` exists and return the choice (new name or change build); run `kirocrew app init` with flags from the ingredients; drop unneeded sample files; copy templates; send the Brew message; wait for `chat_done` plus `signals/brew.done`.
+  - [x] 14.2 Taste and Exorcise loop: run the Inquisitor and Taste, write `findings-<round>.json`, send error findings for up to 3 rounds, wait for `signals/exorcise-<n>.done`, set `failed` after round 3; 15-minute agent stage timeout; `POST /builds/<id>/retry`.
+  - [x] 14.3 Tests in `tests/backend/test_brew_loop.py`: existing dir is never overwritten; pass on round 0 goes to Omen; errors fixed on round 2 pass; errors after round 3 set `failed` and hide Summon; timeout sets `failed` with reason; retry re-sends the stage message.
   - Verify: `python3 -m pytest tests/backend/test_brew_loop.py`.
   - _Requirements: 5.1, 5.2, 8.1, 8.3, 8.4, 8.9, 9.1, 9.6, 9.7_
 

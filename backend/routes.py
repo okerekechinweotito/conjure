@@ -77,6 +77,11 @@ async def cancel(request):
     return {"build": await _pipe(request).cancel(request.match_info["id"])}
 
 
+@_handle
+async def retry(request):
+    return {"build": await _pipe(request).retry(request.match_info["id"])}
+
+
 def register(app):
     r = app.router
     r.add_get("/api/builds", list_builds)
@@ -86,3 +91,4 @@ def register(app):
     r.add_post("/api/builds/{id}/messages", post_message)
     r.add_post("/api/builds/{id}/approve", approve)
     r.add_post("/api/builds/{id}/cancel", cancel)
+    r.add_post("/api/builds/{id}/retry", retry)

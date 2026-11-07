@@ -71,10 +71,10 @@ def create_app(root=None, data_dir=None, secret=None, **services):
     app = web.Application(middlewares=[auth.middleware(secret)], client_max_size=2 * 1024 * 1024)
     store = Store(data_dir or default_data_dir())
     gw = services.get("gateway") or Gateway(app_root=root)
-    cli = services.get("cli") or CrewCli(store.apps_dir)
+    cli = services.get("cli") or CrewCli(store.apps_dir, scaffold_root=store.builds_dir)
     pipe = Pipeline(root, store, gw, cli, poll_s=services.get("poll_s", 2.0),
                     stage_timeout_s=services.get("stage_timeout_s", 900))
-    stages.wire(pipe)
+    stages.wire(pipe, taste_fn=services.get("taste_fn"), validate_fn=services.get("validate_fn"))
     app[APP_KEY] = {"root": root, "store": store, "gateway": gw, "cli": cli, routes.PIPELINE_KEY: pipe,
                     **{k: v for k, v in services.items() if k not in ("gateway", "cli")}}
     routes.register(app)

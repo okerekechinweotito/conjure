@@ -247,4 +247,7 @@ class Pipeline:
             self._spawn(build_id, self.on_approve(build_id))
         return self.store.get(build_id)
 
-    on_approve = None  # the generate stage, wired in task 14
+    on_approve = None  # the generate stage (backend/stages.py)
+    on_report = None  # the report stage (backend/omen.py)
+    check = None
+    retry = None

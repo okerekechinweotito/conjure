@@ -1,8 +1,184 @@
-"""Wire the later stages (generate, check, fix, report, install) onto the pipeline.
+"""Generate, check and fix stages (design section 6), wired onto the pipeline.
 
-Filled in by tasks 14-18; ``wire`` is the single place they attach.
+generate (Brew): scaffold with ``kirocrew app init`` into the build dir, copy it
+  into the app source dir without the scaffold's sample files, lay down the
+  templates, then ask the Conjurer to write the app and wait for brew.done.
+check (Taste): Inquisitor + Taste; write findings-<round>.json.
+fix (Exorcise): send error findings, wait for exorcise-<n>.done, check again.
+After at most 3 fix rounds the build passes or fails and moves to report.
 """
 
+import asyncio
+import shutil
+import sys
+from pathlib import Path
 
-def wire(pipe):
+from . import ingredients, messages, taste, templating
+from .store import utc_now, write_json
+
+MAX_FIX_ROUNDS = 3
+SCAFFOLD_SAMPLES = {"agents/sample-agent.json", "skills/sample-skill"}
+
+
+def _validate(source):
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from validator import validate
+
+    return validate(source)
+
+
+def planned_tools(plan):
+    tools = []
+    for c in (plan or {}).get("contributions", []):
+        if c.get("ingredient") == "mcp" and c.get("label") != "not built":
+            tools += c.get("tools") or []
+    return tools
+
+
+def _copy_scaffold(scaffold, dest):
+    """Copy the scaffold into dest, skipping its sample files. Never overwrites."""
+    for p in sorted(scaffold.rglob("*")):
+        rel = p.relative_to(scaffold).as_posix()
+        if any(rel == s or rel.startswith(s + "/") for s in SCAFFOLD_SAMPLES) or p.is_symlink():
+            continue
+        target = dest / rel
+        if p.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        elif not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, target)
+
+
+def wire(pipe, taste_fn=None, validate_fn=None):
+    taste_fn = taste_fn or taste.run_all
+    validate_fn = validate_fn or _validate
+
+    async def generate(build_id):
+        rec = pipe.store.get(build_id)
+        plan = rec["plan"]
+        name = plan["name"]
+        dest = Path(rec["sourcePath"])
+        if rec["kind"] == "new":
+            if dest.exists():
+                pipe.store.note(rec, f"Source dir {dest} already exists; nothing was overwritten",
+                                status="failed", failure="source dir exists")
+                return
+            scaffold_parent = pipe.build_dir(build_id) / "scaffold"
+            scaffold_parent.mkdir(parents=True, exist_ok=True)
+            sel = [c["ingredient"] for c in plan["contributions"] if c.get("label") != "not built"]
+            res = await pipe.cli.run("init", name, scaffold_parent, ingredients.scaffold_flags(sel))
+            rec = pipe.store.get(build_id)
+            rec.setdefault("cli", []).append({k: res.get(k) for k in ("verb", "args", "ok", "code", "reason", "stderr")})
+            if not res.ok or not (scaffold_parent / name / "app.json").exists():
+                pipe.store.note(rec, f"kirocrew app init failed: {res.get('stderr') or res.get('reason')}",
+                                status="failed", failure="scaffold failed")
+                return
+            dest.mkdir(parents=True)
+            _copy_scaffold(scaffold_parent / name, dest)
+            runtime = (rec.get("selections") or {}).get("backendRuntime", "python")
+            variables = templating.default_vars(name, plan["displayName"], plan["description"], str(dest))
+            written = templating.assemble(dest, sel, variables, runtime=runtime, overwrite=True)
+            pipe.store.note(rec, f"Scaffold and {len(written)} template file(s) laid down")
+            msg = messages.brew(rec, pipe.paths(rec))
+        else:
+            msg = messages.change(rec, pipe.paths(rec))
+        pipe._clear(build_id, "signals/brew.done")
+        await pipe.gateway.send(rec["slotKey"], msg)
+        got = await pipe.wait_for(build_id, "signals/brew.done")
+        rec = pipe.store.get(build_id)
+        if rec["status"] == "cancelled":
+            return
+        if got is None:
+            pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",
+                            failure="The Conjurer did not finish")
+            return
+        pipe.store.note(rec, "App files written", stage="check")
+        await check(build_id)
+
+    async def check(build_id):
+        rec = pipe.store.get(build_id)
+        src = rec["sourcePath"]
+        found = await asyncio.to_thread(validate_fn, src)
+        found += await asyncio.to_thread(taste_fn, src, planned_tools(rec.get("plan")))
+        found = sorted({(f["rule"], f["path"], f["message"]): f for f in found}.values(),
+                       key=lambda f: (f["rule"], f["path"], f["message"]))
+        rnd = rec.get("fixRound", 0)
+        write_json(pipe.build_dir(build_id) / f"findings-{rnd}.json", {"round": rnd, "at": utc_now(), "findings": found})
+        errors = [f for f in found if f["severity"] == "error"]
+        rec = pipe.store.get(build_id)
+        if rec["status"] == "cancelled":
+            return
+        if not errors:
+            pipe.store.note(rec, f"All checks passed (round {rnd})", stage="report", status="passed")
+            if pipe.on_report:
+                await pipe.on_report(build_id)
+            return
+        if rnd >= MAX_FIX_ROUNDS:
+            pipe.store.note(rec, f"{len(errors)} error(s) remain after {MAX_FIX_ROUNDS} fix rounds",
+                            stage="report", status="failed", failure=f"{len(errors)} error(s) remain")
+            if pipe.on_report:
+                await pipe.on_report(build_id)
+            return
+        await fix(build_id, rnd + 1, errors)
+
+    async def fix(build_id, rnd, errors):
+        rec = pipe.store.get(build_id)
+        pipe.store.note(rec, f"Fix round {rnd}: {len(errors)} error(s)", stage="fix", fixRound=rnd)
+        sig = f"signals/exorcise-{rnd}.done"
+        pipe._clear(build_id, sig)
+        await pipe.gateway.send(rec["slotKey"], messages.exorcise(rnd, errors, pipe.paths(rec)))
+        got = await pipe.wait_for(build_id, sig)
+        rec = pipe.store.get(build_id)
+        if rec["status"] == "cancelled":
+            return
+        if got is None:
+            pipe.store.note(rec, "The Conjurer did not finish fixing in time", status="failed",
+                            failure="The Conjurer did not finish")
+            return
+        pipe.store.note(rec, f"Fix round {rnd} done", stage="check")
+        await check(build_id)
+
+    async def retry(build_id):
+        rec = pipe._get(build_id)
+        if rec["status"] != "failed" or "did not finish" not in (rec.get("failure") or ""):
+            from .pipeline import PipelineError
+
+            raise PipelineError("Only a build that timed out waiting for the Conjurer can be retried.", 409, "not_retryable")
+        pipe.store.note(rec, "Retrying the current stage", status="running", failure=None)
+        if rec["stage"] == "plan":
+            coro = pipe._divine(build_id, messages.divine(rec, pipe.paths(rec), ingredients.INGREDIENTS))
+        elif rec["stage"] == "generate":
+            coro = _resend_generate(build_id)
+        elif rec["stage"] == "fix":
+            from .store import read_json
+
+            last = read_json(pipe.build_dir(build_id) / f"findings-{rec['fixRound'] - 1}.json", {"findings": []})
+            errs = [f for f in last["findings"] if f["severity"] == "error"]
+            coro = fix(build_id, rec["fixRound"], errs)
+        else:
+            coro = check(build_id)
+        pipe._spawn(build_id, coro)
+        return pipe.store.get(build_id)
+
+    async def _resend_generate(build_id):
+        rec = pipe.store.get(build_id)
+        if Path(rec["sourcePath"]).exists():
+            msg = messages.brew(rec, pipe.paths(rec)) if rec["kind"] == "new" else messages.change(rec, pipe.paths(rec))
+            await pipe.gateway.send(rec["slotKey"], msg)
+            got = await pipe.wait_for(build_id, "signals/brew.done")
+            rec = pipe.store.get(build_id)
+            if got is None:
+                pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",
+                                failure="The Conjurer did not finish")
+                return
+            pipe.store.note(rec, "App files written", stage="check")
+            await check(build_id)
+        else:
+            await generate(build_id)
+
+    pipe.on_approve = generate
+    pipe.check = check
+    pipe.retry = retry
     return pipe

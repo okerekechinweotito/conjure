@@ -31,8 +31,10 @@ class CliResult(dict):
 
 
 class CrewCli:
-    def __init__(self, apps_dir, binary=None, runner=None):
+    def __init__(self, apps_dir, binary=None, runner=None, scaffold_root=None):
         self.apps_dir = Path(apps_dir).resolve()
+        # init may also write under the builds dir, where Brew keeps the raw scaffold.
+        self.scaffold_root = Path(scaffold_root).resolve() if scaffold_root else self.apps_dir
         self.binary = binary or shutil.which("kirocrew") or "kirocrew"
         self._runner = runner or self._subprocess
 
@@ -42,11 +44,12 @@ class CrewCli:
             raise CliError(f"app name {name!r} is not kebab-case")
         return name
 
-    def _path(self, path):
+    def _path(self, path, roots=None):
         p = Path(path).resolve()
-        if p != self.apps_dir and self.apps_dir not in p.parents:
-            raise CliError(f"path {path} is outside {self.apps_dir}")
-        return str(p)
+        for root in roots or (self.apps_dir,):
+            if p == root or root in p.parents:
+                return str(p)
+        raise CliError(f"path {path} is outside {', '.join(str(r) for r in roots or (self.apps_dir,))}")
 
     def build_args(self, verb, *args):
         if verb == "list":
@@ -62,7 +65,8 @@ class CrewCli:
             bad = [f for f in flags if f not in INIT_FLAGS]
             if bad:
                 raise CliError(f"unsupported init flags: {bad}")
-            return ["app", "init", self._name(name), "--dir", self._path(out_dir), *sorted(set(flags))]
+            out = self._path(out_dir, (self.apps_dir, self.scaffold_root))
+            return ["app", "init", self._name(name), "--dir", out, *sorted(set(flags))]
         raise CliError(f"verb {verb!r} is not allowed")
 
     # -- running ----------------------------------------------------------

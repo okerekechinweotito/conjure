@@ -1,0 +1,136 @@
+import json
+from pathlib import Path
+
+from agent_sim import AgentSim, settle, write_plan, write_signal
+from fakes import FakeCli, FakeGateway
+
+ERR = {"rule": "MAN-002", "severity": "error", "path": "app.json", "message": "bad name"}
+
+
+def scaffold(argv):
+    name, out = argv[3], Path(argv[5])
+    root = out / name
+    (root / "agents").mkdir(parents=True)
+    (root / "skills" / "sample-skill").mkdir(parents=True)
+    (root / "app.json").write_text(json.dumps({"name": name, "version": "0.1.0"}))
+    (root / "agents" / "sample-agent.json").write_text("{}")
+    (root / "skills" / "sample-skill" / "SKILL.md").write_text("x")
+    (root / "README.md").write_text("scaffold readme")
+    return 0, "created", ""
+
+
+def counting(results):
+    calls = {"n": 0}
+
+    def fn(src, *a):
+        i = min(calls["n"], len(results) - 1)
+        calls["n"] += 1
+        return list(results[i])
+
+    fn.calls = calls
+    return fn
+
+
+async def setup(make_client, tmp_path, script, validate_results=((),), taste_results=((),), cli_script=None, timeout=2):
+    data = tmp_path / "data"
+    sim = AgentSim(data, script)
+    gw = FakeGateway(on_send=sim)
+    cli = FakeCli(data / "apps", cli_script or {"init": scaffold})
+    cli.scaffold_root = (data / "builds").resolve()
+    v, t = counting(validate_results), counting(taste_results)
+    c, app = await make_client(gateway=gw, cli=cli, poll_s=0.01, stage_timeout_s=timeout, validate_fn=v, taste_fn=t)
+    return c, gw, sim, cli, v
+
+
+async def plan_and_approve(c, **approve):
+    r = await c.post("/api/builds", {"description": "digest", "selections": {"ingredients": ["agent"]}})
+    bid = (await r.json())["build"]["id"]
+    await settle(c, bid)
+    r = await c.post(f"/api/builds/{bid}/approve", approve or {})
+    return bid, r
+
+
+BREWED = {"Divine": write_plan(), "Brew": write_signal("brew.done")}
+
+
+async def test_pass_on_round_zero(make_client, tmp_path):
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED)
+    bid, r = await plan_and_approve(c)
+    assert r.status == 200
+    view = await settle(c, bid, until=("passed", "failed"))
+    b = view["build"]
+    assert b["status"] == "passed" and b["stage"] == "report" and b["fixRound"] == 0
+    src = Path(b["sourcePath"])
+    assert (src / "app.json").exists() and (src / "README.md").read_text().startswith("# Night Watch")
+    assert not (src / "agents" / "sample-agent.json").exists() and not (src / "skills" / "sample-skill").exists()
+    assert (tmp_path / "data" / "builds" / bid / "scaffold" / "night-watch" / "agents" / "sample-agent.json").exists()
+    assert cli.calls[0][:3] == ["app", "init", "night-watch"]
+    assert view["findings"]["findings"] == []
+
+
+async def test_errors_fixed_on_round_two(make_client, tmp_path):
+    script = dict(BREWED, **{"Exorcise": lambda bdir, m: write_signal(f"exorcise-{m.split('fix round ')[1][0]}.done")(bdir, m)})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, script, validate_results=([ERR], [ERR], []))
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "passed" and view["build"]["fixRound"] == 2
+    assert sum("Exorcise" in m for m in sim.seen) == 2
+    assert "~~~~ DATA: error findings" in [m for m in sim.seen if "Exorcise" in m][0]
+
+
+async def test_errors_after_three_rounds_fail(make_client, tmp_path):
+    script = dict(BREWED, **{"Exorcise": lambda bdir, m: write_signal(f"exorcise-{m.split('fix round ')[1][0]}.done")(bdir, m)})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, script, validate_results=([ERR],))
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed", "failed"))
+    b = view["build"]
+    assert b["status"] == "failed" and b["fixRound"] == 3 and b["stage"] == "report"
+    assert v.calls["n"] == 4
+
+
+async def test_existing_source_dir_never_overwritten(make_client, tmp_path):
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED)
+    existing = tmp_path / "data" / "apps" / "night-watch"
+    existing.mkdir(parents=True)
+    (existing / "mine.txt").write_text("keep")
+    bid, r = await plan_and_approve(c)
+    body = await r.json()
+    assert r.status == 409 and body["code"] == "name_exists" and len(body["choices"]) == 2
+    assert (existing / "mine.txt").read_text() == "keep" and cli.calls == []
+    r = await c.post(f"/api/builds/{bid}/approve", {"rename": "night-watch-two"})
+    assert r.status == 200
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["appName"] == "night-watch-two"
+
+
+async def test_scaffold_failure_fails_build(make_client, tmp_path):
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED, cli_script={"init": (1, "", "boom")})
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "failed" and "scaffold" in view["build"]["failure"]
+
+
+async def test_timeout_then_retry(make_client, tmp_path):
+    state = {"answer": False}
+
+    def maybe_done(bdir, m):
+        if state["answer"]:
+            write_signal("brew.done")(bdir, m)
+
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, {"Divine": write_plan(), "Brew": maybe_done}, timeout=0.2)
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("failed",))
+    assert "did not finish" in view["build"]["failure"] and view["build"]["stage"] == "generate"
+    state["answer"] = True
+    r = await c.post(f"/api/builds/{bid}/retry")
+    assert r.status == 200
+    view = await settle(c, bid, until=("passed",))
+    assert sum("Brew" in m for m in sim.seen) == 2
+
+
+async def test_retry_refused_for_non_timeout(make_client, tmp_path):
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, BREWED, cli_script={"init": (1, "", "boom")})
+    bid, _ = await plan_and_approve(c)
+    await settle(c, bid, until=("failed",))
+    r = await c.post(f"/api/builds/{bid}/retry")
+    assert r.status == 409
