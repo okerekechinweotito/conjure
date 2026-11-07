@@ -1,0 +1,61 @@
+import type { StageId } from './names'
+
+export type BuildStatus = 'running' | 'waiting_user' | 'passed' | 'failed' | 'cancelled' | 'installed' | 'banished'
+
+export interface BuildEntry {
+  id: string
+  appName: string | null
+  kind: 'new' | 'change'
+  status: BuildStatus
+  stage: StageId
+  createdAt: string
+  updatedAt: string
+  version?: string | null
+}
+
+export interface Contribution {
+  ingredient: string
+  label: 'build' | 'unchecked' | 'not built'
+  summary: string
+  reason?: string | null
+  docRef?: string | null
+}
+
+export interface Plan {
+  name: string
+  displayName: string
+  description: string
+  contributions: Contribution[]
+  permissions: Array<{ field: string; value: unknown; why: string; advisory: boolean }>
+  notBuilt: Array<{ feature: string; reason: string; docRef?: string | null }>
+  credentials?: Array<{ name: string; where: string }>
+  suggestions?: string[]
+  filesToChange?: string[]
+  bump?: 'patch' | 'minor' | 'major'
+}
+
+export interface Finding {
+  rule: string
+  severity: 'error' | 'warning'
+  path: string
+  message: string
+}
+
+export interface Build extends BuildEntry {
+  description: string
+  plan: Plan | null
+  planErrors?: string[]
+  questions?: Array<{ question: string; recommended: string }>
+  fixRound: number
+  failure?: string | null
+  sourcePath?: string | null
+  installed?: boolean
+  slotKey: string
+  history: Array<{ at: string; stage: string; status: string; note: string }>
+}
+
+export interface BuildView {
+  build: Build
+  findings: { round: number; findings: Finding[] } | null
+  report: string | null
+}
