@@ -1,8 +1,8 @@
 {
   "name": "conjure",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "displayName": "Conjure",
-  "description": "Describe a Kiro Crew app in plain words. Conjure builds it to the Crew docs' standards, proves it works with code, and helps you install it. Crew apps come in many shapes: skills, agents, scheduled jobs, Command Bar entries, dashboard pages, backends and MCP tool servers. Conjure suggests the lightest type that fits your description and can combine them, so Release Manager plus Weekly Dependency Audit becomes one app with an agent and a cron.",
+  "description": "Describe a Kiro Crew app in plain words. Conjure builds it the way Crew expects: the recommended folder structure, a valid app.json, agents, skills and UI, the least permission the app needs, and @kirocrew/app-sdk hooks and components. It proves the result works with code, then helps you install it. Conjure suggests the lightest app type that fits and can combine types.",
   "author": "okerekechinweotito",
   "license": "MIT",
   "minKiroCrewVersion": "0.12.0",
@@ -13,30 +13,25 @@
     "kiroween"
   ],
   "highlights": [
-    "Works from the docs, not from memory: ships a local copy of the Crew app docs (manifest reference, SDK, publishing guide)",
-    "Includes the Pact, 58 rules taken from those docs. Each rule is a concrete check, such as a required manifest field or a naming format",
-    "Knows the conventions, so you don't have to: manifest fields, agent definitions, SKILL.md front matter and crons",
-    "Also handles contributes.commands, panel tabs, session controls, setup lifecycle hooks and backend.hooks",
-    "Builds apps the way Crew expects: UI pages use @kirocrew/app-sdk hooks and components, with React and the SDK kept external",
-    "Backends verify the X-KiroCrew-Proxy signature and bind to 127.0.0.1",
-    "Proves the result with code: a checker validates every app against the Pact, and live smoke tests build the UI, boot the backend and list the MCP tools",
-    "Pass or fail comes from these checks, not from the agent's opinion",
-    "Safe by design: the build agent has no shell. It can only read and write files inside Conjure's own data folder"
+    "Docs, not memory: a local copy of the manifest, SDK and publishing docs.",
+    "The Pact: 58 concrete checks from those docs, like required fields and naming formats.",
+    "Knows the conventions: manifest, agents, SKILL.md, crons, commands, panel tabs, session controls and hooks.",
+    "Crew-ready code: SDK-based UI pages, and backends that verify the proxy signature and bind to 127.0.0.1.",
+    "Safe by design: the build agent has no shell and writes only inside Conjure's data folder."
   ],
   "useCases": [
-    "Skill app. Postmortem Standard guides Crew through blameless incident reviews in your team's format: timeline, impact, root cause, action items. You say: \"Teach Crew how we write incident postmortems.\"",
-    "Agent app. Release Manager is an agent that reads merged work since the last tag and drafts release notes, grouped by feature, fix and breaking change. You say: \"I need an agent that drafts release notes from our merged pull requests.\"",
-    "Scheduled app. Weekly Dependency Audit checks the project every Monday morning for outdated and vulnerable packages and posts a prioritized summary. You say: \"Every Monday at 8am, audit our dependencies and tell me what needs attention.\"",
-    "Command app. Explain This Stack Trace is a Command Bar entry that takes a pasted trace and returns the likely cause, the files to look at, and a suggested fix. You say: \"Add a command that explains stack traces.\"",
-    "Dashboard app. Crew Operations Board is a page showing active sessions, scheduled-job health and recent failures at a glance. You say: \"Build a dashboard of what Crew is doing and which jobs are failing.\"",
-    "Full-stack app. Incident Tracker is a UI for logging and triaging incidents, with a backend that stores them and an agent that proposes next steps. You say: \"Make an incident tracker I can log to, with an agent that suggests responses.\"",
-    "Tool app. Ticket Lookup Tools is an MCP server that gives Crew tools to search and read tickets from an internal system. You say: \"Give Crew tools to look up tickets in our tracker.\""
+    "Dashboard pages get their own sidebar entry.",
+    "Panel tabs open in the chat side panel.",
+    "Command Bar entries show up under Cmd+K.",
+    "Session controls sit beside the agent and project chips in the composer.",
+    "File actions appear in file menus.",
+    "Skills, agents, scheduled jobs, backends and MCP tool servers work behind the scenes."
   ],
   "configuration": [
     "Describe. Say what you want in a few sentences, or start from a Spellbook idea.",
-    "Build. The build agent starts from the official kirocrew app init scaffold and writes the app: a valid app.json, agents, skills and UI pages. It works from a local copy of the Crew docs, not from memory.",
-    "Check. A separate checker and live smoke tests decide pass or fail. The agent doesn't grade its own work.",
-    "Fix. Anything that fails goes back to the agent for repair, for up to three rounds. An app that still fails is reported, never installed.",
+    "Build. The agent starts from Crew's recommended structure and works from a local copy of the docs, not memory.",
+    "Check. A separate checker and live smoke tests decide pass or fail. The agent never grades itself.",
+    "Fix. Failures go back to the agent, up to three rounds. An app that still fails is reported, never installed.",
     "Install. You get a build report, then Conjure helps you install, change or remove the app."
   ],
   "iconPath": "ui/assets/icon.png",
