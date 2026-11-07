@@ -109,10 +109,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_brew_loop.py`.
   - _Requirements: 5.1, 5.2, 8.1, 8.3, 8.4, 8.9, 9.1, 9.6, 9.7_
 
-- [ ] 15. Omen (build report)
-  - [ ] 15.1 Write `backend/omen.py`: render `CONJURE_REPORT.md` with built items and levels, not-built items and reasons, every Pact rule as pass/fail/warning/reviewed-by-Conjurer, unchecked parts with their manual tests, differences from the request, user actions, install commands, a registry entry and the publishing checklist.
-  - [ ] 15.2 On pass: `git init`, `git add -A`, `git commit -m "conjure: <name> <version>"` in the source dir. Report is also written on failure and cancel.
-  - [ ] 15.3 Tests in `tests/backend/test_omen.py`: unchecked parts never shown as passed; failed and cancelled builds still get a report; registry entry `name` matches `app.json`.
+- [x] 15. Omen (build report)
+  - [x] 15.1 Write `backend/omen.py`: render `CONJURE_REPORT.md` with built items and levels, not-built items and reasons, every Pact rule as pass/fail/warning/reviewed-by-Conjurer, unchecked parts with their manual tests, differences from the request, user actions, install commands, a registry entry and the publishing checklist.
+  - [x] 15.2 On pass: `git init`, `git add -A`, `git commit -m "conjure: <name> <version>"` in the source dir. Report is also written on failure and cancel.
+  - [x] 15.3 Tests in `tests/backend/test_omen.py`: unchecked parts never shown as passed; failed and cancelled builds still get a report; registry entry `name` matches `app.json`.
   - Verify: `python3 -m pytest tests/backend/test_omen.py`.
   - _Requirements: 8.8, 10.1, 10.2, 10.3, 10.4, 10.5_
 

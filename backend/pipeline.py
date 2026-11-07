@@ -81,6 +81,9 @@ class Pipeline:
             rec = self.store.get(build_id)
             if rec and rec.get("status") not in ("cancelled",):
                 self.store.note(rec, f"Stage failed: {exc}", status="failed", failure=str(exc))
+        rec = self.store.get(build_id)
+        if rec and rec.get("status") == "failed" and not rec.get("reportPath") and self.on_report:
+            await self.on_report(build_id)  # every failed build gets a report (req 10.1)
 
     async def wait_for(self, build_id, *names):
         """Wait until one of the signal paths exists. Returns its name, or None on timeout/cancel."""
