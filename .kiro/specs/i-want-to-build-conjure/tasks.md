@@ -177,7 +177,7 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - _Requirements: 1.1, 1.2, 1.4, 13.1, 13.2, 18.8_
 
 - [ ] 25. Install Conjure and smoke-test it
-  - [ ] 25.1 Write `scripts/e2e_smoke.py`: installs and enables Conjure from the repo with the Crew CLI, checks `kirocrew app info conjure` shows enabled, calls `/apps/conjure/api/health` through the gateway, and prints the page URL.
+  - [x] 25.1 Write `scripts/e2e_smoke.py`: installs and enables Conjure from the repo with the Crew CLI, checks `kirocrew app info conjure` shows enabled, calls `/apps/conjure/api/health` through the gateway, and prints the page URL.
   - [ ] 25.2 Run it, then run the full suites.
   - Verify: `python3 scripts/e2e_smoke.py`, `python3 -m pytest`, `cd ui && npm test -- --run`.
   - _Requirements: 13.3, 1.1, 1.4_

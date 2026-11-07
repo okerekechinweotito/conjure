@@ -81,6 +81,7 @@ def create_app(root=None, data_dir=None, secret=None, **services):
                     **{k: v for k, v in services.items() if k not in ("gateway", "cli")}}
     routes.register(app)
     app.router.add_get("/health", health)
+    app.router.add_get("/api/health", health)  # the same check, reachable through the gateway proxy
     app.router.add_get("/api/ingredients", list_ingredients)
     app.router.add_get("/api/spells", list_spells)
     app.router.add_get("/api/docs/status", docs_status)
