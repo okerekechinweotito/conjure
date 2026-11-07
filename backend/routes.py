@@ -78,6 +78,21 @@ async def cancel(request):
 
 
 @_handle
+async def change(request):
+    b = await _body(request)
+    text = b.get("description")
+    if not isinstance(text, str) or not text.strip():
+        raise PipelineError("Describe the change first.", 400, "empty")
+    return {"build": await _pipe(request).start_change(request.match_info["id"], text[:16000])}
+
+
+@_handle
+async def copy(request):
+    b = await _body(request)
+    return _pipe(request).copy_source(request.match_info["id"], b.get("target"))
+
+
+@_handle
 async def retry(request):
     return {"build": await _pipe(request).retry(request.match_info["id"])}
 
@@ -92,3 +107,5 @@ def register(app):
     r.add_post("/api/builds/{id}/approve", approve)
     r.add_post("/api/builds/{id}/cancel", cancel)
     r.add_post("/api/builds/{id}/retry", retry)
+    r.add_post("/api/builds/{id}/change", change)
+    r.add_post("/api/builds/{id}/copy", copy)

@@ -122,10 +122,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_summon.py`.
   - _Requirements: 11.1, 11.2, 11.4, 11.5, 11.6, 11.7, 11.8, NFR Reliability 1_
 
-- [ ] 17. Change a generated app and copy source
-  - [ ] 17.1 `POST /builds/<id>/change`: new build with `kind: "change"` on the existing source; Divine plan lists files to change and a `bump`; Change message replaces Brew; Omen bumps `version` and commits; Summon re-installs after one yes.
-  - [ ] 17.2 `POST /builds/<id>/copy {target}`: refuses an existing target, copies the source tree.
-  - [ ] 17.3 Tests in `tests/backend/test_change.py`: patch, minor and major bumps; checks re-run; copy refuses existing target.
+- [x] 17. Change a generated app and copy source
+  - [x] 17.1 `POST /builds/<id>/change`: new build with `kind: "change"` on the existing source; Divine plan lists files to change and a `bump`; Change message replaces Brew; Omen bumps `version` and commits; Summon re-installs after one yes.
+  - [x] 17.2 `POST /builds/<id>/copy {target}`: refuses an existing target, copies the source tree.
+  - [x] 17.3 Tests in `tests/backend/test_change.py`: patch, minor and major bumps; checks re-run; copy refuses existing target.
   - Verify: `python3 -m pytest tests/backend/test_change.py`.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 8.2_
 

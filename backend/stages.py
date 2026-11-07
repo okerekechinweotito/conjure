@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from . import ingredients, messages, taste, templating
-from .store import utc_now, write_json
+from .store import read_json, utc_now, write_json
 
 MAX_FIX_ROUNDS = 3
 SCAFFOLD_SAMPLES = {"agents/sample-agent.json", "skills/sample-skill"}
@@ -94,8 +94,22 @@ def wire(pipe, taste_fn=None, validate_fn=None):
             pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",
                             failure="The Conjurer did not finish")
             return
+        bump_version(rec)
         pipe.store.note(rec, "App files written", stage="check")
         await check(build_id)
+
+    def bump_version(rec):
+        """For a change build, bump app.json's version once, by the plan's bump kind."""
+        if rec.get("kind") != "change" or rec.get("bumpedTo"):
+            return
+        mf = Path(rec["sourcePath"]) / "app.json"
+        data = read_json(mf, {})
+        old = data.get("version", "0.1.0")
+        data["version"] = bump(old, (rec.get("plan") or {}).get("bump", "patch"))
+        write_json(mf, data)
+        rec["bumpedTo"] = data["version"]
+        rec["version"] = data["version"]
+        pipe.store.note(rec, f"Version {old} -> {data['version']}")
 
     async def check(build_id):
         rec = pipe.store.get(build_id)
@@ -152,8 +166,6 @@ def wire(pipe, taste_fn=None, validate_fn=None):
         elif rec["stage"] == "generate":
             coro = _resend_generate(build_id)
         elif rec["stage"] == "fix":
-            from .store import read_json
-
             last = read_json(pipe.build_dir(build_id) / f"findings-{rec['fixRound'] - 1}.json", {"findings": []})
             errs = [f for f in last["findings"] if f["severity"] == "error"]
             coro = fix(build_id, rec["fixRound"], errs)
@@ -173,12 +185,55 @@ def wire(pipe, taste_fn=None, validate_fn=None):
                 pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",
                                 failure="The Conjurer did not finish")
                 return
+            bump_version(rec)
             pipe.store.note(rec, "App files written", stage="check")
             await check(build_id)
         else:
             await generate(build_id)
 
+    async def start_change(build_id, description):
+        base = pipe._get(build_id)
+        if base.get("status") not in ("passed", "installed") or not base.get("sourcePath") or not Path(base["sourcePath"]).exists():
+            from .pipeline import PipelineError
+
+            raise PipelineError("Only a finished build whose source still exists can be changed.", 409, "not_changeable")
+        return await pipe.start(description, base.get("selections"), None, kind="change", base=base)
+
+    def copy_source(build_id, target):
+        from .pipeline import PipelineError
+
+        rec = pipe._get(build_id)
+        src = Path(rec.get("sourcePath") or "")
+        if not src.is_dir():
+            raise PipelineError("This build has no source to copy.", 409, "no_source")
+        if not isinstance(target, str) or not target.strip():
+            raise PipelineError("Name a folder to copy to.", 400, "no_target")
+        dest = Path(target).expanduser()
+        if not dest.is_absolute():
+            raise PipelineError("Use an absolute folder path.", 400, "relative_target")
+        if dest.exists():
+            raise PipelineError(f"{dest} already exists; pick a new folder.", 409, "target_exists")
+        if not dest.parent.is_dir():
+            raise PipelineError(f"{dest.parent} does not exist.", 400, "no_parent")
+        shutil.copytree(src, dest, symlinks=True, ignore=shutil.ignore_patterns("node_modules", "__pycache__", ".venv"))
+        pipe.store.note(rec, f"Source copied to {dest}")
+        return {"copiedTo": str(dest)}
+
     pipe.on_approve = generate
     pipe.check = check
     pipe.retry = retry
+    pipe.start_change = start_change
+    pipe.copy_source = copy_source
     return pipe
+
+
+def bump(version, kind):
+    try:
+        major, minor, patch = (int(x) for x in version.split("."))
+    except ValueError:
+        major, minor, patch = 0, 1, 0
+    if kind == "major":
+        return f"{major + 1}.0.0"
+    if kind == "minor":
+        return f"{major}.{minor + 1}.0"
+    return f"{major}.{minor}.{patch + 1}"

@@ -20,9 +20,17 @@ def paths_block(paths):
 
 
 def divine(build, paths, ingredients_table):
+    change = []
+    if build.get("kind") == "change":
+        change = [
+            f"This is a **change** to the existing app `{build.get('appName')}` in the app source dir. "
+            "Read it first. Keep its name. In plan.json, list every file you will change in `filesToChange` "
+            "and set `bump` to patch (fixes), minor (new features) or major (breaking agent or MCP tool changes)."
+        ]
     return "\n\n".join([
         "Conjure build request. Follow the `conjure-divine` skill exactly.",
         "Stage: **Divine** (plan). Do not write any app files yet.",
+        *change,
         "Paths you need:\n" + paths_block(paths),
         "Write the plan to `plan.json` in the build dir, matching the plan schema. "
         "If something that changes the plan is unclear, ask at most 3 questions, each with your recommended answer: "

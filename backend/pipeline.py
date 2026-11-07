@@ -254,3 +254,5 @@ class Pipeline:
     on_report = None  # the report stage (backend/omen.py)
     check = None
     retry = None
+    start_change = None
+    copy_source = None
