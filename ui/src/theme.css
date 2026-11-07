@@ -176,7 +176,10 @@
 @keyframes cj-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
-@keyframes cj-spin { to { transform: rotate(360deg); } }
+}
+@keyframes cj-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .conjure .cj-ghost[data-running='true'] { animation: none; }
@@ -214,10 +217,33 @@
   .conjure .cj-main > * { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
   .conjure .cj-main > .cj-fixed { flex: none; overflow: visible; }
 }
-.conjure .cj-model { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid var(--cj-border); }
-.conjure .cj-model select {
-  background: var(--cj-bg); color: var(--cj-text); border: 1px solid var(--cj-border); border-radius: 6px;
-  padding: 3px 6px; font: inherit; max-width: 100%;
+/* Model picker, shaped like Crew's composer picker: muted 12px trigger, popup card with filter and rows. */
+.conjure .cj-model { position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.conjure button.cj-model-trigger {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; min-width: 0; align-self: flex-start;
+  background: transparent; border: 0; padding: 0 4px; border-radius: 6px;
+  color: var(--cj-muted); font: inherit; font-size: 12px; cursor: pointer;
 }
-.conjure .cj-model select:focus { border-color: var(--cj-accent); outline: 1px solid var(--cj-accent); }
+.conjure button.cj-model-trigger:hover { color: var(--cj-text); }
+.conjure .cj-model-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.conjure .cj-model-chev { flex: none; }
+.conjure .cj-model-menu {
+  position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 30;
+  width: min(320px, 100%); max-height: 300px; display: flex; flex-direction: column;
+  background: var(--cj-surface); color: var(--cj-text);
+  border: 1px solid var(--cj-border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); overflow: hidden;
+}
+.conjure .cj-model-menu input[type='text'] { margin: 6px; width: calc(100% - 12px); padding: 4px 8px; font-size: 13px; }
+.conjure .cj-model-list { list-style: none; margin: 0; padding: 4px; overflow-y: auto; flex: 1; min-height: 0; }
+.conjure .cj-model-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.conjure .cj-model-row[data-active='true'] { background: var(--cj-bg); }
+.conjure .cj-model-check { width: 14px; flex: none; color: var(--cj-accent); display: inline-flex; }
+.conjure .cj-model-text { display: flex; flex-direction: column; min-width: 0; }
+.conjure .cj-model-title { font-size: 13px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conjure .cj-model-row[aria-selected='true'] .cj-model-title { color: var(--cj-accent); }
+.conjure .cj-model-id { font-size: 11px; color: var(--cj-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conjure .cj-model-empty { padding: 10px; font-size: 12px; color: var(--cj-muted); }
+.conjure .cj-model-foot { padding: 6px 12px; font-size: 11px; color: var(--cj-muted); border-top: 1px solid var(--cj-border); }
+/* Secondary actions that move forward turn green on hover. */
+.conjure button.cj-go:hover:not(:disabled), .conjure button.cj-go:focus-visible { border-color: var(--cj-accent); color: var(--cj-accent); }
 .conjure .cj-folders { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

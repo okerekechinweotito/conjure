@@ -107,7 +107,7 @@ export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy }: Pro
       )}
       <div className="cj-row">
         <input type="text" aria-label="Ask for plan changes" value={changes} onChange={(e) => setChanges(e.target.value)} placeholder="Ask for changes to the plan" />
-        <button className="cj-secondary" disabled={!changes.trim() || busy} onClick={() => { onAskChanges(changes); setChanges('') }}>
+        <button className="cj-secondary cj-go" disabled={!changes.trim() || busy} onClick={() => { onAskChanges(changes); setChanges('') }}>
           Ask for changes
         </button>
       </div>

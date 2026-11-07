@@ -26,6 +26,19 @@ describe('theme', () => {
     expect(offenders).toEqual([])
   })
 
+  it('every @keyframes block is top level, never nested in another', () => {
+    // Regression: cj-spin was written inside cj-float's braces, so the browser dropped it
+    // and the stage spinner never turned.
+    const css = readFileSync(join(SRC, 'theme.css'), 'utf8')
+    let depth = 0
+    for (let i = 0; i < css.length; i++) {
+      if (css.startsWith('@keyframes', i)) expect(depth, `@keyframes at offset ${i}`).toBe(0)
+      if (css[i] === '{') depth++
+      if (css[i] === '}') depth--
+    }
+    expect(depth).toBe(0)
+  })
+
   it('animates only progress (ghost float, stage spinner) and turns it off for reduced motion', () => {
     const css = readFileSync(join(SRC, 'theme.css'), 'utf8')
     expect(css.match(/@keyframes/g)).toHaveLength(2)

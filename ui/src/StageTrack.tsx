@@ -49,7 +49,7 @@ export function StageTrack({ build }: { build: Build }) {
               )}
               <li className="cj-stage cj-with-icon" data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
                 {i === STAGES.length - 1 && state === 'current' && running && <span className={SPIN} aria-hidden="true"><LoaderCircle size={14} /></span>}
-                <ThemedLabel themed={s.themed} plain={s.plain} compact />
+                <ThemedLabel themed={s.themed} plain={s.plain} />
               </li>
             </Fragment>
           )

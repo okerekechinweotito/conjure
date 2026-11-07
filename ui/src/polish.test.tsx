@@ -55,8 +55,10 @@ describe('Kitchen polish', () => {
       'POST /builds/b-1/model': { build: B({}) },
     })
     render(<ModelPicker buildId="b-1" />)
-    const select = await screen.findByRole('combobox', { name: 'Model' })
-    fireEvent.change(select, { target: { value: 'opus' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Model' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter models' }), { target: { value: 'op' } })
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('option', { name: /Opus/ }))
     await waitFor(() => expect(calls.find((c) => c.path === '/builds/b-1/model')?.body).toEqual({ model: 'opus' }))
   })
 })
