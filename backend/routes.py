@@ -93,6 +93,28 @@ async def copy(request):
 
 
 @_handle
+async def install(request):
+    b = await _body(request)
+    return await _pipe(request).install(request.match_info["id"], bool(b.get("replaceExisting")))
+
+
+@_handle
+async def confirm_install(request):
+    return await _pipe(request).confirm_install(request.match_info["id"])
+
+
+@_handle
+async def uninstall(request):
+    b = await _body(request)
+    return await _pipe(request).uninstall(request.match_info["id"], b.get("deleteSource") is True)
+
+
+@_handle
+async def confirm_uninstall(request):
+    return await _pipe(request).confirm_uninstall(request.match_info["id"])
+
+
+@_handle
 async def retry(request):
     return {"build": await _pipe(request).retry(request.match_info["id"])}
 
@@ -109,3 +131,7 @@ def register(app):
     r.add_post("/api/builds/{id}/retry", retry)
     r.add_post("/api/builds/{id}/change", change)
     r.add_post("/api/builds/{id}/copy", copy)
+    r.add_post("/api/builds/{id}/install", install)
+    r.add_post("/api/builds/{id}/install/confirm", confirm_install)
+    r.add_post("/api/builds/{id}/uninstall", uninstall)
+    r.add_post("/api/builds/{id}/uninstall/confirm", confirm_uninstall)

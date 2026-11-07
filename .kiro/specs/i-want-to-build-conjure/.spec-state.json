@@ -95,7 +95,7 @@
       "answer": null
     }
   ],
-  "blocking": "Tasks 2-10 done. Task 1 and tasks 11+ wait on the owner installing the probe app and choosing the Summon install path.",
+  "blocking": "Tasks 2-15, 17 and 19-21 done. Install (16), uninstall (18), the install panel (22) and the live smoke test (25) wait on the owner installing the probe app and choosing how installing works.",
   "context": {
     "template": "spec-builder (built-in Crew app: UI page + backend + agent skill)",
     "phase": "execution"

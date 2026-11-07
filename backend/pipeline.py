@@ -223,7 +223,9 @@ class Pipeline:
             report = (Path(rec["sourcePath"]) / "CONJURE_REPORT.md").read_text()
         elif (bdir / "CONJURE_REPORT.md").exists():
             report = (bdir / "CONJURE_REPORT.md").read_text()
-        return {"build": rec, "findings": findings, "report": report}
+        from .install import view_extras
+
+        return {"build": rec, "findings": findings, "report": report, **view_extras(rec)}
 
     # -- approve ------------------------------------------------------------
     async def approve(self, build_id, rename=None, as_new_version=False):
@@ -256,3 +258,7 @@ class Pipeline:
     retry = None
     start_change = None
     copy_source = None
+    install = None
+    confirm_install = None
+    uninstall = None
+    confirm_uninstall = None

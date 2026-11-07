@@ -1,0 +1,160 @@
+"""Install and uninstall stages (requirements 11 and 17).
+
+Crew lets only the owner install, enable or uninstall apps; from a non-owner process
+the CLI is refused ("owner_required"). Each action therefore:
+  1. tries the allow-listed CLI;
+  2. on owner_required, returns a manual hand-off (source path, App Store route,
+     exact commands) and waits for the user to say "done";
+  3. confirms the outcome with ``kirocrew app list`` before recording it.
+"""
+
+import shutil
+from pathlib import Path
+
+from .pipeline import PipelineError
+from .store import read_json
+
+APP_STORE_ROUTE = "/apps"
+
+
+def _manifest(rec):
+    return read_json(Path(rec["sourcePath"]) / "app.json", {}) if rec.get("sourcePath") else {}
+
+
+def declared_permissions(rec):
+    return _manifest(rec).get("permissions") or {}
+
+
+def page_route(rec):
+    pages = (_manifest(rec).get("ui") or {}).get("pages") or []
+    return pages[0].get("route") if pages and isinstance(pages[0], dict) else None
+
+
+def wire(pipe):
+    cli = pipe.cli
+
+    async def listed_status(name):
+        res = await cli.run("list")
+        if not res.ok:
+            return None, res
+        return cli.installed(res["stdout"], name), res
+
+    def manual(rec, steps, verb):
+        src = rec["sourcePath"]
+        name = rec["appName"]
+        cmds = [cli.manual_commands("install", src), cli.manual_commands("enable", name)] if verb == "install" \
+            else [cli.manual_commands("uninstall", name)]
+        return {"mode": "manual", "verb": verb, "sourcePath": src, "appStoreRoute": APP_STORE_ROUTE,
+                "steps": steps, "commands": cmds}
+
+    async def install(build_id, replace_existing=False):
+        rec = pipe._get(build_id)
+        if rec.get("status") not in ("passed", "installed") or rec.get("stage") not in ("report", "install"):
+            raise PipelineError("Only a build that passed its checks can be installed.", 409, "not_installable")
+        name = rec["appName"]
+        state, res = await listed_status(name)
+        own_reinstall = rec.get("kind") == "change" and rec.get("installed")
+        if state and not replace_existing and not own_reinstall:
+            raise PipelineError(f"An app named {name} is already installed.", 409, "name_clash",
+                                installedStatus=state, permissions=declared_permissions(rec))
+        if state and (replace_existing or own_reinstall):
+            gone = await cli.run("uninstall", name)
+            if not gone.ok:
+                return _hand_off(rec, "install", gone)
+        res = await cli.run("install", rec["sourcePath"])
+        if not res.ok:
+            return _hand_off(rec, "install", res)
+        en = await cli.run("enable", name)
+        if not en.ok:
+            await cli.run("uninstall", name)  # never leave a half-installed app (NFR reliability 1)
+            pipe.store.note(pipe.store.get(build_id), f"Enable failed, install rolled back: {en.get('stderr')}")
+            if en.get("reason") == "owner_required":
+                return _hand_off(rec, "install", en)
+            raise PipelineError(f"Enable failed and the install was rolled back: {en.get('stderr') or en.get('reason')}",
+                                502, "enable_failed", commands=manual(rec, [], "install")["commands"])
+        return await _confirm_installed(build_id)
+
+    def _hand_off(rec, verb, res):
+        rec = pipe.store.get(rec["id"])
+        if res.get("reason") != "owner_required":
+            raise PipelineError(f"kirocrew app {verb} failed: {res.get('stderr') or res.get('reason')}", 502,
+                                f"{verb}_failed", commands=manual(rec, [], verb)["commands"])
+        steps = (["Open Apps → Discover → Sources (the gear) and choose Install from a local directory.",
+                  "Paste the source path, install, then enable the app in Apps → Library and accept the trust dialog.",
+                  "Come back and press Done."] if verb == "install" else
+                 ["Open Apps → Library, open the app's ⋯ menu and choose Uninstall (keep data).",
+                  "Come back and press Done."])
+        pipe.store.note(rec, f"Crew needs the owner to {verb}; showing the steps", awaiting=verb)
+        return {"build": pipe.store.get(rec["id"]), "handOff": manual(rec, steps, verb)}
+
+    async def _confirm_installed(build_id):
+        rec = pipe.store.get(build_id)
+        state, res = await listed_status(rec["appName"])
+        if state != "enabled":
+            raise PipelineError(f"{rec['appName']} is not listed as enabled yet (status: {state or 'not installed'}).",
+                                409, "not_enabled", commands=manual(rec, [], "install")["commands"])
+        pipe.store.note(rec, "Installed and enabled", stage="install", status="installed", installed=True, awaiting=None)
+        return {"build": pipe.store.get(build_id), "pageRoute": page_route(rec)}
+
+    async def confirm_install(build_id):
+        pipe._get(build_id)
+        return await _confirm_installed(build_id)
+
+    async def uninstall(build_id, delete_source=False):
+        rec = pipe._get(build_id)
+        name = rec.get("appName")
+        if not name or name == "conjure" or name not in pipe.store.built_app_names():
+            raise PipelineError("Conjure only removes apps it built.", 403, "not_ours")
+        state, _ = await listed_status(name)
+        if state:
+            res = await cli.run("uninstall", name)
+            if not res.ok:
+                out = _hand_off(rec, "uninstall", res)
+                pipe.store.note(pipe.store.get(build_id), "Waiting for the owner to uninstall", pendingDeleteSource=bool(delete_source))
+                out["build"] = pipe.store.get(build_id)
+                return out
+        return await _finish_uninstall(build_id, delete_source)
+
+    async def confirm_uninstall(build_id):
+        rec = pipe._get(build_id)
+        return await _finish_uninstall(build_id, bool(rec.get("pendingDeleteSource")))
+
+    async def _finish_uninstall(build_id, delete_source):
+        rec = pipe.store.get(build_id)
+        state, _ = await listed_status(rec["appName"])
+        if state:
+            raise PipelineError(f"{rec['appName']} is still installed; the source was kept.", 409, "still_installed",
+                                commands=[cli.manual_commands("uninstall", rec["appName"])])
+        deleted = False
+        if delete_source and rec.get("sourcePath"):
+            deleted = _delete_source(rec)
+        pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="banished",
+                        installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted)
+        return {"build": pipe.store.get(build_id)}
+
+    def _delete_source(rec):
+        apps_root = pipe.store.apps_dir.resolve()
+        target = Path(rec["sourcePath"])
+        if target.is_symlink():
+            raise PipelineError("The source path is a link; nothing was deleted.", 409, "symlink")
+        real = target.resolve()
+        if real.parent != apps_root or real.name != rec["appName"]:
+            raise PipelineError("The source is outside Conjure's apps folder; nothing was deleted.", 409, "outside")
+        if real.exists():
+            report = real / "CONJURE_REPORT.md"
+            if report.exists():  # keep the report beside the build record
+                shutil.copy2(report, pipe.build_dir(rec["id"]) / "CONJURE_REPORT.md")
+            shutil.rmtree(real)
+        return True
+
+    pipe.install = install
+    pipe.confirm_install = confirm_install
+    pipe.uninstall = uninstall
+    pipe.confirm_uninstall = confirm_uninstall
+    return pipe
+
+
+def view_extras(rec):
+    """Fields the UI's install panel needs: what the app declares and where its page is."""
+    return {"permissions": declared_permissions(rec), "pageRoute": page_route(rec),
+            "manifestName": _manifest(rec).get("name")} if rec.get("sourcePath") else {}

@@ -274,10 +274,12 @@ The backend waits for the Conjurer through `chat_done` events, with a 15-minute 
 | POST | `/builds/<id>/approve` | plan approval → Brew |
 | POST | `/builds/<id>/cancel` | cancel |
 | POST | `/builds/<id>/retry` | re-send the current agent stage |
-| POST | `/builds/<id>/summon` | `{replaceExisting: bool}` |
+| POST | `/builds/<id>/install` | `{replaceExisting: bool}`; tries the CLI, else returns an owner hand-off |
+| POST | `/builds/<id>/install/confirm` | re-reads `kirocrew app list` after the owner installed it |
 | POST | `/builds/<id>/change` | start a change build |
 | POST | `/builds/<id>/copy` | `{target}`: copy source to a user folder; refuses an existing target |
-| POST | `/builds/<id>/banish` | `{deleteSource}` |
+| POST | `/builds/<id>/uninstall` | `{deleteSource}` (shown as Banish) |
+| POST | `/builds/<id>/uninstall/confirm` | re-reads `kirocrew app list` after the owner uninstalled it |
 
 **Live updates.** The UI polls `GET /builds/<id>` every 2 seconds while a build is open and not finished. Polling is simpler than pushing custom events from a backend process and is enough for stage-level progress.
 

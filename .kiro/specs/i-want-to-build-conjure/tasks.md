@@ -116,10 +116,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_omen.py`.
   - _Requirements: 8.8, 10.1, 10.2, 10.3, 10.4, 10.5_
 
-- [ ] 16. Summon (install and enable)
-  - [ ] 16.1 `POST /builds/<id>/summon {replaceExisting}`: return the declared permissions for the one question; detect a name clash with `kirocrew app list` and require `replaceExisting`; run install, enable, info; on enable failure uninstall to avoid a half-installed app; on any failure return the error and the manual commands; when the task 1 fallback applies, return only the manual commands.
-  - [ ] 16.2 Tests in `tests/backend/test_summon.py`: clash without `replaceExisting` refused; success sets `installed`; enable failure rolls back; failure leaves source untouched; never calls the CLI for an app not in this build.
-  - Verify: `python3 -m pytest tests/backend/test_summon.py`.
+- [x] 16. Summon (install and enable)
+  - [x] 16.1 `POST /builds/<id>/install {replaceExisting}` in `backend/install.py`: refuse unless the build passed; detect a name clash with `kirocrew app list` and require `replaceExisting`; try install and enable with the CLI; on enable failure uninstall to avoid a half-installed app; when Crew answers "owner only" (design section 16), return a hand-off with the source path, the App Store route and the exact commands, and confirm with `POST /builds/<id>/install/confirm`, which reads `kirocrew app list` before recording `installed`.
+  - [x] 16.2 Tests in `tests/backend/test_install.py`: clash without `replaceExisting` refused; success sets `installed`; enable failure rolls back; failure leaves source untouched; never calls the CLI for an app not in this build.
+  - Verify: `python3 -m pytest tests/backend/test_install.py`.
   - _Requirements: 11.1, 11.2, 11.4, 11.5, 11.6, 11.7, 11.8, NFR Reliability 1_
 
 - [x] 17. Change a generated app and copy source
@@ -129,10 +129,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_change.py`.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 8.2_
 
-- [ ] 18. Banish
-  - [ ] 18.1 `POST /builds/<id>/banish {deleteSource}` following design section 6: refuse names not in `builds.json` and `conjure`; uninstall and confirm; on failure keep source; contained `rmtree` only when `deleteSource`; set `banished`.
-  - [ ] 18.2 Tests in `tests/backend/test_banish.py`: refuses `conjure` and unknown apps; uninstall failure keeps source; symlink pointing outside `data/apps` is refused; `deleteSource: false` keeps source and report.
-  - Verify: `python3 -m pytest tests/backend/test_banish.py`.
+- [x] 18. Banish
+  - [x] 18.1 `POST /builds/<id>/uninstall {deleteSource}` in `backend/install.py` (plain route name; the UI shows Banish): refuse names not in `builds.json` and `conjure`; uninstall via the CLI or hand off to the owner and confirm with `POST /builds/<id>/uninstall/confirm`; keep the source while the app is still listed; delete the source only when `deleteSource`, never through a symlink and only directly under `data/apps/`; keep the report beside the build record; set `banished`.
+  - [x] 18.2 Tests in `tests/backend/test_install.py`: refuses `conjure` and unknown apps; uninstall failure keeps source; symlink pointing outside `data/apps` is refused; `deleteSource: false` keeps source and report.
+  - Verify: `python3 -m pytest tests/backend/test_install.py`.
   - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
 
 - [x] 19. The Conjurer agent and skills
