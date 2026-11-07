@@ -32,9 +32,9 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/scripts/test_sync_docs.py`; `docs/crew/SOURCES.json` lists 9 entries.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-- [ ] 5. The Pact
-  - [ ] 5.1 Write `pact/rules.json` with every rule listed in req 7.2, using the id prefixes in design section 4, each citing a `docs/crew/` file and section and stating `appliesTo` and `auto`.
-  - [ ] 5.2 Tests in `tests/validator/test_pact.py`: ids unique and well-formed; severities valid; every `source` file exists; every `appliesTo` value is an ingredient id or `*`.
+- [x] 5. The Pact
+  - [x] 5.1 Write `pact/rules.json` with every rule listed in req 7.2, using the id prefixes in design section 4, each citing a `docs/crew/` file and section and stating `appliesTo` and `auto`.
+  - [x] 5.2 Tests in `tests/validator/test_pact.py`: ids unique and well-formed; severities valid; every `source` file exists; every `appliesTo` value is an ingredient id or `*`.
   - Verify: `python3 -m pytest tests/validator/test_pact.py`.
   - _Requirements: 7.1, 7.2, 6.6_
 

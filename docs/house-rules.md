@@ -1,0 +1,27 @@
+# Conjure house rules
+
+Rules every app Conjure generates must follow, beyond the Crew docs. They come from the Conjure spec (`.kiro/specs/i-want-to-build-conjure/requirements.md`, Non-functional requirements and requirement 8). The Pact cites these sections.
+
+## Secrets
+
+Generated apps contain no secrets, tokens or credentials. Any secret is read at run time from app config or the environment.
+
+## Placeholders
+
+Generated apps contain no placeholder text, `TODO` or `FIXME` markers, "lorem ipsum", or leftovers from the scaffold's `sample-agent` and `sample-skill`.
+
+## Localhost binding
+
+Standalone backends bind to `127.0.0.1` only, never `0.0.0.0` or all interfaces.
+
+## Proxy header
+
+The Crew gateway signs proxied requests with `X-KiroCrew-Proxy: <ts>:<hmac>` (the docs call it `X-Crew-Proxy`). The HMAC-SHA256 is over `<ts>:<METHOD>:<raw path and query>:<sha256 of body>` keyed by the `KIROCREW_PROXY_SECRET` environment variable, and the timestamp must be within 60 seconds. `kirocrew-client` is not published on PyPI, so backends verify this header with their own code.
+
+## README
+
+`README.md` has these sections: What it does, Install, Use, Permissions.
+
+## Review
+
+Rules marked `review` are checked by the Conjurer and listed as "reviewed by the Conjurer" in the build report; code never counts them as passed.

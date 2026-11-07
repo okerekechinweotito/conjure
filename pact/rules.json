@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "MAN-001",
+      "statement": "Required fields name, version, displayName and description are non-empty strings",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#required-fields",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "MAN-002",
+      "statement": "name is kebab-case (^[a-z0-9]+(?:-[a-z0-9]+)*$)",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "MAN-003",
+      "statement": "version is semver X.Y.Z",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "MAN-004",
+      "statement": "author is set",
+      "severity": "warning",
+      "source": "docs/crew/apps/publishing.md#checklist",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "MAN-005",
+      "statement": "minKiroCrewVersion is set",
+      "severity": "warning",
+      "source": "docs/crew/apps/manifest.md#recommended-fields",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "MAN-006",
+      "statement": "tags are set for discovery",
+      "severity": "warning",
+      "source": "docs/crew/apps/publishing.md#checklist",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PATH-001",
+      "statement": "Paths in agents, skills, sops, ui.entry, ui.pages[].entryPoint and backend.entryPoint are relative and stay inside the app root",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PATH-002",
+      "statement": "Every declared resource path exists",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#resources",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "CRON-001",
+      "statement": "Each cron sets exactly one of every or cron_expr",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "cron"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "CRON-002",
+      "statement": "A cron's enabled field, if present, is a JSON boolean",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#crons",
+      "appliesTo": [
+        "cron"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "CRON-003",
+      "statement": "Each cron has a name and a message",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#crons",
+      "appliesTo": [
+        "cron"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "UI-001",
+      "statement": "Each UI page has route and label",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "ui-page"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "UI-002",
+      "statement": "Each UI page has a bundle: ui.entry or its own entryPoint",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#ui",
+      "appliesTo": [
+        "ui-page"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "CMD-001",
+      "statement": "Each command has id, title and prompt",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributescommands",
+      "appliesTo": [
+        "command"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "CMD-002",
+      "statement": "autoSend is set only when the command declares an argument",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributescommands",
+      "appliesTo": [
+        "command"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "CMD-003",
+      "statement": "argument.kind is text or url, and hosts appears only on a url argument",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributescommands",
+      "appliesTo": [
+        "command"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PANEL-001",
+      "statement": "At most 8 panel tabs",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributespaneltabs",
+      "appliesTo": [
+        "panel-tab"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PANEL-002",
+      "statement": "Each panel tab has id, title, menuLabel and entry",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributespaneltabs",
+      "appliesTo": [
+        "panel-tab"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SESS-001",
+      "statement": "At most 2 session controls",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributessessioncontrols",
+      "appliesTo": [
+        "session-control"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SESS-002",
+      "statement": "Each session control has id and entryPoint",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributessessioncontrols",
+      "appliesTo": [
+        "session-control"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "FILE-001",
+      "statement": "At most 10 file-menu items",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributesfilemenuitems",
+      "appliesTo": [
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "FILE-002",
+      "statement": "Each file-menu item has id, label, endpoint and at least one supported surface",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributesfilemenuitems",
+      "appliesTo": [
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "FILE-003",
+      "statement": "An app with file-menu items declares a backend to serve their endpoints",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#contributesfilemenuitems",
+      "appliesTo": [
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PKG-001",
+      "statement": "The UI build marks react, react-dom, react/jsx-runtime, lucide-react and @kirocrew/app-sdk as external",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#6-build-the-ui",
+      "appliesTo": [
+        "ui-page",
+        "panel-tab",
+        "session-control"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PKG-002",
+      "statement": "Every declared UI bundle exists and is committed",
+      "severity": "error",
+      "source": "docs/crew/apps/publishing.md#checklist",
+      "appliesTo": [
+        "ui-page",
+        "panel-tab",
+        "session-control"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PKG-003",
+      "statement": "No declared runtime path lives under node_modules, .git, __pycache__ or .venv",
+      "severity": "error",
+      "source": "docs/crew/apps/publishing.md#what-gets-copied-at-install-time",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "BE-001",
+      "statement": "A standalone backend verifies the X-KiroCrew-Proxy signature",
+      "severity": "error",
+      "source": "docs/house-rules.md#proxy-header",
+      "appliesTo": [
+        "backend",
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "BE-002",
+      "statement": "A standalone backend binds 127.0.0.1 only",
+      "severity": "error",
+      "source": "docs/house-rules.md#localhost-binding",
+      "appliesTo": [
+        "backend",
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "BE-003",
+      "statement": "The backend serves its declared healthCheck path",
+      "severity": "warning",
+      "source": "docs/crew/apps/manifest.md#backend",
+      "appliesTo": [
+        "backend",
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "BE-004",
+      "statement": "backend.type is python, asgi, node, exec or empty; a binary launcher declares exec",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#backend",
+      "appliesTo": [
+        "backend",
+        "file-menu"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "HOOK-001",
+      "statement": "backend.hooks values have the form module.path:callable",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "backend-hooks"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "MCP-001",
+      "statement": "mcpServers entries use only command, args, url and env, and set command or url",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#validation-rules",
+      "appliesTo": [
+        "mcp"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SKILL-001",
+      "statement": "Each skill directory has SKILL.md with front matter name and description",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#5-write-the-skill",
+      "appliesTo": [
+        "skill"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "AGENT-001",
+      "statement": "Each agent file is valid JSON with a name",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#4-write-the-agent",
+      "appliesTo": [
+        "agent"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "AGENT-002",
+      "statement": "Each agent has a description",
+      "severity": "warning",
+      "source": "docs/crew/apps/build-first-app.md#4-write-the-agent",
+      "appliesTo": [
+        "agent"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PERM-001",
+      "statement": "permissions.api covers every gateway /api/ path the code calls",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#permissions",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PERM-002",
+      "statement": "Every declared permissions.api prefix is used by the code",
+      "severity": "warning",
+      "source": "docs/crew/apps/publishing.md#checklist",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PERM-003",
+      "statement": "permissions.memory is empty, app-scoped or shared, and boolean fields are booleans",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#permissions",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SETUP-001",
+      "statement": "setup commands are strings",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#setup",
+      "appliesTo": [
+        "setup"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SETUP-002",
+      "statement": "setup scripts survive set -euo pipefail (no unset variables, no failing pipes)",
+      "severity": "warning",
+      "source": "docs/crew/apps/manifest.md#setup",
+      "appliesTo": [
+        "setup"
+      ],
+      "checker": "review",
+      "auto": false
+    },
+    {
+      "id": "SETUP-003",
+      "statement": "setup.configSchema is a JSON Schema object",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#setup",
+      "appliesTo": [
+        "config-schema"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "DEP-001",
+      "statement": "dependencies.commands and optionalCommands are lists of command names; managedBy is gateway or app",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#dependencies",
+      "appliesTo": [
+        "dependencies"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "STORE-001",
+      "statement": "At most 5 screenshots and 10 highlights",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#store-listing",
+      "appliesTo": [
+        "store-art"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "STORE-002",
+      "statement": "iconPath, hero images and screenshots exist at their declared paths",
+      "severity": "error",
+      "source": "docs/crew/apps/publishing.md#image-assets",
+      "appliesTo": [
+        "store-art"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "PLAT-001",
+      "statement": "platform.os values are macos, linux or windows and installMode is server or client",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#platform",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "LIFE-001",
+      "statement": "lifecycle is gateway, app or locked and resources is gateway or app",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#lifecycle-resource-management",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "DOC-001",
+      "statement": "README.md is present",
+      "severity": "error",
+      "source": "docs/crew/apps/publishing.md#checklist",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "DOC-002",
+      "statement": "README.md has the sections What it does, Install, Use and Permissions",
+      "severity": "error",
+      "source": "docs/house-rules.md#readme",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SEC-001",
+      "statement": "No secrets, tokens or private keys in any file",
+      "severity": "error",
+      "source": "docs/house-rules.md#secrets",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "SEC-002",
+      "statement": "No placeholders: TODO, FIXME, lorem ipsum, sample-agent, sample-skill",
+      "severity": "error",
+      "source": "docs/house-rules.md#placeholders",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "TASTE-UI",
+      "statement": "npm install and npm run build succeed in ui/ and produce every declared bundle",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#6-build-the-ui",
+      "appliesTo": [
+        "ui-page",
+        "panel-tab",
+        "session-control"
+      ],
+      "checker": "taste",
+      "auto": true
+    },
+    {
+      "id": "TASTE-PY",
+      "statement": "Every Python file compiles",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#adding-a-backend",
+      "appliesTo": [
+        "backend",
+        "backend-hooks",
+        "mcp",
+        "self-managed"
+      ],
+      "checker": "taste",
+      "auto": true
+    },
+    {
+      "id": "TASTE-NODE",
+      "statement": "Every Node backend file parses",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#adding-a-backend",
+      "appliesTo": [
+        "backend"
+      ],
+      "checker": "taste",
+      "auto": true
+    },
+    {
+      "id": "TASTE-BE",
+      "statement": "The backend starts, answers its health check, and rejects an unsigned request",
+      "severity": "error",
+      "source": "docs/crew/apps/build-first-app.md#adding-a-backend",
+      "appliesTo": [
+        "backend",
+        "file-menu"
+      ],
+      "checker": "taste",
+      "auto": true
+    },
+    {
+      "id": "TASTE-MCP",
+      "statement": "The MCP server starts and lists every planned tool",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#resources",
+      "appliesTo": [
+        "mcp"
+      ],
+      "checker": "taste",
+      "auto": true
+    },
+    {
+      "id": "TASTE-SH",
+      "statement": "setup and clientInstall shell commands pass bash -n",
+      "severity": "error",
+      "source": "docs/crew/apps/manifest.md#setup",
+      "appliesTo": [
+        "setup",
+        "client-install"
+      ],
+      "checker": "taste",
+      "auto": true
+    },
+    {
+      "id": "TASTE-DEP",
+      "statement": "Every dependencies.commands entry is on PATH",
+      "severity": "warning",
+      "source": "docs/crew/apps/manifest.md#dependencies",
+      "appliesTo": [
+        "dependencies"
+      ],
+      "checker": "taste",
+      "auto": true
+    }
+  ]
+}

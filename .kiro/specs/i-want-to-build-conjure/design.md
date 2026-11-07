@@ -175,8 +175,10 @@ A Spell (`spells/<id>.json`):
 A Pact rule (`pact/rules.json`):
 
 ```json
-{ "id": "MAN-002", "statement": "name is kebab-case", "severity": "error", "source": "docs/crew/apps/manifest.md#validation-rules", "appliesTo": ["*"], "auto": true }
+{ "id": "MAN-002", "statement": "name is kebab-case", "severity": "error", "source": "docs/crew/apps/manifest.md#validation-rules", "appliesTo": ["*"], "checker": "validator", "auto": true }
 ```
+
+`checker` is `validator` (the Inquisitor), `taste` (`backend/taste.py`) or `review` (the Conjurer; `auto: false`). `source` is a docs file plus a heading slug (lowercase, keep letters, digits, spaces and hyphens, spaces to hyphens, collapse repeats). Conjure's own rules cite `docs/house-rules.md`.
 
 Rule id prefixes: `MAN` manifest, `PATH` path containment, `CRON`, `UI`, `CMD` commands, `PANEL`, `SESS`, `FILE` file-menu items, `BE` backend, `HOOK` backend hooks, `MCP`, `SKILL`, `AGENT`, `PERM`, `SETUP`, `DEP`, `STORE` listing art, `PKG` packaging (excluded dirs, committed dist), `DOC` README. Rules with `auto: false` are listed in the Omen as "reviewed by the Conjurer" and never counted as passed by code.
 
