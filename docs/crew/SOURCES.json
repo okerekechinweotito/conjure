@@ -1,0 +1,58 @@
+{
+  "pages": [
+    {
+      "path": "docs/crew/apps.md",
+      "url": "https://kiro.dev/docs/crew/apps.md",
+      "fetchedAt": "2026-11-07T02:09:08Z",
+      "sha256": "7dbcde0c38d9e00aaa2926700b8d0f534fa795cf2e6cb340628213c7a94f96bc"
+    },
+    {
+      "path": "docs/crew/apps/aws-control.md",
+      "url": "https://kiro.dev/docs/crew/apps/aws-control.md",
+      "fetchedAt": "2026-11-07T02:09:11Z",
+      "sha256": "9fb7c06ddeae772c6721459759f68cedc05e623e6d25341500404e7af91f57f7"
+    },
+    {
+      "path": "docs/crew/apps/build-first-app.md",
+      "url": "https://kiro.dev/docs/crew/apps/build-first-app.md",
+      "fetchedAt": "2026-11-07T02:09:09Z",
+      "sha256": "9c96251d9b62f1a5de11bbc4fb958eeb1bcfd7200d3191a78fe5186f8b69dd20"
+    },
+    {
+      "path": "docs/crew/apps/manifest.md",
+      "url": "https://kiro.dev/docs/crew/apps/manifest.md",
+      "fetchedAt": "2026-11-07T02:09:09Z",
+      "sha256": "7330ac5563fff3847311d7a6c86b8d205a85614712e511afdc4fd5cd9f5a9e80"
+    },
+    {
+      "path": "docs/crew/apps/publishing.md",
+      "url": "https://kiro.dev/docs/crew/apps/publishing.md",
+      "fetchedAt": "2026-11-07T02:09:11Z",
+      "sha256": "befee13d25cb04658cc58b5bab25187e4aaa389a6613d079dec131abaf907be0"
+    },
+    {
+      "path": "docs/crew/apps/sdk.md",
+      "url": "https://kiro.dev/docs/crew/apps/sdk.md",
+      "fetchedAt": "2026-11-07T02:09:10Z",
+      "sha256": "4c83feea3139ee6e067a7826ab70c1a35a2feba806475580f1ac38da6c035f67"
+    },
+    {
+      "path": "docs/crew/capabilities.md",
+      "url": "https://kiro.dev/docs/crew/capabilities.md",
+      "fetchedAt": "2026-11-07T02:09:11Z",
+      "sha256": "5c07d3e67e1ae947d92b0d13da220262d363458ee516b6594af1aaa7360dce4f"
+    },
+    {
+      "path": "docs/crew/capabilities/steering.md",
+      "url": "https://kiro.dev/docs/crew/capabilities/steering.md",
+      "fetchedAt": "2026-11-07T02:09:12Z",
+      "sha256": "34e75f1c8329c6b16a513090e850450c75383f83d3578ea98916b5c065d6ce52"
+    },
+    {
+      "path": "docs/crew/llms.txt",
+      "url": "https://kiro.dev/llms.txt",
+      "fetchedAt": "2026-11-07T02:09:13Z",
+      "sha256": "311fe32c3d396531c6520e6d50fca2b9baa5a475a3a72123c170625a6e3f9fe7"
+    }
+  ]
+}

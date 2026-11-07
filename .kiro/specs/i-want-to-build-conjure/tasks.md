@@ -25,10 +25,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/scripts/test_hooks.py` and `python3 scripts/hook_run.py spec-sync --event manual` appends a line.
   - _Requirements: 14.7, 14.8, 15.1, 15.2, 15.3, 15.4, 15.5_
 
-- [ ] 4. The Old Scrolls (docs library)
-  - [ ] 4.1 Write `scripts/sync_docs.py` with the page list from design section 10: temp-file download, replace only on non-empty success, update `docs/crew/SOURCES.json` with `path`, `url`, `fetchedAt`, `sha256`, print changed and failed pages.
-  - [ ] 4.2 Run it to create the initial copies under `docs/crew/` and commit them.
-  - [ ] 4.3 Tests in `tests/scripts/test_sync_docs.py` against a local fake HTTP server: unchanged page, changed page, failed page keeps old copy, empty body rejected.
+- [x] 4. The Old Scrolls (docs library)
+  - [x] 4.1 Write `scripts/sync_docs.py` with the page list from design section 10: temp-file download, replace only on non-empty success, update `docs/crew/SOURCES.json` with `path`, `url`, `fetchedAt`, `sha256`, print changed and failed pages.
+  - [x] 4.2 Run it to create the initial copies under `docs/crew/` and commit them.
+  - [x] 4.3 Tests in `tests/scripts/test_sync_docs.py` against a local fake HTTP server: unchanged page, changed page, failed page keeps old copy, empty body rejected.
   - Verify: `python3 -m pytest tests/scripts/test_sync_docs.py`; `docs/crew/SOURCES.json` lists 9 entries.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
