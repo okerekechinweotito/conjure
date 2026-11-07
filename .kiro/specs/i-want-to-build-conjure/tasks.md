@@ -163,9 +163,9 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 3.2, 3.5, 3.6, 3.7, 5.1, 5.2, 5.3, 5.4, 5.5, 9.7, 10.1, 11.1, 11.3, 11.5, 11.6, 11.7_
 
-- [ ] 23. UI: the Crypt, Change and Banish
-  - [ ] 23.1 Write `Crypt.tsx` (name, status, version, Open, Change, Copy source, Banish) and `BanishDialog.tsx` (app name, what will be removed, "Also delete the source" unticked).
-  - [ ] 23.2 Tests: Banish asks before acting; "delete source" unticked by default; banished builds show "Banished"; Change opens a change build.
+- [x] 23. UI: the Crypt, Change and Banish
+  - [x] 23.1 Write `PastBuilds.tsx` (name, status, version, Open, Change, Copy source, Banish) and `UninstallDialog.tsx` (app name, what will be removed, "Also delete the source" unticked, owner hand-off), plus `index.tsx` composing the page. Removed builds have status `removed`, shown as Banished (Removed).
+  - [x] 23.2 Tests: Banish asks before acting; "delete source" unticked by default; removed builds show "Banished (Removed)"; Change opens a change build.
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 1.3, 8.2, 12.1, 17.1, 17.2, 17.4, 17.7_
 

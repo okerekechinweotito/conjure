@@ -12,6 +12,7 @@ export const NAMES = {
   report: { themed: 'The Omen', plain: 'Build report' },
   agent: { themed: 'The Conjurer', plain: 'Build agent' },
   uninstall: { themed: 'Banish', plain: 'Uninstall' },
+  removed: { themed: 'Banished', plain: 'Removed' },
 } as const
 
 export type NameKey = keyof typeof NAMES

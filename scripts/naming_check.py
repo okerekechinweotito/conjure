@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 THEMED_WORDS = ["divine", "brew", "taste", "exorcise", "omen", "summon", "banish", "incantation",
                 "inquisitor", "crypt", "cupboard", "scrolls", "sorcerer", "spellbook", "kitchen"]
-# A themed word as a whole word or camelCase/snake_case part: not glued to lowercase letters
-# on either side ("fromEntries" is not "omen", "tasteFn" and "OmenView" are).
-WORD = re.compile(r"(?<![a-z])((?i:" + "|".join(THEMED_WORDS) + r"))(?![a-z])")
+# A themed word starting a word or a camelCase/snake_case part, with any suffix
+# ("fromEntries" is not "omen"; "tasteFn", "OmenView" and "Banished" are themed).
+WORD = re.compile(r"(?<![a-z])((?i:" + "|".join(THEMED_WORDS) + r"))")
 UI_ALLOWED = {"names.ts", "ThemedLabel.tsx"}
 
 

@@ -128,7 +128,7 @@ def wire(pipe):
         deleted = False
         if delete_source and rec.get("sourcePath"):
             deleted = _delete_source(rec)
-        pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="banished",
+        pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="removed",
                         installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted)
         return {"build": pipe.store.get(build_id)}
 

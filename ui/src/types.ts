@@ -1,6 +1,6 @@
 import type { StageId } from './names'
 
-export type BuildStatus = 'running' | 'waiting_user' | 'passed' | 'failed' | 'cancelled' | 'installed' | 'banished'
+export type BuildStatus = 'running' | 'waiting_user' | 'passed' | 'failed' | 'cancelled' | 'installed' | 'removed'
 
 export interface BuildEntry {
   id: string

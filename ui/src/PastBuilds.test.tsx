@@ -1,0 +1,71 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { PastBuilds } from './PastBuilds'
+import { mockFetch } from './test/fetch'
+import type { BuildEntry } from './types'
+
+const B = (over: Partial<BuildEntry>): BuildEntry => ({
+  id: 'b-1', appName: 'night-watch', kind: 'new', status: 'installed', stage: 'install', createdAt: '', updatedAt: '', version: '0.1.0', ...over,
+})
+
+describe('PastBuilds', () => {
+  it('asks before removing, with delete source unticked', async () => {
+    const calls = mockFetch({ 'POST /builds/b-1/uninstall': { build: B({ status: 'removed' }) } })
+    const refresh = vi.fn()
+    render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={refresh} />)
+    fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
+    expect(calls).toHaveLength(0)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('uninstall night-watch from Crew, keeping its app data')
+    expect(screen.getByRole('checkbox', { name: 'Also delete the source' })).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    await waitFor(() => expect(calls[0]).toMatchObject({ path: '/builds/b-1/uninstall', body: { deleteSource: false } }))
+    await waitFor(() => expect(refresh).toHaveBeenCalled())
+  })
+
+  it('ticking delete source warns and sends it', async () => {
+    const calls = mockFetch({ 'POST /builds/b-1/uninstall': { build: B({ status: 'removed' }) } })
+    render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Also delete the source' }))
+    expect(screen.getByText(/cannot be undone/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    await waitFor(() => expect(calls[0].body).toEqual({ deleteSource: true }))
+  })
+
+  it('shows the owner hand-off for uninstall', async () => {
+    mockFetch({ 'POST /builds/b-1/uninstall': { build: B({}), handOff: { steps: ['Open Apps → Library'], commands: ['kirocrew app uninstall night-watch'] } } })
+    render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    expect(await screen.findByText('kirocrew app uninstall night-watch')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+  })
+
+  it('banished builds show Banished and offer no remove action', () => {
+    render(<PastBuilds builds={[B({ status: 'removed' })]} onOpen={() => undefined} refresh={() => undefined} />)
+    expect(screen.getByText('Banished')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Banish/ })).toBeNull()
+  })
+
+  it('Change opens a change build', async () => {
+    const calls = mockFetch({ 'POST /builds/b-1/change': { build: B({ id: 'b-2', status: 'running', kind: 'change' }) } })
+    const onOpen = vi.fn()
+    render(<PastBuilds builds={[B({ status: 'passed' })]} onOpen={onOpen} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Change this app' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Describe the change' }), { target: { value: 'Add weekends' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Plan the change' }))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith('b-2'))
+    expect(calls[0].body).toEqual({ description: 'Add weekends' })
+  })
+
+  it('Copy source posts the target folder', async () => {
+    const calls = mockFetch({ 'POST /builds/b-1/copy': { copiedTo: '/tmp/x' } })
+    render(<PastBuilds builds={[B({ status: 'passed' })]} onOpen={() => undefined} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy source' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Folder to copy to' }), { target: { value: '/tmp/x' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Copied to /tmp/x')
+    expect(calls[0].body).toEqual({ target: '/tmp/x' })
+  })
+})

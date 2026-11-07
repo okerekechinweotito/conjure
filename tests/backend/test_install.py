@@ -113,7 +113,7 @@ async def test_uninstall_keeps_source_by_default(make_client, tmp_path):
     await c.post(f"/api/builds/{bid}/install")
     r = await c.post(f"/api/builds/{bid}/uninstall")
     body = await r.json()
-    assert r.status == 200 and body["build"]["status"] == "banished" and crew.apps == {}
+    assert r.status == 200 and body["build"]["status"] == "removed" and crew.apps == {}
     src = Path(view["build"]["sourcePath"])
     assert (src / "CONJURE_REPORT.md").exists()
 
