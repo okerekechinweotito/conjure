@@ -12,13 +12,13 @@ import './theme.css'
 
 const EMPTY: Selections = { ingredients: [], backendRuntime: 'python', os: ['macos', 'linux'], lifecycle: 'gateway', letConjureDecide: false }
 
-export interface KitchenSlots {
+export interface BuilderSlots {
   // The live build view and the past-builds list plug in here (they own their own polling).
   renderBuild?: (buildId: string, onDone: () => void) => React.ReactNode
   renderCrypt?: (builds: BuildEntry[], onOpen: (id: string) => void, refresh: () => void) => React.ReactNode
 }
 
-export function Kitchen({ renderBuild, renderCrypt }: KitchenSlots) {
+export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const { mode } = useTheme()
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [spells, setSpells] = useState<Spell[]>([])

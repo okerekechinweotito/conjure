@@ -151,7 +151,7 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - _Requirements: 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 14.7_
 
 - [x] 21. UI: Kitchen, Spellbook, Ingredients, Incantation
-  - [x] 21.1 Write `Kitchen.tsx` (one-screen layout from design section 11, docs-stale banner with Sync), `StarterIdeas.tsx`, `Ingredients.tsx` (needs auto-select with reason, options for runtime, OS and lifecycle, "Let Conjure decide"), `AdvancedParts.tsx` (collapsed, nothing selected, "not fully checked" tags, skipped-checks notice), `DescriptionBox.tsx` with the Divine (Plan) button.
+  - [x] 21.1 Write `BuilderPage.tsx` (one-screen layout from design section 11, docs-stale banner with Sync), `StarterIdeas.tsx`, `Ingredients.tsx` (needs auto-select with reason, options for runtime, OS and lifecycle, "Let Conjure decide"), `AdvancedParts.tsx` (collapsed, nothing selected, "not fully checked" tags, skipped-checks notice), `DescriptionBox.tsx` with the Divine (Plan) button.
   - [x] 21.2 Tests: spell fills incantation and ingredients without calling `POST /builds`; selecting `file-menu` selects `backend` and shows why; Locked Cupboard starts closed with nothing ticked; submit allowed with no selection; busy (409) shows the running build's name.
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 1.3, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 6.5, 16.4, 16.5_
