@@ -8,6 +8,7 @@ Generated apps contain no secrets, tokens or credentials. Any secret is read at 
 
 ## Placeholders
 
+<!-- inquisitor-ignore: SEC-002 (this section names the markers it forbids) -->
 Generated apps contain no placeholder text, `TODO` or `FIXME` markers, "lorem ipsum", or leftovers from the scaffold's `sample-agent` and `sample-skill`.
 
 ## Localhost binding

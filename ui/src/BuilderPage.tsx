@@ -8,7 +8,8 @@ import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
 import { cssVars, type Mode } from './tokens'
 import type { BuildEntry } from './types'
-import './theme.css'
+// Inlined so the single ESM bundle carries its own styles (the host loads only index.mjs).
+import themeCss from './theme.css?inline'
 
 const EMPTY: Selections = { ingredients: [], backendRuntime: 'python', os: ['macos', 'linux'], lifecycle: 'gateway', letConjureDecide: false }
 
@@ -92,6 +93,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
 
   return (
     <div className="conjure" data-mode={mode} style={cssVars((mode as Mode) ?? 'dark') as React.CSSProperties}>
+      <style>{themeCss}</style>
       <header className="cj-row" style={{ justifyContent: 'space-between', marginBottom: 16 }}>
         <h1>
           <span className="cj-cauldron" data-running={builds.some((b) => b.status === 'running')} aria-hidden="true">

@@ -17,6 +17,7 @@ from . import ingredients, messages, smoke, templating
 from .store import read_json, utc_now, write_json
 
 MAX_FIX_ROUNDS = 3
+# The scaffold's sample files, never copied into a generated app. inquisitor-ignore: SEC-002
 SCAFFOLD_SAMPLES = {"agents/sample-agent.json", "skills/sample-skill"}
 
 

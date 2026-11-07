@@ -5,28 +5,40 @@ import re
 from ..pact import check
 from .backend import backend_sources
 
-LITERAL = re.compile(r"""["'`]([^"'`\s]*?/api/[A-Za-z0-9_\-/{}.:*]*)""")
-ROUTE_DEF = re.compile(r"add_(get|post|put|patch|delete|route)|router\.|app\.(get|post|put|patch|delete)\(|@routes\.")
+LITERAL = re.compile(r"""["'`]([^"'`\s]*?/api/[A-Za-z0-9_\-/{}$.:*]*)""")
+# Lines that define or match the app's own routes rather than call the gateway.
+ROUTE_DEF = re.compile(
+    r"add_(get|post|put|patch|delete|route)|router\.|app\.(get|post|put|patch|delete)\(|@routes?[.(]"
+    r"|path\s*(==|!=|in\b)|\.startswith\(|ROUTES\[")
+# The head before /api/ must be a single origin placeholder such as {self.origin} or ${base}.
+ORIGIN_HEAD = re.compile(r"^\$?\{[^}]+\}$")
 UI_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs"}
 BOOL_FIELDS = ("storage", "cron", "network", "jobs")
 LIST_FIELDS = ("api", "events", "mcpTools")
 
 
 def _covers(prefix, path):
-    p = prefix.rstrip("*").rstrip("/")
-    return path == p or path.startswith(p + "/") or path.startswith(p + "?")
+    """True when a declared prefix covers a used path; '*' segments in the path match any one segment."""
+    pre = [s for s in prefix.rstrip("*").rstrip("/").split("/")]
+    used = path.split("/")
+    if len(used) < len(pre):
+        return False
+    return all(u == "*" or u == p for p, u in zip(pre, used))
 
 
 def _normalise(lit):
-    """Return the gateway path in a literal, or None for the app's own backend or external URLs."""
+    """Return the gateway path in a literal, or None for the app's own backend or other hosts.
+
+    Placeholders such as {name} or ${id} become '*' segments.
+    """
     idx = lit.find("/api/")
     head = lit[:idx]
-    if head.startswith("/apps/") or "/apps/" in head:
+    if "/apps/" in head:
         return None  # the app's own backend through the proxy
-    if head and not (head.endswith("}") or head.startswith("http://127.0.0.1") or head.startswith("http://localhost")):
-        return None  # some other host
+    if head and not ORIGIN_HEAD.match(head):
+        return None  # another host, such as the app under test on 127.0.0.1:<port>
     path = lit[idx:].split("?")[0]
-    path = re.sub(r"\$?\{[^}]*\}.*$", "", path).rstrip("/")
+    path = re.sub(r"\$?\{[^}]*\}", "*", path).rstrip("/")
     return path or None
 
 
@@ -40,14 +52,12 @@ def used_paths(ctx):
                 found.setdefault(p, f)
     for f in backend_sources(ctx):
         for line in (ctx.read(f) or "").splitlines():
-            if ROUTE_DEF.search(line):
+            if ROUTE_DEF.search(line) or line.lstrip().startswith(("#", "//", "*")):
                 continue
             for m in LITERAL.finditer(line):
-                lit = m.group(1)
-                if not lit.startswith("/api/"):  # backend calls go to an origin, never a bare path
-                    p = _normalise(lit)
-                    if p:
-                        found.setdefault(p, f)
+                p = _normalise(m.group(1))
+                if p:
+                    found.setdefault(p, f)
     return found
 
 

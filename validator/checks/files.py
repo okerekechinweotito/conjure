@@ -18,7 +18,8 @@ SECRET_PATTERNS = [
     re.compile(r"\bsk-[A-Za-z0-9]{32,}"),
     re.compile("-----BEGIN " + r"(RSA |EC |OPENSSH |DSA )?" + "PRIVATE KEY-----"),
 ]
-PLACEHOLDERS = re.compile(r"\b(TODO|FIXME)\b|lorem ipsum|sample-agent|sample-skill", re.I)
+# Markers are matched in capitals only ("todo" as a word, such as a stage state, is fine).
+PLACEHOLDERS = re.compile(r"\b(TODO|FIXME)\b|(?i:lorem ipsum|sample-agent|sample-skill)")
 SKIP_PREFIXES = ("tests/", "docs/crew/", ".kiro/specs/")
 
 

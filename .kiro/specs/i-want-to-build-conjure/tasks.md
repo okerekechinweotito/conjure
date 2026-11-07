@@ -169,10 +169,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 1.3, 8.2, 12.1, 17.1, 17.2, 17.4, 17.7_
 
-- [ ] 24. Conjure's own manifest, art and bundle
-  - [ ] 24.1 Write `ui/assets/cauldron.svg`, `ui/assets/icon.png` (512×512), `ui/assets/hero-light.svg`, `ui/assets/hero-dark.svg` in the palette.
-  - [ ] 24.2 Write `app.json` per design section 3 with `permissions.api` from task 1; build `ui/dist/index.mjs` and commit it.
-  - [ ] 24.3 Add `tests/test_self_check.py`: `python3 -m validator .` returns zero errors on the repo.
+- [x] 24. Conjure's own manifest, art and bundle
+  - [x] 24.1 Write `ui/assets/cauldron.svg`, `ui/assets/icon.png` (512×512), `ui/assets/hero-light.svg`, `ui/assets/hero-dark.svg` in the palette.
+  - [x] 24.2 Write `app.json` per design section 3 with `permissions.api` from task 1; build `ui/dist/index.mjs` and commit it.
+  - [x] 24.3 Add `tests/test_self_check.py`: `python3 -m validator .` returns zero errors on the repo.
   - Verify: `cd ui && npm run build`, `python3 -m pytest tests/test_self_check.py`.
   - _Requirements: 1.1, 1.2, 1.4, 13.1, 13.2, 18.8_
 

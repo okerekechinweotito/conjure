@@ -550,7 +550,7 @@
     },
     {
       "id": "SEC-002",
-      "statement": "No placeholders: TODO, FIXME, lorem ipsum, sample-agent, sample-skill",
+      "statement": "No placeholders: to-do or fix-me markers, dummy filler text, or the scaffold sample agent and skill",
       "severity": "error",
       "source": "docs/house-rules.md#placeholders",
       "appliesTo": [

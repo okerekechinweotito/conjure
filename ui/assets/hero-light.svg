@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Conjure: describe a Crew app and it is brewed for you">
+  <rect width="1200" height="675" fill="#F3EBDD"/>
+  <circle cx="1040" cy="120" r="70" fill="#1A1420"/>
+  <circle cx="1068" cy="104" r="62" fill="#F3EBDD"/>
+  <circle cx="330" cy="190" r="22" fill="#1B6E44"/>
+  <circle cx="390" cy="140" r="14" fill="#5B2E9E"/>
+  <circle cx="300" cy="120" r="10" fill="#1B6E44"/>
+  <rect x="150" y="250" width="380" height="40" rx="20" fill="#963B00"/>
+  <path d="M180 290h320c0 140-72 230-160 230S180 430 180 290z" fill="#1A1420" stroke="#963B00" stroke-width="10"/>
+  <rect x="230" y="510" width="34" height="60" rx="10" fill="#963B00"/>
+  <rect x="416" y="510" width="34" height="60" rx="10" fill="#963B00"/>
+  <text x="620" y="330" font-family="Georgia, serif" font-size="110" font-weight="700" fill="#963B00">Conjure</text>
+  <text x="624" y="400" font-family="Inter, Arial, sans-serif" font-size="34" fill="#1A1420">Describe a Crew app. It gets brewed,</text>
+  <text x="624" y="446" font-family="Inter, Arial, sans-serif" font-size="34" fill="#1A1420">checked against the docs, and summoned.</text>
+</svg>
