@@ -152,7 +152,7 @@ def wire(pipe):
             note += "; committed" if ok else f"; git commit failed: {out[-200:]}"
             rec = pipe.store.get(build_id)
             rec["version"] = manifest.get("version", "0.1.0")
-        pipe.store.note(rec, note, stage="report", reportPath=str(target / "CONJURE_REPORT.md"))
+        pipe.store.note(rec, note, reportPath=str(target / "CONJURE_REPORT.md"))
 
     pipe.on_report = report
     pipe.on_cancel = report

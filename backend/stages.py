@@ -146,7 +146,7 @@ def wire(pipe, taste_fn=None, validate_fn=None):
             from .pipeline import PipelineError
 
             raise PipelineError("Only a build that timed out waiting for the Conjurer can be retried.", 409, "not_retryable")
-        pipe.store.note(rec, "Retrying the current stage", status="running", failure=None)
+        pipe.store.note(rec, "Retrying the current stage", status="running", failure=None, reportPath=None)
         if rec["stage"] == "plan":
             coro = pipe._divine(build_id, messages.divine(rec, pipe.paths(rec), ingredients.INGREDIENTS))
         elif rec["stage"] == "generate":
