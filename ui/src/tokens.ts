@@ -1,0 +1,62 @@
+// Halloween palette (design section 11). Flat colours only; both variants meet WCAG AA.
+export type Mode = 'dark' | 'light'
+
+export const PALETTE: Record<Mode, Record<string, string>> = {
+  dark: {
+    bg: '#0F0D12', // night
+    surface: '#1C1822',
+    text: '#F3EDE4', // bone
+    muted: '#B9AFC2',
+    pumpkin: '#FF8A2B',
+    ghost: '#7CFFB2',
+    bruise: '#B48CF2',
+    danger: '#FF6B6B',
+    border: '#3A3344',
+  },
+  light: {
+    bg: '#F3EBDD', // parchment
+    surface: '#E8DCC6',
+    text: '#1A1420',
+    muted: '#4A3F55',
+    pumpkin: '#963B00',
+    ghost: '#1B6E44',
+    bruise: '#5B2E9E',
+    danger: '#A11A1A',
+    border: '#B8A88C',
+  },
+}
+
+// Pairs the UI actually draws: [foreground, background, minimum ratio].
+export const PAIRS: Array<[string, string, number]> = [
+  ['text', 'bg', 4.5],
+  ['text', 'surface', 4.5],
+  ['muted', 'bg', 4.5],
+  ['muted', 'surface', 4.5],
+  ['pumpkin', 'bg', 4.5],
+  ['pumpkin', 'surface', 4.5],
+  ['ghost', 'bg', 4.5],
+  ['ghost', 'surface', 4.5],
+  ['bruise', 'bg', 4.5],
+  ['danger', 'bg', 4.5],
+  ['danger', 'surface', 4.5],
+  ['bg', 'pumpkin', 4.5], // button text on pumpkin buttons
+]
+
+function channel(c: number) {
+  const s = c / 255
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+}
+
+export function luminance(hex: string) {
+  const n = parseInt(hex.slice(1), 16)
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+}
+
+export function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
+  return (x + 0.05) / (y + 0.05)
+}
+
+export function cssVars(mode: Mode): Record<string, string> {
+  return Object.fromEntries(Object.entries(PALETTE[mode]).map(([k, v]) => [`--cj-${k}`, v]))
+}

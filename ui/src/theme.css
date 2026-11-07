@@ -1,0 +1,84 @@
+/* Sorcerer's Kitchen styles. Colours come from --cj-* variables set on .conjure (tokens.ts).
+   Flat fills only. The only animation is the cauldron bubble while a build runs. */
+.conjure {
+  background: var(--cj-bg);
+  color: var(--cj-text);
+  min-height: 100%;
+  font-family: inherit;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.conjure * { box-sizing: border-box; }
+.conjure h1, .conjure h2, .conjure h3 { color: var(--cj-text); margin: 0 0 8px; }
+.conjure .cj-label-plain { color: var(--cj-muted); font-weight: 400; font-size: 0.85em; }
+.conjure .cj-muted { color: var(--cj-muted); }
+.conjure .cj-panel {
+  background: var(--cj-surface);
+  color: var(--cj-text);
+  border: 1px solid var(--cj-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.conjure .cj-grid { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 16px; }
+@media (max-width: 860px) { .conjure .cj-grid { grid-template-columns: 1fr; } }
+.conjure .cj-stack { display: flex; flex-direction: column; gap: 12px; }
+.conjure .cj-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.conjure button.cj-primary {
+  background: var(--cj-pumpkin);
+  color: var(--cj-bg);
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.conjure button.cj-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.conjure button.cj-secondary {
+  background: transparent;
+  color: var(--cj-text);
+  border: 1px solid var(--cj-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.conjure button:focus-visible, .conjure input:focus-visible, .conjure textarea:focus-visible, .conjure summary:focus-visible {
+  outline: 2px solid var(--cj-ghost);
+  outline-offset: 2px;
+}
+.conjure textarea, .conjure input[type='text'] {
+  width: 100%;
+  background: var(--cj-bg);
+  color: var(--cj-text);
+  border: 1px solid var(--cj-border);
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+}
+.conjure .cj-tag {
+  display: inline-block;
+  border: 1px solid var(--cj-bruise);
+  color: var(--cj-bruise);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 0.75em;
+}
+.conjure .cj-warn { color: var(--cj-pumpkin); }
+.conjure .cj-ok { color: var(--cj-ghost); }
+.conjure .cj-error { color: var(--cj-danger); }
+.conjure .cj-stages { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
+.conjure .cj-stage { border: 1px solid var(--cj-border); border-radius: 8px; padding: 6px 10px; color: var(--cj-muted); }
+.conjure .cj-stage[data-state='done'] { color: var(--cj-ghost); border-color: var(--cj-ghost); }
+.conjure .cj-stage[data-state='current'] { color: var(--cj-pumpkin); border-color: var(--cj-pumpkin); font-weight: 700; }
+.conjure .cj-stage[data-state='failed'] { color: var(--cj-danger); border-color: var(--cj-danger); }
+.conjure table { width: 100%; border-collapse: collapse; }
+.conjure th, .conjure td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--cj-border); }
+
+.conjure .cj-cauldron { display: inline-block; }
+.conjure .cj-cauldron[data-running='true'] { animation: cj-bubble 1.2s ease-in-out infinite; }
+@keyframes cj-bubble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conjure .cj-cauldron[data-running='true'] { animation: none; }
+}

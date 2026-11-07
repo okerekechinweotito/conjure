@@ -394,7 +394,7 @@ Components: `Kitchen` (page), `Spellbook`, `Ingredients`, `LockedCupboard`, `Inc
 | `--cj-surface` | `#1C1822` | `#E8DCC6` |
 | `--cj-text` | `#F3EDE4` bone | `#1A1420` |
 | `--cj-muted` | `#B9AFC2` | `#4A3F55` |
-| `--cj-pumpkin` | `#FF8A2B` | `#A84300` |
+| `--cj-pumpkin` | `#FF8A2B` | `#963B00` (darkened from `#A84300`, which was 4.47:1 on the light surface) |
 | `--cj-ghost` | `#7CFFB2` | `#1B6E44` |
 | `--cj-bruise` | `#B48CF2` | `#5B2E9E` |
 | `--cj-danger` | `#FF6B6B` | `#A11A1A` |

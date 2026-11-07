@@ -26,3 +26,4 @@ description: Themed names and where each may appear
 - In `ui/src/`, a themed name is shown only through `ThemedLabel`, which also shows the plain name.
 - Code identifiers, file names, CLI commands, rule ids and error messages use plain names (`validator`, `build_report`, `stage = "check"`).
 - `scripts/naming_check.py` enforces the two rules above.
+- Established names that stay: the `pact/` and `spells/` folders, `validator/pact.py`, and the agent id `conjurer`. They were fixed in the design before this rule; renaming them would churn every reference for no reader benefit.

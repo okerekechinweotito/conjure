@@ -1,2 +1,3 @@
 {"at": "2026-11-07T02:08:30Z", "event": "manual", "file": ".kiro/specs/i-want-to-build-conjure/design.md", "hook": "spec-sync", "ms": 20, "result": "pass"}
 {"at": "2026-11-07T02:20:38Z", "event": "manual", "file": "backend/server.py", "hook": "test-on-save", "ms": 450, "result": "pass"}
+{"at": "2026-11-07T02:38:51Z", "event": "manual", "file": "ui/src/tokens.ts", "hook": "naming-check", "ms": 39, "result": "pass"}

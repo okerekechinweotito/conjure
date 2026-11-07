@@ -54,6 +54,19 @@
         "scripts/test_on_save.py",
         "{file}"
       ]
+    },
+    {
+      "id": "naming-check",
+      "description": "Flag themed names in code identifiers and bare themed strings in UI code",
+      "patterns": [
+        "backend/**/*.py",
+        "ui/src/**"
+      ],
+      "command": [
+        "python3",
+        "scripts/naming_check.py",
+        "{file}"
+      ]
     }
   ]
 }

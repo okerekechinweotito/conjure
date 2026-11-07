@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Naming check",
+  "description": "When backend or UI source changes, flag themed names used as code identifiers and themed UI text not shown through ThemedLabel. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["backend/**/*.py", "ui/src/**"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py naming-check --event fileEdited"
+  }
+}

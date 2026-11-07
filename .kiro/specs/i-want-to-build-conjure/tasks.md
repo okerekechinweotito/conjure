@@ -142,11 +142,11 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/test_agent_assets.py`.
   - _Requirements: 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 6.6, 8.5, 8.9, NFR Safety 5_
 
-- [ ] 20. UI foundation and theme
-  - [ ] 20.1 Create `ui/package.json`, `ui/vite.config.ts` (ESM library build, externals), `ui/tsconfig.json`, Vitest + Testing Library setup, and an SDK module mock for tests.
-  - [ ] 20.2 Write `ui/src/theme.css` with the tokens in design section 11 scoped to `.conjure[data-mode]`, the `cj-bubble` keyframes and the reduced-motion override; write `ui/src/ThemedLabel.tsx`.
-  - [ ] 20.3 Write `scripts/naming_check.py` and add the `naming-check` hook (`scripts/hooks.json` entry and `.kiro/hooks/naming-check.kiro.hook`).
-  - [ ] 20.4 Tests: `ui/src/theme.test.ts` checks WCAG contrast for every text/background pair and no gradients; `ThemedLabel` always renders the plain name; `tests/scripts/test_naming_check.py` flags a themed identifier and a bare themed UI string.
+- [x] 20. UI foundation and theme
+  - [x] 20.1 Create `ui/package.json`, `ui/vite.config.ts` (ESM library build, externals), `ui/tsconfig.json`, Vitest + Testing Library setup, and an SDK module mock for tests.
+  - [x] 20.2 Write `ui/src/theme.css` with the tokens in design section 11 scoped to `.conjure[data-mode]`, the `cj-bubble` keyframes and the reduced-motion override; write `ui/src/ThemedLabel.tsx`.
+  - [x] 20.3 Write `scripts/naming_check.py` and add the `naming-check` hook (`scripts/hooks.json` entry and `.kiro/hooks/naming-check.kiro.hook`).
+  - [x] 20.4 Tests: `ui/src/theme.test.ts` checks WCAG contrast for every text/background pair and no gradients; `ThemedLabel` always renders the plain name; `tests/scripts/test_naming_check.py` flags a themed identifier and a bare themed UI string.
   - Verify: `cd ui && npm install && npm test -- --run` and `python3 -m pytest tests/scripts/test_naming_check.py`.
   - _Requirements: 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 14.7_
 
