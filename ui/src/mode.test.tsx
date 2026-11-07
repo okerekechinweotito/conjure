@@ -31,6 +31,6 @@ describe('theme mode from the host', () => {
   it('renders when an API list comes back without its field', async () => {
     mockFetch({ ...BASE_ROUTES, 'GET /spells': {}, 'GET /builds': {} })
     render(<BuilderPage />)
-    expect(await screen.findByText('No starter ideas found.')).toBeInTheDocument()
+    expect(await screen.findByText('Conjure decides')).toBeInTheDocument()
   })
 })

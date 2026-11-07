@@ -7,7 +7,7 @@ export default function ConjurePage() {
   return (
     <BuilderPage
       renderBuild={(id, onChanged) => <BuildView key={id} buildId={id} onChanged={onChanged} />}
-      renderCrypt={(builds, onOpen, refresh) => <PastBuilds builds={builds} onOpen={onOpen} refresh={refresh} />}
+      renderCrypt={(builds, onOpen, refresh, selected) => <PastBuilds builds={builds} onOpen={onOpen} refresh={refresh} selected={selected} />}
     />
   )
 }

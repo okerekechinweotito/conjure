@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 
 interface Message {
@@ -21,6 +21,7 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
   const [messages, setMessages] = useState<Message[]>([])
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const list = useRef<HTMLUListElement | null>(null)
 
   useEffect(() => {
     api
@@ -28,6 +29,11 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
       .then((r) => setMessages(r.messages ?? []))
       .catch(() => setMessages([]))
   }, [buildId, version])
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight
+  }, [messages])
 
   async function send() {
     setSending(true)
@@ -40,7 +46,7 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
   }
 
   return (
-    <section className="cj-panel cj-stack" aria-label="Chat with the build agent">
+    <section className="cj-chat cj-panel cj-stack" aria-label="Chat with the build agent">
       <div className="cj-row" style={{ justifyContent: 'space-between' }}>
         <strong>Conversation</strong>
         <span className="cj-muted">
@@ -58,8 +64,8 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
           ))}
         </div>
       )}
-      <ul className="cj-stack" style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: 240, overflowY: 'auto' }}>
-        {messages.slice(-10).map((m, i) => (
+      <ul className="cj-stack cj-messages" ref={list}>
+        {messages.slice(-30).map((m, i) => (
           <li key={i} className={m.role === 'user' ? 'cj-muted' : undefined}>
             {(m.content ?? m.text ?? '').slice(0, 600)}
           </li>

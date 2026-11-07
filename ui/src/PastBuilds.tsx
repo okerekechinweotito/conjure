@@ -8,6 +8,8 @@ interface Props {
   builds: BuildEntry[]
   onOpen: (id: string) => void
   refresh: () => void
+  // Row actions show only for the open build, to keep the list short.
+  selected?: string | null
 }
 
 const STATUS_TEXT: Record<string, string> = {
@@ -17,7 +19,7 @@ const STATUS_TEXT: Record<string, string> = {
 
 type Panel = { kind: 'change' | 'copy' | 'uninstall'; build: BuildEntry } | null
 
-export function PastBuilds({ builds, onOpen, refresh }: Props) {
+export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) {
   const [panel, setPanel] = useState<Panel>(null)
   const [text, setText] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -44,52 +46,45 @@ export function PastBuilds({ builds, onOpen, refresh }: Props) {
   const finished = (b: BuildEntry) => b.status === 'passed' || b.status === 'installed'
 
   return (
-    <section className="cj-panel cj-stack" aria-labelledby="cj-past-builds">
-      <h2 id="cj-past-builds">
+    <section className="cj-stack cj-tight" aria-labelledby="cj-past-builds">
+      <h2 id="cj-past-builds" className="cj-small">
         <ThemedLabel name="pastBuilds" />
       </h2>
       {builds.length === 0 ? (
-        <p className="cj-muted">Nothing built yet. Pick a starter idea or describe an app above.</p>
+        <p className="cj-muted cj-small">Nothing built yet.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>App</th>
-              <th>Status</th>
-              <th>Version</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {builds.map((b) => (
-              <tr key={b.id}>
-                <td>{b.appName ?? b.id}</td>
-                <td>{b.status === 'removed' ? <ThemedLabel name="removed" /> : STATUS_TEXT[b.status] ?? b.status}</td>
-                <td>{b.version ?? ''}</td>
-                <td className="cj-row">
-                  <button className="cj-secondary" onClick={() => onOpen(b.id)}>
-                    Open
-                  </button>
+        <ul className="cj-builds">
+          {builds.map((b) => (
+            <li key={b.id} data-selected={selected === b.id}>
+              <button className="cj-build" aria-current={selected === b.id ? 'true' : undefined} onClick={() => onOpen(b.id)}>
+                <strong>{b.appName ?? b.id}</strong>
+                <span className="cj-muted cj-small">
+                  {b.status === 'removed' ? <ThemedLabel name="removed" /> : STATUS_TEXT[b.status] ?? b.status}
+                  {b.version ? ` · ${b.version}` : ''}
+                </span>
+              </button>
+              {selected === b.id && (
+                <div className="cj-row cj-small">
                   {finished(b) && (
                     <>
-                      <button className="cj-secondary" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
+                      <button className="cj-link" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
                         Change this app
                       </button>
-                      <button className="cj-secondary" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
+                      <button className="cj-link" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
                         Copy source
                       </button>
                     </>
                   )}
                   {b.status !== 'removed' && b.status !== 'running' && b.appName && (
-                    <button className="cj-secondary" onClick={() => setPanel({ kind: 'uninstall', build: b })}>
+                    <button className="cj-link cj-error" onClick={() => setPanel({ kind: 'uninstall', build: b })}>
                       <ThemedLabel name="uninstall" />
                     </button>
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       {panel && panel.kind !== 'uninstall' && (
         <div className="cj-row">

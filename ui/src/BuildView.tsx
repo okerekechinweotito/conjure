@@ -68,12 +68,15 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
     }
   }
 
-  if (!view) return <section className="cj-panel">{error ?? 'Loading the build…'}</section>
+  if (!view) return <section className="cj-main cj-panel">{error ?? 'Loading the build…'}</section>
   const b = view.build
   const planning = b.stage === 'plan' && b.status === 'waiting_user'
+  const finished = (b.status === 'passed' || b.status === 'installed') && b.stage !== 'plan'
+  const working = b.status === 'running' && !view.findings
 
   return (
-    <div className="cj-stack" aria-label="Current build">
+    <>
+    <div className="cj-main cj-stack" aria-label="Current build">
       <div className="cj-panel cj-stack">
         <div className="cj-row" style={{ justifyContent: 'space-between' }}>
           <strong>{b.appName ?? 'New app'}</strong>
@@ -113,19 +116,23 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
           The plan did not match the schema: {b.planErrors.join('; ')}
         </section>
       )}
-      <ChatThread
-        buildId={b.id}
-        slotKey={b.slotKey}
-        version={b.updatedAt}
-        canReply={planning}
-        questions={b.questions}
-        onReply={(text) => act(`/builds/${b.id}/messages`, { text })}
-      />
-      {view.findings && <Findings findings={view.findings.findings} round={view.findings.round} />}
-      {view.report && <ReportView report={view.report} />}
-      {(b.status === 'passed' || b.status === 'installed') && b.stage !== 'plan' && (
+      {working && <p className="cj-panel cj-muted">Working on it. The chat on the right shows each step.</p>}
+      {finished && (
         <InstallPanel build={b} permissions={view.permissions ?? {}} pageRoute={view.pageRoute} onChanged={() => { load(); onChanged() }} />
       )}
+      {view.findings && !planning && (!finished || view.findings.findings.length > 0) && (
+        <Findings findings={view.findings.findings} round={view.findings.round} />
+      )}
+      {view.report && <ReportView report={view.report} />}
     </div>
+    <ChatThread
+      buildId={b.id}
+      slotKey={b.slotKey}
+      version={b.updatedAt}
+      canReply={planning}
+      questions={b.questions}
+      onReply={(text) => act(`/builds/${b.id}/messages`, { text })}
+    />
+    </>
   )
 }

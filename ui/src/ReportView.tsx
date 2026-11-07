@@ -1,13 +1,14 @@
 import { MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import { ThemedLabel } from './ThemedLabel'
 
+// The build report, collapsed so the install card stays in view.
 export function ReportView({ report }: { report: string }) {
   return (
-    <section className="cj-panel cj-stack" aria-label="Build report">
-      <h3>
+    <details className="cj-panel" aria-label="Build report">
+      <summary>
         <ThemedLabel name="report" />
-      </h3>
+      </summary>
       <MarkdownRenderer content={report} />
-    </section>
+    </details>
   )
 }

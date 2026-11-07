@@ -4,28 +4,26 @@ import { ThemedLabel } from './ThemedLabel'
 interface Props {
   spells: Spell[]
   onPick: (spell: Spell) => void
+  picked?: string | null
 }
 
-// Starter ideas. Picking one fills the form; it never starts a build.
-export function StarterIdeas({ spells, onPick }: Props) {
+// Starter ideas as one-line chips. Picking one fills the form; it never starts a build.
+export function StarterIdeas({ spells, onPick, picked }: Props) {
+  if (spells.length === 0) return null
   return (
-    <section className="cj-panel cj-stack" aria-labelledby="cj-starters">
-      <h2 id="cj-starters">
+    <div className="cj-stack cj-tight" aria-labelledby="cj-starters">
+      <span id="cj-starters" className="cj-small">
         <ThemedLabel name="starters" />
-      </h2>
-      {spells.length === 0 && <p className="cj-muted">No starter ideas found.</p>}
-      <ul className="cj-stack" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+      </span>
+      <ul className="cj-chips">
         {spells.map((s) => (
           <li key={s.id}>
-            <button className="cj-secondary" style={{ width: '100%', textAlign: 'left' }} onClick={() => onPick(s)}>
-              <strong>{s.name}</strong>
-              {s.showcase && <span className="cj-tag" style={{ marginLeft: 8 }}>showcase</span>}
-              <br />
-              <span className="cj-muted">{s.summary}</span>
+            <button className="cj-chip" title={s.summary} aria-pressed={picked === s.id} onClick={() => onPick(s)}>
+              {s.name}
             </button>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }

@@ -12,6 +12,7 @@ describe('BuilderPage', () => {
     const calls = mockFetch(BASE_ROUTES)
     render(<BuilderPage />)
     fireEvent.click(await screen.findByText('Graveyard Shift'))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
     expect(screen.getByRole('textbox')).toHaveValue('Every weekday at 7:00, an agent writes a digest.')
     expect(screen.getByRole('checkbox', { name: /Agent/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /Scheduled job/ })).toBeChecked()
@@ -22,6 +23,7 @@ describe('BuilderPage', () => {
     const calls = mockFetch({ ...BASE_ROUTES, 'POST /builds': { build: { id: 'b-1', status: 'running' } } })
     render(<BuilderPage />)
     fireEvent.click(await screen.findByText('Graveyard Shift'))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Weekends only' } })
     fireEvent.click(screen.getByRole('checkbox', { name: /Scheduled job/ }))
     fireEvent.click(screen.getByRole('button', { name: /Divine/ }))
@@ -35,6 +37,7 @@ describe('BuilderPage', () => {
   it('selecting a file-menu action selects the backend and says why', async () => {
     mockFetch(BASE_ROUTES)
     render(<BuilderPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit parts' }))
     fireEvent.click(await screen.findByRole('checkbox', { name: /File-menu action/ }))
     expect(screen.getByRole('checkbox', { name: /^Backend/ })).toBeChecked()
     expect(screen.getByText('Added: File-menu action needs a backend')).toBeInTheDocument()
@@ -44,6 +47,7 @@ describe('BuilderPage', () => {
     mockFetch(BASE_ROUTES)
     const { container } = render(<BuilderPage />)
     await screen.findByText('Graveyard Shift')
+    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
     const details = container.querySelector('details')!
     expect(details.open).toBe(false)
     const box = screen.getByRole('checkbox', { name: /Self-managed app/ })
@@ -51,6 +55,16 @@ describe('BuilderPage', () => {
     expect(screen.getByText('not fully checked')).toBeInTheDocument()
     fireEvent.click(box)
     expect(screen.getByRole('note')).toHaveTextContent(/cannot start your program/)
+  })
+
+  it('hides the part picker behind a summary until Edit parts', async () => {
+    mockFetch(BASE_ROUTES)
+    render(<BuilderPage />)
+    await screen.findByText('Graveyard Shift')
+    expect(screen.getByText('Conjure decides')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /Agent/ })).toBeNull()
+    fireEvent.click(screen.getByText('Graveyard Shift'))
+    expect(screen.getByText(/Agent, Scheduled job/)).toBeInTheDocument()
   })
 
   it('allows planning with no selection', async () => {

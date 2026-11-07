@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Ghost } from 'lucide-react'
+import { Ghost, Plus } from 'lucide-react'
 import { useTheme } from '@kirocrew/app-sdk'
 import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
@@ -12,12 +12,18 @@ import type { BuildEntry } from './types'
 // Inlined so the single ESM bundle carries its own styles (the host loads only index.mjs).
 import themeCss from './theme.css?inline'
 
-const EMPTY: Selections = { ingredients: [], backendRuntime: 'python', os: ['macos', 'linux'], lifecycle: 'gateway', letConjureDecide: false }
+const EMPTY: Selections = { ingredients: [], backendRuntime: 'python', os: ['macos', 'linux'], lifecycle: 'gateway', letConjureDecide: true }
 
 export interface BuilderSlots {
-  // The live build view and the past-builds list plug in here (they own their own polling).
+  // The live build view fills the middle and right panes; the past-builds list fills the left pane.
   renderBuild?: (buildId: string, onDone: () => void) => React.ReactNode
-  renderCrypt?: (builds: BuildEntry[], onOpen: (id: string) => void, refresh: () => void) => React.ReactNode
+  renderCrypt?: (builds: BuildEntry[], onOpen: (id: string) => void, refresh: () => void, selected: string | null) => React.ReactNode
+}
+
+// Short text for the parts summary: "Conjure decides" or the picked part names.
+export function partsSummary(sel: Selections, all: Ingredient[]): string {
+  if (sel.letConjureDecide || sel.ingredients.length === 0) return 'Conjure decides'
+  return sel.ingredients.map((id) => all.find((i) => i.id === id)?.label ?? id).join(', ')
 }
 
 export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
@@ -31,6 +37,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const [description, setDescription] = useState('')
   const [spellId, setSpellId] = useState<string | null>(null)
   const [current, setCurrent] = useState<string | null>(null)
+  const [editParts, setEditParts] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [starting, setStarting] = useState(false)
@@ -39,15 +46,20 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     const r = await api.get<{ builds: BuildEntry[] }>('/builds')
     const list = r.builds ?? []
     setBuilds(list)
-    const live = list.find((b) => b.status === 'running' || b.status === 'waiting_user')
-    setCurrent((c) => c ?? live?.id ?? null)
+    return list
   }, [])
 
   useEffect(() => {
     api.get<{ ingredients: Ingredient[] }>('/ingredients').then((r) => setIngredients(r.ingredients ?? [])).catch(() => setError('Could not load the app parts.'))
     api.get<{ spells: Spell[] }>('/spells').then((r) => setSpells(r.spells ?? [])).catch(() => undefined)
     api.get<DocsStatus>('/docs/status').then(setDocs).catch(() => undefined)
-    refreshBuilds().catch(() => undefined)
+    // On first load, reopen a build that is still going.
+    refreshBuilds()
+      .then((list) => {
+        const live = list.find((b) => b.status === 'running' || b.status === 'waiting_user')
+        if (live) setCurrent((c) => c ?? live.id)
+      })
+      .catch(() => undefined)
   }, [refreshBuilds])
 
   function pick(spell: Spell) {
@@ -55,6 +67,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     setDescription(spell.description)
     setSelections({
       ...EMPTY,
+      letConjureDecide: false,
       ingredients: res.ids,
       backendRuntime: spell.options.backendRuntime ?? 'python',
       os: spell.options.os ?? EMPTY.os,
@@ -70,6 +83,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     try {
       const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId })
       setCurrent(r.build.id)
+      setEditParts(false)
       await refreshBuilds()
     } catch (e) {
       if (e instanceof ApiError && e.code === 'busy') {
@@ -93,18 +107,45 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     }
   }
 
+  const composer = (
+    <div className="cj-main cj-stack" aria-label="New app">
+      <DescriptionBox value={description} onChange={setDescription} onPlan={plan} disabled={starting} error={error}>
+        <div className="cj-row cj-small">
+          <span>
+            <ThemedLabel name="ingredients" />: <strong>{partsSummary(selections, ingredients)}</strong>
+          </span>
+          <button className="cj-link" aria-expanded={editParts} onClick={() => setEditParts((v) => !v)}>
+            {editParts ? 'Hide parts' : 'Edit parts'}
+          </button>
+        </div>
+        <StarterIdeas spells={spells} onPick={pick} picked={spellId} />
+      </DescriptionBox>
+      {editParts && (
+        <Ingredients
+          all={ingredients}
+          value={selections}
+          added={added}
+          onChange={(next, a) => {
+            setSelections(next)
+            setAdded(a)
+          }}
+        />
+      )}
+    </div>
+  )
+
   return (
     <div className="conjure" data-mode={mode} style={cssVars(mode) as React.CSSProperties}>
       <style>{themeCss}</style>
-      <header className="cj-row" style={{ justifyContent: 'space-between', marginBottom: 16 }}>
+      <header className="cj-row cj-header">
         <h1>
           <span className="cj-ghost" data-running={builds.some((b) => b.status === 'running')} aria-hidden="true">
-            <Ghost size={26} />
+            <Ghost size={22} />
           </span>{' '}
           <ThemedLabel name="builder" />
         </h1>
         {docs?.stale && (
-          <div role="status" className="cj-row cj-warn">
+          <div role="status" className="cj-row cj-warn cj-small">
             <span>
               <ThemedLabel name="docs" /> are over {docs.staleDays} days old.
             </span>
@@ -114,23 +155,27 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
           </div>
         )}
       </header>
-      <div className="cj-grid">
-        <StarterIdeas spells={spells} onPick={pick} />
-        <div className="cj-stack">
-          <Ingredients
-            all={ingredients}
-            value={selections}
-            added={added}
-            onChange={(next, a) => {
-              setSelections(next)
-              setAdded(a)
-            }}
-          />
-          <DescriptionBox value={description} onChange={setDescription} onPlan={plan} disabled={starting} error={error} />
-        </div>
+      <div className="cj-shell">
+        <aside className="cj-rail cj-stack" aria-label="Builds">
+          <button className="cj-primary cj-with-icon" onClick={() => { setCurrent(null); setError(null) }} aria-pressed={current === null}>
+            <Plus size={16} aria-hidden="true" /> New app
+          </button>
+          {renderCrypt?.(builds, setCurrent, () => { refreshBuilds().catch(() => undefined) }, current)}
+        </aside>
+        {current && renderBuild ? (
+          renderBuild(current, () => { refreshBuilds().catch(() => undefined) })
+        ) : (
+          <>
+            {composer}
+            <section className="cj-chat cj-panel" aria-label="Chat with the build agent">
+              <strong>Conversation</strong>
+              <p className="cj-muted">
+                <ThemedLabel name="agent" /> talks to you here once you start a plan.
+              </p>
+            </section>
+          </>
+        )}
       </div>
-      {current && renderBuild && <div style={{ marginTop: 16 }}>{renderBuild(current, () => refreshBuilds())}</div>}
-      {renderCrypt && <div style={{ marginTop: 16 }}>{renderCrypt(builds, setCurrent, () => refreshBuilds())}</div>}
     </div>
   )
 }

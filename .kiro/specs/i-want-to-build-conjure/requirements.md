@@ -56,7 +56,9 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 1. WHEN Conjure is enabled THE SYSTEM SHALL show a "Conjure" entry with an icon in the dashboard sidebar.
 2. WHEN the user clicks the entry THE SYSTEM SHALL open the builder view.
-3. THE builder view SHALL show, on one screen: the Spellbook, the part picker, a description box, a "Plan" button, and a list of past builds.
+3. THE builder view SHALL fit the page without page scrolling, in three panes: past builds with a "New app" button on the left, the current stage in the middle, and the build chat on the right. Each pane scrolls on its own when its content is long.
+3a. WHEN no build is open THE middle pane SHALL show the description box, a parts summary with an "Edit parts" button, the Spellbook as one-line chips, and the "Plan" button.
+3b. WHEN a build is open THE middle pane SHALL show the stage track and only the card for the current stage: the plan while planning, findings while checking or fixing, and the install panel with the report (collapsed) once it passed.
 4. THE SYSTEM SHALL also add a Command Bar row "New Conjure app" that opens the builder view.
 5. THE builder view SHALL follow the active dashboard theme by using the `@kirocrew/app-sdk/ui` components and theme hook.
 
@@ -75,6 +77,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 7. THE planner SHALL NOT add an Advanced part on its own; it SHALL only suggest one in the plan for the user to accept.
 8. THE part picker SHALL offer a "Let Conjure decide" choice that leaves part selection to the planner.
 9. THE user SHALL be able to submit a description with any selection, including none.
+10. THE part picker SHALL start hidden behind the parts summary, with "Let Conjure decide" on. Picking a Spellbook idea or opening "Edit parts" SHALL show the chosen parts in the summary.
 
 ### 3. Describe the app and approve a plan
 

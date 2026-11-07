@@ -366,23 +366,23 @@ Each page is written to a temp file and only replaces the old copy if the downlo
 
 React + TypeScript, built with Vite as one ESM library bundle with `react`, `react-dom`, `react/jsx-runtime`, `lucide-react` and `@kirocrew/app-sdk*` external. Uses `useAppApi`, `useTheme`, `useNavigate`, `useNotify` and the shared components (`Card`, `Btn`, `Toggle`, `Badge`, `InfoTip`, `SegmentedControl`, `MarkdownRenderer`, `EmptyState`).
 
-Layout, one screen:
+Layout, three panes that fill the page (the host gives app pages `h-full overflow-auto`, so `.conjure` is `height: 100%` and each pane scrolls on its own):
 
 ```
-┌ Sorcerer's Kitchen ─ Build Crew apps ───────────── [docs stale ⚠ Sync] ┐
-│ Spellbook (Starter ideas)   │ Ingredients (App parts)                  │
-│  ▸ Graveyard Shift          │  ☑ Skill  ☑ Agent  ☐ UI page ...         │
-│  ▸ Haunted Ledger ...       │  ▸ The Locked Cupboard (Advanced) ⚠      │
-│                             │ Options: backend Python|Node, OS, mode   │
-│                             │ Your Incantation (Description) [.......] │
-│                             │                       [ Divine (Plan) ]  │
-├─────────────────────────────┴──────────────────────────────────────────┤
-│ Current build: stages Divine › Brew › Taste › Exorcise › Omen › Summon │
-│ plan card / findings / chat thread / Omen report / Summon, Open app    │
-├────────────────────────────────────────────────────────────────────────┤
-│ The Crypt (Past builds): name · status · version · [Open] [Change] [Banish] │
-└────────────────────────────────────────────────────────────────────────┘
+┌ 👻 Sorcerer's Kitchen ─ Build Crew apps ────────────── [docs ⚠ Sync] ┐
+│ [+ New app]  │ No build open:                     │ Conversation      │
+│ The Crypt    │  Your Incantation [..............] │ (build chat,      │
+│ ▸ night-watch│  Parts: Conjure decides [Edit]     │  reply box while  │
+│   Installed  │  Spellbook: [Graveyard] [Ledger].. │  planning)        │
+│   [Change]   │                   [ Divine (Plan) ]│                   │
+│   [Copy]     │ Build open:                        │                   │
+│   [Banish]   │  name · Divine › Brew › … › Summon │                   │
+│ ▸ herald     │  one card: plan | findings |       │                   │
+│              │  install + Omen (collapsed)        │                   │
+└──────────────┴────────────────────────────────────┴───────────────────┘
 ```
+
+Under 900 px wide the panes stack. Row actions in the Crypt show only for the selected build. The part picker (with the Locked Cupboard and options) opens in the middle pane from "Edit parts".
 
 Components: `Kitchen` (page), `Spellbook`, `Ingredients`, `LockedCupboard`, `Incantation`, `StageTrack`, `PlanCard`, `Findings`, `ChatThread`, `OmenView`, `SummonPanel`, `Crypt`, `BanishDialog`, `ThemedLabel`.
 

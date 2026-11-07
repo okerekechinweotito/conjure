@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { WandSparkles } from 'lucide-react'
 import { STAGES } from './names'
 import { ThemedLabel } from './ThemedLabel'
@@ -8,9 +9,11 @@ interface Props {
   onPlan: () => void
   disabled?: boolean
   error?: string | null
+  // Shown between the text box and the Plan button: the parts summary and the starter chips.
+  children?: ReactNode
 }
 
-export function DescriptionBox({ value, onChange, onPlan, disabled, error }: Props) {
+export function DescriptionBox({ value, onChange, onPlan, disabled, error, children }: Props) {
   const plan = STAGES[0]
   return (
     <section className="cj-panel cj-stack" aria-labelledby="cj-description">
@@ -19,17 +22,18 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error }: Pro
       </label>
       <textarea
         id="cj-description-text"
-        rows={5}
+        rows={4}
         value={value}
         placeholder="For example: every weekday at 7:00, an agent writes a digest of what ran overnight."
         onChange={(e) => onChange(e.target.value)}
       />
+      {children}
       {error && (
         <p role="alert" className="cj-error">
           {error}
         </p>
       )}
-      <div className="cj-row">
+      <div className="cj-row" style={{ justifyContent: 'flex-end' }}>
         <button className="cj-primary cj-with-icon" onClick={onPlan} disabled={disabled}>
           <WandSparkles size={16} aria-hidden="true" />
           <ThemedLabel themed={plan.themed} plain={plan.plain} />
