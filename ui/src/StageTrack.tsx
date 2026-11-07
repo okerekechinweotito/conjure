@@ -13,12 +13,15 @@ export function stageState(build: Build, index: number): 'done' | 'current' | 'f
   return 'current'
 }
 
-// The arrow before stage `index`: green once that stage is reached, a spinner while it runs, grey before.
+// The arrow before stage `index`. It spins while the stage on its left is running (work moving
+// right), is green once the stage on its right is reached, and grey before that.
 export function arrowState(build: Build, index: number): 'reached' | 'working' | 'todo' {
-  const s = stageState(build, index)
-  if (s === 'current' && build.status === 'running') return 'working'
-  return s === 'todo' ? 'todo' : 'reached'
+  if (build.status === 'running' && stageState(build, index - 1) === 'current') return 'working'
+  return stageState(build, index) === 'todo' ? 'todo' : 'reached'
 }
+
+// Host Tailwind's spin plus our own, so it turns even if one of them is missing.
+const SPIN = 'cj-spin animate-spin'
 
 export function StageTrack({ build }: { build: Build }) {
   const running = build.status === 'running'
@@ -35,11 +38,11 @@ export function StageTrack({ build }: { build: Build }) {
             <Fragment key={s.id}>
               {arrow && (
                 <li className="cj-arrow" data-state={arrow} aria-hidden="true">
-                  {arrow === 'working' ? <LoaderCircle size={16} className="cj-spin" /> : <ChevronRight size={16} />}
+                  {arrow === 'working' ? <LoaderCircle size={16} className={SPIN} /> : <ChevronRight size={16} />}
                 </li>
               )}
               <li className="cj-stage cj-with-icon" data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
-                {i === 0 && state === 'current' && running && <LoaderCircle size={14} className="cj-spin" aria-hidden="true" />}
+                {i === STAGES.length - 1 && state === 'current' && running && <LoaderCircle size={14} className={SPIN} aria-hidden="true" />}
                 <ThemedLabel themed={s.themed} plain={s.plain} />
               </li>
             </Fragment>

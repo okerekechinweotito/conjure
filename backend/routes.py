@@ -115,6 +115,11 @@ async def confirm_uninstall(request):
 
 
 @_handle
+async def delete_build(request):
+    return await _pipe(request).delete_build(request.match_info["id"])
+
+
+@_handle
 async def retry(request):
     return {"build": await _pipe(request).retry(request.match_info["id"])}
 
@@ -129,6 +134,7 @@ def register(app):
     r.add_post("/api/builds/{id}/approve", approve)
     r.add_post("/api/builds/{id}/cancel", cancel)
     r.add_post("/api/builds/{id}/retry", retry)
+    r.add_post("/api/builds/{id}/delete", delete_build)
     r.add_post("/api/builds/{id}/change", change)
     r.add_post("/api/builds/{id}/copy", copy)
     r.add_post("/api/builds/{id}/install", install)

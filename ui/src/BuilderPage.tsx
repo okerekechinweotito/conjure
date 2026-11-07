@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Ghost, Plus } from 'lucide-react'
 import { useTheme } from '@kirocrew/app-sdk'
-import { ApiError, api, type DocsStatus, type Ingredient, type Selections } from './api'
+import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
 import { Ingredients } from './Ingredients'
+import { withNeeds } from './needs'
+import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
 import { cssVars, resolveMode } from './tokens'
 import type { BuildEntry } from './types'
@@ -24,9 +26,29 @@ export function partsSummary(sel: Selections, all: Ingredient[]): string {
   return sel.ingredients.map((id) => all.find((i) => i.id === id)?.label ?? id).join(', ')
 }
 
+// Size the page to the space left under the host header, so only the panes scroll, never the page.
+function useFitHeight() {
+  const ref = useRef<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof window === 'undefined') return
+    const fit = () => {
+      if (window.innerWidth <= 900) { el.style.height = ''; return }
+      el.style.height = `${Math.max(520, window.innerHeight - el.getBoundingClientRect().top)}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+  return ref
+}
+
 export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const mode = resolveMode(useTheme()?.mode)
+  const fitRef = useFitHeight()
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
+  const [spells, setSpells] = useState<Spell[]>([])
+  const [spellId, setSpellId] = useState<string | null>(null)
   const [docs, setDocs] = useState<DocsStatus | null>(null)
   const [builds, setBuilds] = useState<BuildEntry[]>([])
   const [selections, setSelections] = useState<Selections>(EMPTY)
@@ -47,6 +69,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
 
   useEffect(() => {
     api.get<{ ingredients: Ingredient[] }>('/ingredients').then((r) => setIngredients(r.ingredients ?? [])).catch(() => setError('Could not load the app parts.'))
+    api.get<{ spells: Spell[] }>('/spells').then((r) => setSpells(r.spells ?? [])).catch(() => undefined)
     api.get<DocsStatus>('/docs/status').then(setDocs).catch(() => undefined)
     // On first load, reopen a build that is still going.
     refreshBuilds()
@@ -57,11 +80,20 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       .catch(() => undefined)
   }, [refreshBuilds])
 
+  function pick(spell: Spell) {
+    const res = withNeeds(spell.ingredients, ingredients)
+    setDescription(spell.description)
+    setSelections({ ...EMPTY, letConjureDecide: false, ingredients: res.ids, backendRuntime: spell.options.backendRuntime ?? 'python' })
+    setAdded(res.added)
+    setSpellId(spell.id)
+    setError(null)
+  }
+
   async function plan() {
     setError(null)
     setStarting(true)
     try {
-      const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId: null })
+      const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId })
       setCurrent(r.build.id)
       setEditParts(false)
       await refreshBuilds()
@@ -94,10 +126,11 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
           <span>
             <ThemedLabel name="ingredients" />: <strong>{partsSummary(selections, ingredients)}</strong>
           </span>
-          <button className="cj-link" aria-expanded={editParts} onClick={() => setEditParts((v) => !v)}>
+          <button className="cj-link cj-plain-link" aria-expanded={editParts} onClick={() => setEditParts((v) => !v)}>
             {editParts ? 'Hide parts' : 'Edit parts'}
           </button>
         </div>
+        <StarterIdeas spells={spells} onPick={pick} picked={spellId} />
       </DescriptionBox>
       {editParts && (
         <Ingredients
@@ -114,7 +147,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   )
 
   return (
-    <div className="conjure" data-mode={mode} style={cssVars(mode) as React.CSSProperties}>
+    <div ref={fitRef} className="conjure" data-mode={mode} style={cssVars(mode) as React.CSSProperties}>
       <style>{themeCss}</style>
       <header className="cj-row cj-header">
         <h1>

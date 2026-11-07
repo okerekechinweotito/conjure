@@ -57,7 +57,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 1. WHEN Conjure is enabled THE SYSTEM SHALL show a "Conjure" entry with an icon in the dashboard sidebar.
 2. WHEN the user clicks the entry THE SYSTEM SHALL open the builder view.
 3. THE builder view SHALL fit the page without page scrolling, in three panes: past builds with a "New app" button on the left, the current stage in the middle, and the build chat on the right. Each pane scrolls on its own when its content is long.
-3a. WHEN no build is open THE middle pane SHALL show the description box, a parts summary with an "Edit parts" button, and the "Plan" button.
+3a. WHEN no build is open THE middle pane SHALL show the description box, a parts summary with an "Edit parts" button, the Spellbook as one-line chips, and the "Plan" button.
 3b. WHEN a build is open THE middle pane SHALL show the stage track and only the card for the current stage: the plan while planning, findings while checking or fixing, and the install panel with the report (collapsed) once it passed.
 4. THE SYSTEM SHALL also add a Command Bar row "New Conjure app" that opens the builder view.
 5. THE builder view SHALL follow the active dashboard theme by using the `@kirocrew/app-sdk/ui` components and theme hook.
@@ -69,7 +69,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 **Acceptance criteria:**
 
 1. THE part picker SHALL list every contribution type in the Scope table, each with a one-line explanation and its verification level.
-2. THE part picker SHALL offer these options: backend runtime (Python or Node), supported OS (`macos`, `linux`, `windows`, all ticked by default), and lifecycle mode (Crew-managed or self-managed).
+2. THE part picker SHALL offer these options: backend runtime (Python or Node) and lifecycle mode (Crew-managed or self-managed), shown before the parts list. There is no OS choice: every app targets every OS Crew runs on.
 3. WHEN the user selects a part that needs another part (for example a file-menu action needs a backend, a panel tab needs a UI build) THE SYSTEM SHALL select the needed part too and say why.
 4. THE part picker SHALL show the three Unchecked parts in a separate "Advanced" group that is collapsed and has nothing selected by default.
 5. EVERY part in the Advanced group SHALL carry a "not fully checked" tag with a one-line reason.
@@ -277,17 +277,17 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 4. WHEN the maintainer runs the hook report command THE SYSTEM SHALL print, for each hook: the run count, last run time, and pass / fail counts, and SHALL list any hook with zero runs as "never fired".
 5. IF a hook fails to write its log line THEN the hook SHALL still finish its own job and print a warning.
 
-### 16. Spellbook (removed)
+### 16. Spellbook
 
-Removed from the builder view at the owner's request (2026-11-07): the description box alone is simpler. The `spells/` files and `/api/spells` route stay for now but nothing shows them. The criteria below are kept for history.
+Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar to-do page, and the morning digest.
 
 **User story:** As a new user, I want ready-made app ideas, so that I can start a build in one click and see what Conjure can do.
 
 **Acceptance criteria:**
 
-1. THE Sorcerer's Kitchen SHALL show a Spellbook of at least 6 starter spells.
+1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells: `cobweb-sweeper`, `haunted-todo` and `graveyard-shift`.
 2. EACH spell SHALL have a name, a one-line summary, a full description, and a set of ingredients.
-3. TOGETHER the spells SHALL use every Full ingredient from the Scope table at least once.
+3. (Dropped with the cut to three spells: the spells no longer need to cover every Full ingredient.)
 4. WHEN the user picks a spell THE SYSTEM SHALL fill the incantation box and ingredients with the spell's values, and SHALL NOT start a build until the user clicks Plan.
 5. THE user SHALL be able to edit the filled values before planning.
 6. Spells SHALL be stored as data files in the repo, so a new spell needs no code change.
@@ -347,7 +347,7 @@ The Skeleton Crew category asks for one lean code template shown through two dis
 
 **Acceptance criteria:**
 
-1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `graveyard-shift` (agent, cron, Command Bar row) and `haunted-ledger` (UI page, Python backend, MCP server).
+1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `graveyard-shift` (agent, cron, Command Bar row) and `haunted-todo` (UI page, Python backend, MCP server).
 2. THIS spec SHALL NOT build the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.
 4. THE `.kiro/` directory SHALL be at the repo root and SHALL NOT be listed in `.gitignore`.

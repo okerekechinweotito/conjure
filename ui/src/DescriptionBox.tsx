@@ -24,7 +24,7 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
         id="cj-description-text"
         rows={4}
         value={value}
-        placeholder="For example: every weekday at 7:00, an agent writes a digest of what ran overnight."
+        placeholder="Build me a Kiro Crew app that every Friday lists my merged git branches and asks before deleting them."
         onChange={(e) => onChange(e.target.value)}
       />
       {children}

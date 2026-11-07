@@ -41,7 +41,7 @@ async def test_signed_ingredients_and_spells(make_client):
     assert r.status == 200
     assert any(i["id"] == "mcp" for i in (await r.json())["ingredients"])
     spells = (await (await c.get("/api/spells")).json())["spells"]
-    assert spells[0]["showcase"] and len(spells) >= 6
+    assert spells[0]["showcase"] and len(spells) == 3
 
 
 def test_query_string_is_signed():

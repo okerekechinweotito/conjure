@@ -1,0 +1,17 @@
+{
+  "id": "haunted-todo",
+  "name": "Haunted To-Do",
+  "summary": "A to-do list page in the sidebar that agents can add to",
+  "description": "Build me a Kiro Crew app with a To-Do page in the sidebar. I can add, tick off and delete tasks, and each task can have a due date. A small backend saves the list. MCP tools let any agent add a task, list open tasks and mark one done, so I can say \"remind me to review the PR\" in chat and it lands on the page.",
+  "ingredients": [
+    "ui-page",
+    "backend",
+    "mcp",
+    "skill"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "lifecycle": "gateway"
+  },
+  "showcase": true
+}

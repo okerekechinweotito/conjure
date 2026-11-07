@@ -102,5 +102,10 @@ class Store:
         )
         return self.save(record)
 
+    def forget(self, build_id):
+        """Drop a build from builds.json. The caller removes its folder."""
+        entries = [b for b in self.index() if b["id"] != build_id]
+        write_json(self.data_dir / "builds.json", {"builds": entries})
+
     def built_app_names(self):
         return {b["appName"] for b in self.index() if b.get("appName")}

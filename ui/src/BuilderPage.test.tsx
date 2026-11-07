@@ -8,21 +8,30 @@ describe('BuilderPage', () => {
     document.body.innerHTML = ''
   })
 
-  it('has no Spellbook and plans with the picked parts on every OS', async () => {
+  it('a spell fills the form, and plans on every OS with no Runs on choice', async () => {
     const calls = mockFetch({ ...BASE_ROUTES, 'POST /builds': { build: { id: 'b-1', status: 'running' } } })
     render(<BuilderPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit parts' }))
-    expect(screen.queryByText('Graveyard Shift')).toBeNull()
-    fireEvent.click(await screen.findByRole('checkbox', { name: /Agent/ }))
-    expect(screen.getByRole('checkbox', { name: 'Windows' })).toBeChecked()
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Weekends only' } })
+    fireEvent.click(await screen.findByText('Graveyard Shift'))
+    expect(screen.getByRole('textbox')).toHaveValue('Every weekday at 7:00, an agent writes a digest.')
+    fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
+    expect(screen.queryByRole('checkbox', { name: 'Windows' })).toBeNull()
+    expect(screen.getByRole('checkbox', { name: /Scheduled job/ })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Scheduled job/ }))
     fireEvent.click(screen.getByRole('button', { name: /Divine/ }))
     await waitFor(() => expect(calls.find((c) => c.method === 'POST')).toBeTruthy())
-    const body = calls.find((c) => c.method === 'POST')!.body as { description: string; selections: { ingredients: string[]; os: string[] } }
-    expect(body.description).toBe('Weekends only')
+    const body = calls.find((c) => c.method === 'POST')!.body as { selections: { ingredients: string[]; os: string[] }; spellId: string }
     expect(body.selections.ingredients).toEqual(['agent'])
     expect(body.selections.os).toEqual(['macos', 'linux', 'windows'])
-    expect(calls.some((c) => c.path === '/spells')).toBe(false)
+    expect(body.spellId).toBe('graveyard-shift')
+  })
+
+  it('shows Options before the parts list', async () => {
+    mockFetch(BASE_ROUTES)
+    const { container } = render(<BuilderPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit parts' }))
+    await screen.findByRole('checkbox', { name: /Agent/ })
+    const html = container.innerHTML
+    expect(html.indexOf('Managed by')).toBeLessThan(html.indexOf('Let Conjure decide'))
   })
 
   it('selecting a file-menu action selects the backend and says why', async () => {

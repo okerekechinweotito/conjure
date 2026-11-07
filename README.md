@@ -21,13 +21,21 @@ Crew apps come in many shapes, and each one appears in a different place. Dashbo
 - Crew-ready code. UI pages use @kirocrew/app-sdk with React and the SDK kept external. Backends verify the X-KiroCrew-Proxy signature and bind to 127.0.0.1.
 - Safe by design. The build agent has no shell and can only read and write files inside Conjure's own data folder.
 
-Open the **Sorcerer's Kitchen** (the builder page) from the Crew sidebar. Pick the parts your app needs, describe it in a few sentences, and Conjure:
+Open the **Sorcerer's Kitchen** (the builder page) from the Crew sidebar. It fits on one screen in three panes:
+
+| Pane | What it holds |
+|---|---|
+| Left | **+ New app** and the Crypt (past builds), with Change, Copy source, Banish and Delete icons on each card |
+| Middle | Your incantation, the parts summary (**Edit parts** opens the picker), three Spellbook ideas and **Divine**; once a build starts, the stage track and the card for the current stage |
+| Right | The build's live chat with the Conjurer: streaming replies, option buttons, tool approvals and Stop, plus **Open full chat** |
+
+Describe the app in a few sentences, and Conjure:
 
 1. **Divine** (plan): shows what it will build, what it will not build and why, and the permissions the app will declare. Nothing is written until you approve.
 2. **Brew** (generate): starts from the official `kirocrew app init` scaffold and Conjure's templates, then the Conjurer agent writes the app.
 3. **Taste** (check): the Inquisitor (`python3 -m validator`) checks the app against the Pact, 58 rules taken from the Crew docs, then the app is built and started for a moment.
 4. **Exorcise** (fix): the agent fixes error findings, up to 3 rounds.
-5. **Omen** (report): writes `CONJURE_REPORT.md` with every rule's result, what was not built, and a ready App Store registry entry.
+5. **Omen** (report): writes `CONJURE_REPORT.md`. Install steps come first, then what was built and not built, the Pact results (failures first; the page shows 3 and folds the rest and the not-applicable rules), and a ready App Store registry entry with the publishing checklist. Items the Pact proved are ticked; the two only you can judge are left for you.
 6. **Summon** (install): asks once, then installs and enables the app, or hands you the exact steps when Crew needs you, the owner, to do it.
 
 | Themed name | Plain name |
@@ -49,8 +57,12 @@ Open the **Sorcerer's Kitchen** (the builder page) from the Crew sidebar. Pick t
 
 - Builds every app part the Crew docs define: skills, agents, SOPs, scheduled jobs, Command Bar rows, dashboard pages, side-panel tabs, session controls, file-menu actions, Python or Node backends, in-gateway hooks, MCP servers, lifecycle scripts, settings forms, required commands and store art.
 - Self-managed apps, client installs and native launchers sit in the Locked Cupboard: Conjure writes and checks their files, but their programs run outside Crew, so the report marks them "unchecked" and lists what to test by hand.
-- Two showcase spells in the Spellbook build the Skeleton Crew demo apps: **Graveyard Shift** (agent, scheduled job, Command Bar row) and **Haunted Ledger** (dashboard page, Python backend, MCP server).
-- Change a built app later (the version is bumped by the plan), copy its source anywhere, or Banish it.
+- The Spellbook holds three ideas. Picking one fills the form; it never starts a build.
+  - **Cobweb Sweeper**: finds stale git branches and asks before deleting them (agent, Command Bar row, settings).
+  - **Haunted To-Do**: a to-do page in the sidebar that agents can add to (dashboard page, Python backend, MCP server). A Skeleton Crew showcase.
+  - **Graveyard Shift**: a weekday 7:00 digest of what ran overnight (agent, scheduled job, Command Bar row). A Skeleton Crew showcase.
+- Every app targets every OS Crew runs on; there is no OS choice.
+- From the Crypt: change a built app (the plan bumps the version), copy its source to a folder of your own (to edit it, push it to git or publish it), Banish it, or delete a cancelled build.
 
 ## Install
 
@@ -71,7 +83,7 @@ Requires Crew 0.12.0 or later, plus `git`, `node`, `npm` and `python3` on the PA
 
 ## Use
 
-Open **Sorcerer's Kitchen** in the sidebar, or press Cmd+K and run **New Conjure app**. Pick a spell or tick your own ingredients, write your incantation, and press **Divine (Plan)**. Approve the plan, watch the stages, read the Omen, then Summon the app.
+Open **Sorcerer's Kitchen** in the sidebar, or press Cmd+K and run **New Conjure app**. Write your incantation (or pick a spell), and press **Divine (Plan)**. Conjure picks the parts unless you open **Edit parts**. Answer the Conjurer in the chat pane, approve the plan, watch the stages, then Summon the app from the install card. You never need to leave the page.
 
 Generated source lives in `~/.kiro/crew/apps/conjure/data/apps/<name>/`, a git repo per app. Installing copies it to `~/.kiro/crew/apps/<name>/` like every other Crew app.
 

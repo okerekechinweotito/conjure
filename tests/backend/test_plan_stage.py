@@ -165,3 +165,17 @@ async def test_needs_are_added(make_client, tmp_path):
     assert "backend" in body["build"]["selections"]["ingredients"]
     assert "backend" in body["build"]["autoAdded"]
     await settle(c, body["build"]["id"])
+
+
+async def test_only_cancelled_builds_can_be_deleted(make_client, tmp_path):
+    c, gw, sim = await client_with(make_client, tmp_path, {})
+    _, body = await start(c)
+    bid = body["build"]["id"]
+    r = await c.post(f"/api/builds/{bid}/delete")
+    assert r.status == 409 and (await r.json())["code"] == "not_cancelled"
+    await c.post(f"/api/builds/{bid}/cancel")
+    r = await c.post(f"/api/builds/{bid}/delete")
+    assert r.status == 200 and (await r.json())["deleted"] == bid
+    assert not (tmp_path / "data" / "builds" / bid).exists()
+    listed = (await (await c.get("/api/builds")).json())["builds"]
+    assert bid not in [b["id"] for b in listed]

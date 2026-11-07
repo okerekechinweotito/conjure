@@ -68,4 +68,21 @@ describe('PastBuilds', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Copied to /tmp/x')
     expect(calls[0].body).toEqual({ target: '/tmp/x' })
   })
+
+  it('a cancelled build can be deleted after a confirm', async () => {
+    const calls = mockFetch({ 'POST /builds/b-1/delete': { deleted: 'b-1' } })
+    const refresh = vi.fn()
+    render(<PastBuilds builds={[B({ status: 'cancelled' })]} onOpen={() => undefined} refresh={refresh} selected="b-1" />)
+    expect(screen.queryByRole('button', { name: /^Banish/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this build' }))
+    expect(calls).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete it' }))
+    await waitFor(() => expect(calls[0].path).toBe('/builds/b-1/delete'))
+    await waitFor(() => expect(refresh).toHaveBeenCalled())
+  })
+
+  it('icons carry a tooltip', () => {
+    render(<PastBuilds builds={[B({ status: 'passed' })]} onOpen={() => undefined} refresh={() => undefined} />)
+    expect(screen.getByRole('button', { name: 'Copy source' })).toHaveAttribute('data-tip', 'Copy the source to a folder')
+  })
 })

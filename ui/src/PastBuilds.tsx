@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Trash2, X } from 'lucide-react'
 import { ApiError, api } from './api'
 import { NAMES } from './names'
 import { ThemedLabel } from './ThemedLabel'
@@ -21,7 +21,7 @@ const STATUS_TEXT: Record<string, string> = {
 
 const UNINSTALL_LABEL = `${NAMES.uninstall.themed} (${NAMES.uninstall.plain})`
 
-type Panel = { kind: 'change' | 'copy' | 'uninstall'; build: BuildEntry } | null
+type Panel = { kind: 'change' | 'copy' | 'uninstall' | 'delete'; build: BuildEntry } | null
 
 export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) {
   const [panel, setPanel] = useState<Panel>(null)
@@ -41,6 +41,18 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
       }
       setPanel(null)
       setText('')
+      refresh()
+    } catch (e) {
+      setMessage(e instanceof ApiError ? e.message : 'Something went wrong.')
+    }
+  }
+
+  async function remove() {
+    if (!panel) return
+    setMessage(null)
+    try {
+      await api.post(`/builds/${panel.build.id}/delete`)
+      setPanel(null)
       refresh()
     } catch (e) {
       setMessage(e instanceof ApiError ? e.message : 'Something went wrong.')
@@ -70,16 +82,21 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
               <div className="cj-icons">
                 {finished(b) && (
                   <>
-                    <button className="cj-icon" aria-label="Change this app" title="Change this app" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
+                    <button className="cj-icon" aria-label="Change this app" data-tip="Change this app" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
                       <Pencil size={14} aria-hidden="true" />
                     </button>
-                    <button className="cj-icon" aria-label="Copy source" title="Copy source" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
+                    <button className="cj-icon" aria-label="Copy source" data-tip="Copy the source to a folder" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
                       <Copy size={14} aria-hidden="true" />
                     </button>
                   </>
                 )}
-                {b.status !== 'removed' && b.status !== 'running' && b.appName && (
-                  <button className="cj-icon cj-error" aria-label={UNINSTALL_LABEL} title={UNINSTALL_LABEL} onClick={() => setPanel({ kind: 'uninstall', build: b })}>
+                {b.status === 'cancelled' && (
+                  <button className="cj-icon cj-error" aria-label="Delete this build" data-tip="Delete this build" onClick={() => setPanel({ kind: 'delete', build: b })}>
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                )}
+                {b.status !== 'removed' && b.status !== 'running' && b.status !== 'cancelled' && b.appName && (
+                  <button className="cj-icon cj-error" aria-label={UNINSTALL_LABEL} data-tip={UNINSTALL_LABEL} onClick={() => setPanel({ kind: 'uninstall', build: b })}>
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
                 )}
@@ -88,7 +105,16 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           ))}
         </ul>
       )}
-      {panel && panel.kind !== 'uninstall' && (
+      {panel?.kind === 'delete' && (
+        <div className="cj-stack cj-tight" role="dialog" aria-label="Delete build">
+          <span className="cj-small">Delete the cancelled build {panel.build.appName ?? panel.build.id}? Its files in Conjure are removed. This cannot be undone.</span>
+          <div className="cj-row">
+            <button className="cj-primary cj-small" onClick={remove}>Yes, delete it</button>
+            <button className="cj-secondary" onClick={() => setPanel(null)}>Keep it</button>
+          </div>
+        </div>
+      )}
+      {panel && panel.kind !== 'uninstall' && panel.kind !== 'delete' && (
         <div className="cj-row">
           <input
             type="text"

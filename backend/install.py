@@ -147,6 +147,33 @@ def wire(pipe):
             shutil.rmtree(real)
         return True
 
+    async def delete_build(build_id):
+        """Delete a cancelled build: its record, its build folder, and its source if no other build uses it."""
+        rec = pipe._get(build_id)
+        if rec.get("status") != "cancelled":
+            raise PipelineError("Only cancelled builds can be deleted.", 409, "not_cancelled")
+        name = rec.get("appName")
+        others = [b for b in pipe.store.index() if b["id"] != build_id and b.get("appName") == name]
+        if name and name != "conjure" and not others and rec.get("sourcePath"):
+            state, _ = await listed_status(name)
+            if not state:
+                try:
+                    _delete_source(rec)
+                except PipelineError:
+                    pass  # a source outside the apps folder is left alone
+        builds_root = (pipe.store.data_dir / "builds").resolve()
+        bdir = pipe.build_dir(build_id)
+        if bdir.is_symlink():
+            raise PipelineError("The build folder is a link; nothing was deleted.", 409, "symlink")
+        real = bdir.resolve()
+        if real.parent != builds_root or real.name != build_id:
+            raise PipelineError("The build folder is outside Conjure's builds folder; nothing was deleted.", 409, "outside")
+        pipe.store.forget(build_id)
+        if real.exists():
+            shutil.rmtree(real)
+        return {"deleted": build_id}
+
+    pipe.delete_build = delete_build
     pipe.install = install
     pipe.confirm_install = confirm_install
     pipe.uninstall = uninstall

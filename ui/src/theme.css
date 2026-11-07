@@ -96,7 +96,7 @@
 }
 .conjure button.cj-link.cj-error { color: var(--cj-danger); }
 .conjure button.cj-chip:focus-visible, .conjure button.cj-build:focus-visible, .conjure button.cj-link:focus-visible {
-  outline: 2px solid var(--cj-ghost);
+  outline: 2px solid var(--cj-accent);
   outline-offset: 2px;
 }
 .conjure * { box-sizing: border-box; }
@@ -133,7 +133,7 @@
   cursor: pointer;
 }
 .conjure button:focus-visible, .conjure input:focus-visible, .conjure textarea:focus-visible, .conjure summary:focus-visible {
-  outline: 2px solid var(--cj-ghost);
+  outline: 2px solid var(--cj-accent);
   outline-offset: 2px;
 }
 .conjure textarea, .conjure input[type='text'] {
@@ -145,6 +145,7 @@
   padding: 10px;
   font: inherit;
 }
+.conjure textarea:focus, .conjure input[type='text']:focus { border-color: var(--cj-accent); outline: 1px solid var(--cj-accent); outline-offset: 0; }
 .conjure .cj-tag {
   display: inline-block;
   border: 1px solid var(--cj-bruise);
@@ -185,3 +186,19 @@
 .conjure .cj-rules { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .conjure .cj-rule { display: grid; grid-template-columns: 18px 76px 1fr; gap: 6px; align-items: start; }
 .conjure .cj-rule > .cj-small { grid-column: 3; }
+/* Edit parts / Hide parts: plain green text, no underline. */
+.conjure button.cj-link.cj-plain-link { color: var(--cj-accent); text-decoration: none; font-weight: 600; }
+.conjure button.cj-link.cj-plain-link:hover { text-decoration: underline; }
+/* Crypt titles stay on one line. */
+.conjure button.cj-build strong { font-size: 0.85em; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Small tooltip on the Crypt icons. */
+.conjure button.cj-icon { position: relative; }
+.conjure button.cj-icon[data-tip]:hover::after, .conjure button.cj-icon[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
+  white-space: nowrap; font-size: 11px; padding: 3px 6px; border-radius: 4px;
+  background: var(--cj-text); color: var(--cj-bg); pointer-events: none;
+}
+/* Scrolling inside a pane or the parts box never scrolls the page. */
+.conjure .cj-rail, .conjure .cj-main, .conjure .cj-chat, .conjure .cj-scrollbox { overscroll-behavior: contain; }
+.conjure .cj-scrollbox { max-height: 45vh; overflow-y: auto; flex: none; }

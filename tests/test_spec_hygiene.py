@@ -43,7 +43,7 @@ def test_license_is_mit():
 
 def test_readme_names_category_and_showcase_spells():
     text = (ROOT / "README.md").read_text()
-    assert "Skeleton Crew" in text and "Graveyard Shift" in text and "Haunted Ledger" in text
+    assert "Skeleton Crew" in text and "Graveyard Shift" in text and "Haunted To-Do" in text
 
 
 def test_kiro_md_has_hook_report_and_unseen_list():

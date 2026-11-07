@@ -1,22 +1,17 @@
 {
   "id": "cobweb-sweeper",
   "name": "Cobweb Sweeper",
-  "summary": "Find stale git branches in a repo you choose",
-  "description": "In settings I enter a repository path. On enable, an in-gateway hook checks that git is installed. An agent can then list branches with no commits in 90 days and suggest which to delete; it never deletes anything itself. Install runs a quick git version check.",
+  "summary": "Find and clean up stale git branches in a repo you choose",
+  "description": "Build me a Kiro Crew app that cleans up old git branches. In settings I enter a repository path. A Cmd+K command lists branches that are merged or have no commits in 90 days, and an agent suggests which to delete. It asks me before deleting anything. Install checks that git is installed.",
   "ingredients": [
-    "backend-hooks",
-    "setup",
-    "config-schema",
-    "dependencies",
     "agent",
-    "skill"
+    "skill",
+    "command",
+    "config-schema",
+    "dependencies"
   ],
   "options": {
     "backendRuntime": "python",
-    "os": [
-      "macos",
-      "linux"
-    ],
     "lifecycle": "gateway"
   },
   "showcase": false

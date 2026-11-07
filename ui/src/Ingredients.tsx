@@ -10,8 +10,6 @@ interface Props {
   added: Record<string, string>
 }
 
-const OS = ['macos', 'linux', 'windows']
-
 export function Ingredients({ all, value, onChange, added }: Props) {
   const full = all.filter((i) => i.level === 'full')
   const unchecked = all.filter((i) => i.level === 'unchecked')
@@ -23,10 +21,31 @@ export function Ingredients({ all, value, onChange, added }: Props) {
   }
 
   return (
-    <section className="cj-panel cj-stack" aria-labelledby="cj-ingredients">
+    <section className="cj-panel cj-stack cj-scrollbox" aria-labelledby="cj-ingredients">
       <h2 id="cj-ingredients">
         <ThemedLabel name="ingredients" />
       </h2>
+      <fieldset className="cj-stack">
+        <legend>Options</legend>
+        <div className="cj-row" role="radiogroup" aria-label="Backend runtime">
+          Backend runtime:
+          {(['python', 'node'] as const).map((r) => (
+            <label key={r} className="cj-row">
+              <input type="radio" name="cj-runtime" checked={value.backendRuntime === r} onChange={() => onChange({ ...value, backendRuntime: r }, added)} />
+              {r === 'python' ? 'Python' : 'Node'}
+            </label>
+          ))}
+        </div>
+        <div className="cj-row" role="radiogroup" aria-label="Lifecycle">
+          Managed by:
+          {(['gateway', 'app'] as const).map((l) => (
+            <label key={l} className="cj-row">
+              <input type="radio" name="cj-lifecycle" checked={value.lifecycle === l} onChange={() => onChange({ ...value, lifecycle: l }, added)} />
+              {l === 'gateway' ? 'Crew (recommended)' : 'The app itself'}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label className="cj-row">
         <input
           type="checkbox"
@@ -46,40 +65,6 @@ export function Ingredients({ all, value, onChange, added }: Props) {
         ))}
       </div>
       <AdvancedParts items={unchecked} selected={value.ingredients} onToggle={toggle} />
-      <fieldset className="cj-stack">
-        <legend>Options</legend>
-        <div className="cj-row" role="radiogroup" aria-label="Backend runtime">
-          Backend runtime:
-          {(['python', 'node'] as const).map((r) => (
-            <label key={r} className="cj-row">
-              <input type="radio" name="cj-runtime" checked={value.backendRuntime === r} onChange={() => onChange({ ...value, backendRuntime: r }, added)} />
-              {r === 'python' ? 'Python' : 'Node'}
-            </label>
-          ))}
-        </div>
-        <div className="cj-row" role="group" aria-label="Supported systems">
-          Runs on:
-          {OS.map((o) => (
-            <label key={o} className="cj-row">
-              <input
-                type="checkbox"
-                checked={value.os.includes(o)}
-                onChange={() => onChange({ ...value, os: value.os.includes(o) ? value.os.filter((x) => x !== o) : [...value.os, o] }, added)}
-              />
-              {o === 'macos' ? 'macOS' : o[0].toUpperCase() + o.slice(1)}
-            </label>
-          ))}
-        </div>
-        <div className="cj-row" role="radiogroup" aria-label="Lifecycle">
-          Managed by:
-          {(['gateway', 'app'] as const).map((l) => (
-            <label key={l} className="cj-row">
-              <input type="radio" name="cj-lifecycle" checked={value.lifecycle === l} onChange={() => onChange({ ...value, lifecycle: l }, added)} />
-              {l === 'gateway' ? 'Crew (recommended)' : 'The app itself'}
-            </label>
-          ))}
-        </div>
-      </fieldset>
     </section>
   )
 }

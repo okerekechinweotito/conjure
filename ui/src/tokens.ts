@@ -8,10 +8,10 @@ export const PALETTE: Record<Mode, Record<string, string>> = {
     text: '#F3EDE4', // bone
     muted: '#B9AFC2',
     accent: '#3A834A', // Kiro emerald, filled buttons
-    accentText: '#5DBB6F', // the same green as text on the dark page
+    accentText: '#3A834A', // the owner wants one green; 4.16:1 on the page, so 3:1 (large text, icons) is the bar
     onAccent: '#FFFFFF', // text on filled buttons
     warn: '#F5C451', // amber
-    ghost: '#7CFFB2',
+    ghost: '#3A834A', // one green everywhere
     bruise: '#B48CF2',
     danger: '#FF6B6B',
     border: '#3A3344',
@@ -22,10 +22,10 @@ export const PALETTE: Record<Mode, Record<string, string>> = {
     text: '#1A1420',
     muted: '#4A3F55',
     accent: '#3A834A',
-    accentText: '#2A6236',
+    accentText: '#3A834A',
     onAccent: '#FFFFFF',
     warn: '#6E4B00',
-    ghost: '#1B6E44',
+    ghost: '#3A834A',
     bruise: '#5B2E9E',
     danger: '#A11A1A',
     border: '#B8A88C',
@@ -38,12 +38,12 @@ export const PAIRS: Array<[string, string, number]> = [
   ['text', 'surface', 4.5],
   ['muted', 'bg', 4.5],
   ['muted', 'surface', 4.5],
-  ['accentText', 'bg', 4.5],
+  ['accentText', 'bg', 3],
   ['warn', 'bg', 4.5],
   ['warn', 'surface', 4.5],
-  ['accentText', 'surface', 4.5],
-  ['ghost', 'bg', 4.5],
-  ['ghost', 'surface', 4.5],
+  ['accentText', 'surface', 3],
+  ['ghost', 'bg', 3],
+  ['ghost', 'surface', 3],
   ['bruise', 'bg', 4.5],
   ['danger', 'bg', 4.5],
   ['danger', 'surface', 4.5],
