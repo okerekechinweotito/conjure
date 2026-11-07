@@ -95,7 +95,7 @@
       "answer": "One click opens the App Store install dialog with the path copied"
     }
   ],
-  "blocking": "All tasks done except 1.2-1.3 (owner installs the probe app) and 25.2 (owner installs Conjure, then the smoke test runs).",
+  "blocking": "All tasks done. Next: the owner re-installs Conjure to consent to sessionApproval, uninstalls the probe app, then runs a first real build.",
   "context": {
     "template": "spec-builder (built-in Crew app: UI page + backend + agent skill)",
     "phase": "execution"

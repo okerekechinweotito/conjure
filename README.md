@@ -63,8 +63,9 @@ Generated source lives in `~/.kiro/crew/apps/conjure/data/apps/<name>/`, a git r
 | `permissions.api` | `/api/apps/conjure`, `/api/chat` | Exchange the app secret for a token, and create, message and stop each build's chat session |
 | `permissions.storage` | `true` | Build records and generated sources live in Conjure's app data folder (advisory today) |
 | `permissions.network` | `true` | **Sync docs** downloads the Crew docs pages from kiro.dev (advisory today) |
+| `permissions.sessionApproval` | `true` | Lets Conjure create and drive each build's chat session. Crew enforces this one and asks you to consent in the trust dialog |
 
-Only `permissions.api` is enforced by Crew today; the others are declarations. The Conjurer agent has `fs_read` and `fs_write` only, with writes limited to Conjure's data folder. It has no shell: every build, check, install and delete is done by Conjure's backend code.
+Crew enforces `permissions.api` and `permissions.sessionApproval`; the others are declarations. The Conjurer agent has `fs_read` and `fs_write` only, with writes limited to Conjure's data folder. It has no shell: every build, check, install and delete is done by Conjure's backend code.
 
 ## Development
 

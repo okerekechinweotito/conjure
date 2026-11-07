@@ -2,10 +2,10 @@
 
 Work top to bottom. Each task ends with its verification passing and a commit whose message starts `task <n>:` (req 14.2). Python commands use `python3`; UI commands run in `ui/`. Paths are relative to `/Users/okerekechinweotito/Desktop/conjure`.
 
-- [ ] 1. Spike: settle the open risks from design section 16
+- [x] 1. Spike: settle the open risks from design section 16
   - [x] 1.1 Write `scripts/spike_probe.py`, a throwaway app backend packaged under `$KIROCREW_SCRATCH/conjure-spike/` that, when enabled, tries in turn: `kirocrew app list` as a subprocess; the app-token exchange, `POST /api/chat/slots`, `POST /api/chat` and `GET /api/chat/slots/<slot>` (no `kirocrew-client`: it is not published), plus an agent `fs_write` under its data dir; and records every gateway path it called and every error to a JSON file in its data dir.
-  - [ ] 1.2 Install and enable the probe app with the Crew CLI, read the result file, then uninstall the probe app.
-  - [ ] 1.3 Write the answers to all four risks into design.md section 16 and into `.kiro/steering/tech.md` (created in task 2 if not yet present), including the exact `permissions.api` list and whether Summon/Banish run the CLI or fall back to manual commands.
+  - [x] 1.2 Install and enable the probe app with the Crew CLI, read the result file, then uninstall the probe app.
+  - [x] 1.3 Write the answers to all four risks into design.md section 16 and into `.kiro/steering/tech.md` (created in task 2 if not yet present), including the exact `permissions.api` list and whether Summon/Banish run the CLI or fall back to manual commands.
   - Verify: the probe result file exists and each of the four risks has a written answer.
   - _Requirements: 11.2, 11.6, 11.7, 13.3, NFR Safety 6_
 
@@ -176,9 +176,9 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `cd ui && npm run build`, `python3 -m pytest tests/test_self_check.py`.
   - _Requirements: 1.1, 1.2, 1.4, 13.1, 13.2, 18.8_
 
-- [ ] 25. Install Conjure and smoke-test it
+- [x] 25. Install Conjure and smoke-test it
   - [x] 25.1 Write `scripts/e2e_smoke.py`: installs and enables Conjure from the repo with the Crew CLI, checks `kirocrew app info conjure` shows enabled, calls `/apps/conjure/api/health` through the gateway, and prints the page URL.
-  - [ ] 25.2 Run it, then run the full suites.
+  - [x] 25.2 Run it, then run the full suites.
   - Verify: `python3 scripts/e2e_smoke.py`, `python3 -m pytest`, `cd ui && npm test -- --run`.
   - _Requirements: 13.3, 1.1, 1.4_
 

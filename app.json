@@ -45,7 +45,8 @@
   "permissions": {
     "api": ["/api/apps/conjure", "/api/chat"],
     "storage": true,
-    "network": true
+    "network": true,
+    "sessionApproval": true
   },
   "dependencies": {
     "commands": ["kirocrew", "git", "node", "npm", "python3"]

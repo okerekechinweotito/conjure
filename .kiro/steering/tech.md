@@ -14,4 +14,7 @@ description: Languages, runtimes and the exact build and test commands
 - Python tests: `.venv/bin/python -m pytest` (create with `python3 -m venv .venv && .venv/bin/pip install pytest`).
 - UI tests: `cd ui && npm test -- --run`. UI build: `cd ui && npm run build`, then commit `ui/dist/`.
 - Self check: `python3 -m validator .` must report zero errors.
-- `kirocrew app install|enable|uninstall` are refused from agent shells; never script them in tests.
+- `kirocrew app install|enable|uninstall` are refused from agent shells and app backends; never script them in tests.
+- Gateway calls from the backend pass the app token as `?token=`, never an `Authorization` header (`backend/gateway.py`). Chat routes also need `permissions.sessionApproval: true` in `app.json`.
+- App backends run with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`; find `kirocrew` with `backend/crew_cli.find_binary()`.
+- Never mint or read dashboard tokens (`kirocrew token`) in scripts or tests; that is a credential.

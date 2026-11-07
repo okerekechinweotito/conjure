@@ -57,6 +57,6 @@ Hook report (`python3 scripts/hook_report.py --markdown`) at the time of writing
 ## Planned, but not seen to run
 
 - **No hook fired on its own during this build.** The work ran in a Crew chat with the default agent, not the `conjure-dev` agent, and not in Kiro IDE. Every logged run is `manual`, or a `postToolUse` event fed to the dispatcher by hand. The `naming-check` and `test-on-save` rules were still enforced, because the same scripts ran in the test suite after each task.
-- **The spike (task 1) is not finished.** The probe app that confirms app-token access to the chat routes must be installed by the owner. Until then, the gateway routes in `backend/gateway.py` come from the gateway's source code, not a live run.
-- **Conjure has not been installed and run end to end yet** (task 25.2). `scripts/e2e_smoke.py` stops at the owner-only install step.
+- **The spike ran and changed the code.** The probe app showed that the chat routes ignore an `Authorization` header (the token goes in `?token=`), that driving sessions needs the `permissions.sessionApproval` grant, and that app backends cannot find `kirocrew` on their PATH. All three are fixed. Because the probe's chat calls were refused, no agent turn ran, so agent binding and the agent's write limit are still unobserved.
+- **Conjure installs and its backend runs** (task 25): `scripts/e2e_smoke.py` confirms it is enabled, `/health` answers 200 and unsigned requests get 401. A full build through the Sorcerer's Kitchen has not been run yet: it needs Conjure re-installed with the new `sessionApproval` grant.
 - **The two showcase apps** are built later with the finished Conjure, outside this spec.

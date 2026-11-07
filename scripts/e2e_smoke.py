@@ -6,9 +6,10 @@ Usage: python3 scripts/e2e_smoke.py
    enable it from this repo. Crew refuses that from non-owner shells, so the script
    then prints the owner steps and exits 2.
 2. Confirms `kirocrew app info conjure` reports it enabled.
-3. Calls the backend through the gateway proxy at /apps/conjure/api/health, using the
-   dashboard token from `kirocrew token` when one is printed.
-4. Prints the page URL.
+3. Finds the running backend process, then checks /health answers 200 and an
+   unsigned /api/builds is refused with 401. (No dashboard token is minted: that is
+   a credential and agents may not create one.)
+4. Prints the page URL to open in the dashboard.
 Exit 0 when every step passes.
 """
 
@@ -47,12 +48,6 @@ def owner_steps():
     print("  Then Apps → Library → enable Conjure and accept the trust dialog. Re-run this script.")
 
 
-def token():
-    _, out = crew("token")
-    m = re.search(r"token=([A-Za-z0-9._\-]+)", out)
-    return m.group(1) if m else None
-
-
 def main():
     state = status()
     print(f"1. Conjure in app list: {state or 'not installed'}")
@@ -77,20 +72,36 @@ def main():
     print(f"2. kirocrew app info: {'enabled' if enabled else 'NOT enabled'}")
     if not enabled:
         return 1
-    req = urllib.request.Request(f"{GATEWAY}/apps/conjure/api/health")
-    t = token()
-    if t:
-        req.add_header("Authorization", f"Bearer {t}")
-    try:
-        with urllib.request.urlopen(req, timeout=10) as r:
-            body = json.loads(r.read() or b"{}")
-            ok = r.status == 200 and body.get("status") == "ok"
-    except (urllib.error.URLError, ValueError) as exc:
-        print(f"3. health through the gateway failed: {exc}")
+    port = backend_port()
+    if not port:
+        print("3. backend process not found (is Conjure enabled?)")
         return 1
-    print(f"3. health through the gateway: {'ok' if ok else 'unexpected answer'}")
-    print(f"4. Open the page: {GATEWAY}/apps/conjure")
+    health = get(f"http://127.0.0.1:{port}/health")
+    unsigned = get(f"http://127.0.0.1:{port}/api/builds")
+    ok = health == 200 and unsigned == 401
+    print(f"3. backend on 127.0.0.1:{port}: /health -> {health}, unsigned /api/builds -> {unsigned}")
+    print(f"4. Open the page in the dashboard: {GATEWAY}/apps/conjure")
     return 0 if ok else 1
+
+
+def backend_port():
+    pids = subprocess.run(["pgrep", "-f", "apps/conjure/backend/server.py"], capture_output=True, text=True).stdout.split()
+    for pid in pids:
+        out = subprocess.run(["lsof", "-nP", "-a", "-p", pid, "-iTCP", "-sTCP:LISTEN"], capture_output=True, text=True).stdout
+        m = re.search(r"127\.0\.0\.1:(\d+) \(LISTEN\)", out)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def get(url):
+    try:
+        with urllib.request.urlopen(url, timeout=5) as r:
+            return r.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except (urllib.error.URLError, OSError):
+        return None
 
 
 if __name__ == "__main__":

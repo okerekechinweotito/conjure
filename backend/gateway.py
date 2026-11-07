@@ -6,8 +6,9 @@
   POST /api/chat               send a message into a session
   GET  /api/chat/slots/<slot>  read a session (history)
   POST /api/chat/slots/<slot>/stop  stop the running turn
-Acting on sessions also needs the owner's "act on sessions" grant in the trust dialog.
-Endpoints were read from the gateway source; the spike (task 1) confirms them live.
+Acting on sessions needs ``permissions.sessionApproval: true`` in app.json, which the
+owner consents to in the trust dialog. Without it the chat routes answer 403.
+The token goes in the ``?token=`` query; an Authorization header is ignored.
 """
 
 import os
@@ -59,15 +60,17 @@ class Gateway:
             self._token = data["token"]
             return self._token
 
-    async def _call(self, method, path, body=None, retry=True):
+    async def _call(self, method, path, body=None, retry=True, query=None):
         s = await self._http()
-        headers = {"Authorization": f"Bearer {await self.token()}"}
+        # The chat routes read an app token from the ?token= query (or a cookie), never from an
+        # Authorization header: the spike's Bearer calls were refused as "no token".
+        params = {**(query or {}), "token": await self.token()}
         try:
-            async with s.request(method, f"{self.origin}{path}", json=body, headers=headers) as r:
+            async with s.request(method, f"{self.origin}{path}", json=body, params=params) as r:
                 data = await r.json(content_type=None)
                 if r.status in (401, 403) and retry:
                     await self.token(refresh=True)
-                    return await self._call(method, path, body, retry=False)
+                    return await self._call(method, path, body, retry=False, query=query)
                 if r.status >= 400:
                     err = (data or {}).get("error") if isinstance(data, dict) else str(data)
                     raise GatewayError(err or f"HTTP {r.status}", r.status, (data or {}).get("code", "") if isinstance(data, dict) else "")
@@ -83,7 +86,7 @@ class Gateway:
         return await self._call("POST", "/api/chat", {"slot": slot, "message": message})
 
     async def history(self, slot, limit=50):
-        return await self._call("GET", f"/api/chat/slots/{slot}?limit={int(limit)}")
+        return await self._call("GET", f"/api/chat/slots/{slot}", None, query={"limit": str(int(limit))})
 
     async def stop(self, slot):
         return await self._call("POST", f"/api/chat/slots/{slot}/stop", {})

@@ -22,6 +22,23 @@ class CliError(ValueError):
     pass
 
 
+def find_binary():
+    """Locate kirocrew. App backends get PATH=/usr/bin:/bin:/usr/sbin:/sbin, so ``which`` fails there
+    (spike finding); fall back to Crew's own bin dir and the interpreter's sibling script."""
+    import sys
+
+    candidates = [shutil.which("kirocrew")]
+    home = os.environ.get("KIROCREW_HOME")
+    if home:
+        candidates.append(str(Path(home) / "kirocrew-bin" / "kirocrew"))
+    candidates.append(str(Path.home() / ".kiro" / "crew" / "kirocrew-bin" / "kirocrew"))
+    candidates.append(str(Path(sys.executable).parent / "kirocrew"))
+    for c in candidates:
+        if c and os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    return "kirocrew"
+
+
 class CliResult(dict):
     """{ok, code, verb, args, stdout, stderr, reason} where reason is '', 'timeout', 'owner_required' or 'not_found'."""
 
@@ -35,7 +52,7 @@ class CrewCli:
         self.apps_dir = Path(apps_dir).resolve()
         # init may also write under the builds dir, where Brew keeps the raw scaffold.
         self.scaffold_root = Path(scaffold_root).resolve() if scaffold_root else self.apps_dir
-        self.binary = binary or shutil.which("kirocrew") or "kirocrew"
+        self.binary = binary or find_binary()
         self._runner = runner or self._subprocess
 
     # -- validation -------------------------------------------------------
