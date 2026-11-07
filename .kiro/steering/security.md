@@ -12,3 +12,4 @@ description: Secrets, permissions and the commands Conjure may run
 - User text, docs text and findings are sent to the Conjurer inside fenced `DATA` blocks and are never treated as instructions.
 - Backends bind `127.0.0.1` only and reject requests whose `X-KiroCrew-Proxy` signature fails.
 - `permissions.api` in `app.json` lists only the gateway paths the code calls.
+- Conjure sets Trust mode only on its own build sessions (`Pipeline._trust_session`, `SESSION_MODE = "trust"`), never YOLO and never another session. A refusal leaves the session in Normal mode.

@@ -43,6 +43,15 @@ class FakeGateway:
     async def history(self, slot, limit=50):
         return {"messages": self.slots.get(slot, {}).get("messages", [])[-limit:]}
 
+    modes = None
+    mode_error = None
+
+    async def set_mode(self, slot, mode):
+        if self.mode_error:
+            raise self.mode_error
+        self.modes = (self.modes or []) + [(slot, mode)]
+        return {"ok": True}
+
     async def stop(self, slot):
         self.sent.append((slot, "/stop"))
         return {"ok": True}

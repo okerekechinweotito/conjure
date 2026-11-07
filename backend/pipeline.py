@@ -19,6 +19,7 @@ from .schema_check import check_plan
 from .store import read_json, utc_now
 
 AGENT = "conjurer"
+SESSION_MODE = "trust"  # the build session's approval mode; Crew refuses "yolo" from apps
 logger = logging.getLogger("conjure.pipeline")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ACTIVE = {"running"}
@@ -165,8 +166,21 @@ class Pipeline:
             if unreachable:
                 raise PipelineError(f"Crew gateway is not reachable: {exc}", 503, "no_gateway", build=build)
             raise PipelineError(f"Could not create the build session. {exc}", 502, "session_refused", build=build)
+        await self._trust_session(build)
         self._spawn(build["id"], self._plan(build["id"], messages.plan(build, self.paths(build), ingredients.INGREDIENTS)))
         return build
+
+    async def _trust_session(self, build):
+        """Start the build session in Trust mode so the Conjurer's reads and writes are not
+        stopped by approval prompts. If Crew or the owner's policy refuses, the build still runs
+        in the normal mode and the history says why."""
+        rec = self.store.get(build["id"])
+        try:
+            await self.gateway.set_mode(build["slotKey"], SESSION_MODE)
+            self.store.note(rec, f"Session approval mode set to {SESSION_MODE}", sessionMode=SESSION_MODE)
+        except Exception as exc:
+            self.store.note(rec, f"Could not set {SESSION_MODE} mode, so tools will ask for approval: {exc}",
+                            sessionMode="normal")
 
     async def _plan(self, build_id, message):
         rec = self.store.get(build_id)

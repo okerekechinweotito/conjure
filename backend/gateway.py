@@ -99,6 +99,13 @@ class Gateway:
         body = {"name": name, "agent": agent, "title": title}
         return await self._call("POST", "/api/chat/slots", body)
 
+    async def set_mode(self, slot, mode):
+        """Set one session's approval mode (``POST /api/chat/mode``). Needs ``sessionApproval``.
+
+        Crew refuses ``yolo`` from apps and any mode the owner's policy forbids.
+        """
+        return await self._call("POST", "/api/chat/mode", {"mode": mode, "slot": slot})
+
     async def send(self, slot, message):
         # POST /api/chat stays open until the agent's turn ends (minutes), so it gets no total
         # timeout; the pipeline runs it in the background and waits on signal files instead.

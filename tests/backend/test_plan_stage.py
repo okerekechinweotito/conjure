@@ -125,6 +125,28 @@ async def test_failed_send_fails_the_build_with_a_reason(make_client, tmp_path):
     assert view["build"]["status"] == "failed" and "did not answer" in view["build"]["failure"]
 
 
+async def test_build_session_starts_in_trust_mode(make_client, tmp_path):
+    c, gw, sim = await client_with(make_client, tmp_path, {"Divine": write_plan()})
+    _, body = await start(c)
+    view = await settle(c, body["build"]["id"])
+    assert gw.modes == [(body["build"]["slotKey"], "trust")]
+    assert view["build"]["sessionMode"] == "trust"
+
+
+async def test_refused_trust_mode_still_builds(make_client, tmp_path):
+    from backend.gateway import GatewayError
+
+    sim = AgentSim(tmp_path / "data", {"Divine": write_plan()})
+    gw = FakeGateway(on_send=sim)
+    gw.mode_error = GatewayError("Crew refused POST /api/chat/mode: app cannot manage session approvals", 403, "session_approval_not_granted")
+    c, app = await make_client(gateway=gw, poll_s=0.01, stage_timeout_s=2)
+    _, body = await start(c)
+    view = await settle(c, body["build"]["id"])
+    b = view["build"]
+    assert b["status"] == "waiting_user" and b["sessionMode"] == "normal"
+    assert any("Could not set trust mode" in h["note"] for h in b["history"])
+
+
 async def test_gateway_down_returns_503(make_client, tmp_path):
     c, app = await make_client(gateway=FakeGateway(fail=True), poll_s=0.01)
     r, body = await start(c)
