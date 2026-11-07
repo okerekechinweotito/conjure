@@ -38,11 +38,11 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/validator/test_pact.py`.
   - _Requirements: 7.1, 7.2, 6.6_
 
-- [ ] 6. Inquisitor core
-  - [ ] 6.1 Write `validator/pact.py` (load rules, registry mapping rule id to check function), `validator/__main__.py` (`python3 -m validator <dir> [--json] [--only]`, exit 0/1/2, findings sorted by rule then path), stdlib only, Python 3.9 syntax.
-  - [ ] 6.2 Write `validator/affected.py`: `python3 -m validator.affected <docs file>` prints the rules whose `source` is that file.
-  - [ ] 6.3 Add the `docs-changed` hook (`scripts/hooks.json` entry and `.kiro/hooks/docs-changed.kiro.hook`).
-  - [ ] 6.4 Tests in `tests/validator/test_core.py`: exit codes; JSON shape `{rule, severity, path, message}`; running twice gives identical bytes; `--only` filters; `affected` output; registry and Pact agree (every `auto: true` rule has a check, every check has a rule) — marked `xfail` until task 7 finishes, then strict.
+- [x] 6. Inquisitor core
+  - [x] 6.1 Write `validator/pact.py` (load rules, registry mapping rule id to check function), `validator/__main__.py` (`python3 -m validator <dir> [--json] [--only]`, exit 0/1/2, findings sorted by rule then path), stdlib only, Python 3.9 syntax.
+  - [x] 6.2 Write `validator/affected.py`: `python3 -m validator.affected <docs file>` prints the rules whose `source` is that file.
+  - [x] 6.3 Add the `docs-changed` hook (`scripts/hooks.json` entry and `.kiro/hooks/docs-changed.kiro.hook`).
+  - [x] 6.4 Tests in `tests/validator/test_core.py`: exit codes; JSON shape `{rule, severity, path, message}`; running twice gives identical bytes; `--only` filters; `affected` output; registry and Pact agree (every `auto: true` rule has a check, every check has a rule) — marked `xfail` until task 7 finishes, then strict.
   - Verify: `python3 -m pytest tests/validator/test_core.py`.
   - _Requirements: 7.3, 9.8, 9.9, NFR Reliability 2_
 

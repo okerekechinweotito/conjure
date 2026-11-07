@@ -3,8 +3,29 @@
     {
       "id": "spec-sync",
       "description": "Remind the maintainer to update tasks.md after requirements or design change",
-      "patterns": [".kiro/specs/*/requirements.md", ".kiro/specs/*/design.md"],
-      "command": ["python3", "scripts/spec_sync.py", "{file}"]
+      "patterns": [
+        ".kiro/specs/*/requirements.md",
+        ".kiro/specs/*/design.md"
+      ],
+      "command": [
+        "python3",
+        "scripts/spec_sync.py",
+        "{file}"
+      ]
+    },
+    {
+      "id": "docs-changed",
+      "description": "List the Pact rules sourced from a changed docs file",
+      "patterns": [
+        "docs/crew/**",
+        "docs/house-rules.md"
+      ],
+      "command": [
+        "python3",
+        "-m",
+        "validator.affected",
+        "{file}"
+      ]
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Docs changed",
+  "description": "When a file in docs/crew/ or docs/house-rules.md changes, list the Pact rules that cite it so they can be reviewed. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["docs/crew/**", "docs/house-rules.md"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py docs-changed --event fileEdited"
+  }
+}
