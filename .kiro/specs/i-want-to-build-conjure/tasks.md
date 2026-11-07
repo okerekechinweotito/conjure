@@ -16,12 +16,12 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/test_spec_hygiene.py`.
   - _Requirements: 14.1, 14.4, 14.5, 19.3, 19.4_
 
-- [ ] 3. Hook infrastructure and run log
-  - [ ] 3.1 Write `scripts/hook_run.py <id> [--file PATH] [--event EVENT]`: looks up the hook's command in `scripts/hooks.json` (id, patterns, command), runs it, appends one line to `.kiro/hook-runs.jsonl` with `at`, `hook`, `event`, `file`, `result`, `ms` under `fcntl.flock`, prints a warning and keeps the command's exit code if logging fails.
-  - [ ] 3.2 Write `scripts/hook_dispatch.py`: reads a Kiro CLI `postToolUse` event JSON from stdin, extracts the written path, runs `hook_run.py` for every hook whose patterns match, with `--event postToolUse`.
-  - [ ] 3.3 Write `scripts/hook_report.py`: prints runs, last run, pass and fail per hook id in `scripts/hooks.json`, and "never fired" for zero runs.
-  - [ ] 3.4 Add the `spec-sync` hook: entry in `scripts/hooks.json`, `.kiro/hooks/spec-sync.kiro.hook`, and `.kiro/agents/conjure-dev.json` with the `postToolUse` hook on `fs_write` calling the dispatcher.
-  - [ ] 3.5 Tests in `tests/scripts/test_hooks.py`: log line has exactly the six fields; a failing command logs `fail`; an unstartable command logs `error`; a read-only log file still returns the command's exit code; dispatcher matches globs; report lists "never fired".
+- [x] 3. Hook infrastructure and run log
+  - [x] 3.1 Write `scripts/hook_run.py <id> [--file PATH] [--event EVENT]`: looks up the hook's command in `scripts/hooks.json` (id, patterns, command), runs it, appends one line to `.kiro/hook-runs.jsonl` with `at`, `hook`, `event`, `file`, `result`, `ms` under `fcntl.flock`, prints a warning and keeps the command's exit code if logging fails.
+  - [x] 3.2 Write `scripts/hook_dispatch.py`: reads a Kiro CLI `postToolUse` event JSON from stdin, extracts the written path, runs `hook_run.py` for every hook whose patterns match, with `--event postToolUse`.
+  - [x] 3.3 Write `scripts/hook_report.py`: prints runs, last run, pass and fail per hook id in `scripts/hooks.json`, and "never fired" for zero runs.
+  - [x] 3.4 Add the `spec-sync` hook: entry in `scripts/hooks.json`, `.kiro/hooks/spec-sync.kiro.hook`, and `.kiro/agents/conjure-dev.json` with the `postToolUse` hook on `fs_write` calling the dispatcher.
+  - [x] 3.5 Tests in `tests/scripts/test_hooks.py`: log line has exactly the six fields; a failing command logs `fail`; an unstartable command logs `error`; a read-only log file still returns the command's exit code; dispatcher matches globs; report lists "never fired".
   - Verify: `python3 -m pytest tests/scripts/test_hooks.py` and `python3 scripts/hook_run.py spec-sync --event manual` appends a line.
   - _Requirements: 14.7, 14.8, 15.1, 15.2, 15.3, 15.4, 15.5_
 

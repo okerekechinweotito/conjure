@@ -1,0 +1,12 @@
+{
+  "name": "conjure-dev",
+  "description": "Kiro CLI agent for developing Conjure. Runs the repo hooks after every file write so they fire outside the Kiro IDE too.",
+  "prompt": "You are developing Conjure. Follow the steering in .kiro/steering and the spec in .kiro/specs/i-want-to-build-conjure.",
+  "tools": ["*"],
+  "resources": ["file://.kiro/steering/**/*.md"],
+  "hooks": {
+    "postToolUse": [
+      { "matcher": "fs_write", "command": "python3 scripts/hook_dispatch.py" }
+    ]
+  }
+}

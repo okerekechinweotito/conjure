@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Spec sync",
+  "description": "After requirements.md or design.md changes, remind me to update tasks.md. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/specs/*/requirements.md", ".kiro/specs/*/design.md"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py spec-sync --event fileEdited"
+  }
+}

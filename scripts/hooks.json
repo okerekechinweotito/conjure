@@ -1,0 +1,10 @@
+{
+  "hooks": [
+    {
+      "id": "spec-sync",
+      "description": "Remind the maintainer to update tasks.md after requirements or design change",
+      "patterns": [".kiro/specs/*/requirements.md", ".kiro/specs/*/design.md"],
+      "command": ["python3", "scripts/spec_sync.py", "{file}"]
+    }
+  ]
+}
