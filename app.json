@@ -1,12 +1,17 @@
 {
   "name": "conjure",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "Conjure",
   "description": "Describe a Crew app in a few sentences; Conjure brews it from the Crew docs, checks it against the rules, and helps you install it.",
   "author": "okerekechinweotito",
   "license": "MIT",
   "minKiroCrewVersion": "0.12.0",
-  "tags": ["apps", "generator", "developer-tools", "kiroween"],
+  "tags": [
+    "apps",
+    "generator",
+    "developer-tools",
+    "kiroween"
+  ],
   "highlights": [
     "Pick app parts first, then describe the app in plain words",
     "Shows a plan with what will and will not be built before writing anything",
@@ -16,12 +21,24 @@
   "iconPath": "ui/assets/icon.png",
   "heroImage": "ui/assets/hero-light.svg",
   "heroImageDark": "ui/assets/hero-dark.svg",
-  "agents": ["agents/conjurer.json"],
-  "skills": ["skills/conjure-plan", "skills/conjure-generate", "skills/conjure-fix", "skills/conjure-app-rules"],
+  "agents": [
+    "agents/conjurer.json"
+  ],
+  "skills": [
+    "skills/conjure-plan",
+    "skills/conjure-generate",
+    "skills/conjure-fix",
+    "skills/conjure-app-rules"
+  ],
   "ui": {
     "entry": "dist/index.mjs",
     "pages": [
-      { "route": "/apps/conjure", "label": "Sorcerer's Kitchen", "icon": "FlaskConical", "iconUrl": "assets/cauldron.svg" }
+      {
+        "route": "/apps/conjure",
+        "label": "Sorcerer's Kitchen",
+        "icon": "FlaskConical",
+        "iconUrl": "assets/cauldron.svg"
+      }
     ]
   },
   "backend": {
@@ -37,21 +54,38 @@
         "title": "New Conjure app",
         "subtitle": "Open the Sorcerer's Kitchen",
         "icon": "FlaskConical",
-        "keywords": ["conjure", "app", "build", "generate"],
+        "keywords": [
+          "conjure",
+          "app",
+          "build",
+          "generate"
+        ],
         "prompt": "I want to build a new Crew app with Conjure. Reply with a link to the Sorcerer's Kitchen at /apps/conjure."
       }
     ]
   },
   "permissions": {
-    "api": ["/api/apps/conjure", "/api/chat"],
+    "api": [
+      "/api/apps/conjure",
+      "/api/chat"
+    ],
     "storage": true,
     "network": true,
     "sessionApproval": true
   },
   "dependencies": {
-    "commands": ["kirocrew", "git", "node", "npm", "python3"]
+    "commands": [
+      "kirocrew",
+      "git",
+      "node",
+      "npm",
+      "python3"
+    ]
   },
   "platform": {
-    "os": ["macos", "linux"]
+    "os": [
+      "macos",
+      "linux"
+    ]
   }
 }
