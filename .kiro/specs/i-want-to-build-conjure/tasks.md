@@ -135,10 +135,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_banish.py`.
   - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
 
-- [ ] 19. The Conjurer agent and skills
-  - [ ] 19.1 Write `agents/conjurer.json` per design section 8, adjusted to the task 1 answers on slot binding and `allowedPaths`.
-  - [ ] 19.2 Write `skills/conjure-divine/SKILL.md`, `skills/conjure-brew/SKILL.md`, `skills/conjure-exorcise/SKILL.md` with the procedures in design section 8, the DATA-block rule, the 3-question limit, the build/unchecked/not built labels, the advisory-permission note, the credentials rule, and the signal files written last.
-  - [ ] 19.3 Tests in `tests/test_agent_assets.py`: the agent has no shell tool; skills pass the Inquisitor's skill checks; each skill names the signal file it writes.
+- [x] 19. The Conjurer agent and skills
+  - [x] 19.1 Write `agents/conjurer.json` per design section 8, adjusted to the task 1 answers on slot binding and `allowedPaths`.
+  - [x] 19.2 Write `skills/conjure-divine/SKILL.md`, `skills/conjure-brew/SKILL.md`, `skills/conjure-exorcise/SKILL.md` with the procedures in design section 8, the DATA-block rule, the 3-question limit, the build/unchecked/not built labels, the advisory-permission note, the credentials rule, and the signal files written last.
+  - [x] 19.3 Tests in `tests/test_agent_assets.py`: the agent has no shell tool; skills pass the Inquisitor's skill checks; each skill names the signal file it writes.
   - Verify: `python3 -m pytest tests/test_agent_assets.py`.
   - _Requirements: 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 6.6, 8.5, 8.9, NFR Safety 5_
 
