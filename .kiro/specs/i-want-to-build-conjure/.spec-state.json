@@ -92,7 +92,7 @@
         "Show copy-paste steps only"
       ],
       "recommended": "One click opens the App Store install dialog with the path copied",
-      "answer": null
+      "answer": "One click opens the App Store install dialog with the path copied"
     }
   ],
   "blocking": "All tasks done except 1.2-1.3 (owner installs the probe app) and 25.2 (owner installs Conjure, then the smoke test runs).",

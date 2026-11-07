@@ -188,7 +188,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 **Acceptance criteria:**
 
 1. WHEN checks pass THE SYSTEM SHALL ask once, showing the permissions the app declares, whether to install and enable it.
-2. WHEN the user says yes THE SYSTEM SHALL install and enable the app with the Crew CLI, so the installed copy lands in `~/.kiro/crew/apps/<name>/` like every other Crew app, then confirm it is listed as enabled.
+2. WHEN the user says yes THE SYSTEM SHALL try to install and enable the app with the Crew CLI, so the installed copy lands in `~/.kiro/crew/apps/<name>/` like every other Crew app. WHEN Crew refuses because only the owner may install, ONE button SHALL copy the source path and open the App Store, and a Done button SHALL confirm the app is listed as enabled.
 3. WHEN the app has a UI page THE SYSTEM SHALL show an "Open app" button that navigates to the page.
 4. WHEN the app is a client-install or self-managed app THE SYSTEM SHALL install it as far as Crew allows and show the remaining steps the user must run.
 5. IF an app with the same name is already installed THEN THE SYSTEM SHALL ask before replacing it, as a separate question.

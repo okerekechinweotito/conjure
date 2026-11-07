@@ -57,8 +57,12 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
   }
 
   async function copy(text: string) {
-    await navigator.clipboard?.writeText(text)
-    setCopied(true)
+    try {
+      await navigator.clipboard?.writeText(text)
+      setCopied(true)
+    } catch {
+      setCopied(false) // clipboard blocked: the path stays visible beside the button
+    }
   }
 
   return (
@@ -85,12 +89,16 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
           </ol>
           <div className="cj-row">
             <code>{handOff.sourcePath}</code>
-            <button className="cj-secondary" onClick={() => copy(handOff.sourcePath)}>
-              {copied ? 'Copied' : 'Copy path'}
+            <button
+              className="cj-primary"
+              onClick={async () => {
+                await copy(handOff.sourcePath)
+                navigate(handOff.appStoreRoute)
+              }}
+            >
+              Copy path and open the App Store
             </button>
-            <button className="cj-secondary" onClick={() => navigate(handOff.appStoreRoute)}>
-              Open the App Store
-            </button>
+            {copied && <span className="cj-ok">Path copied. Paste it in Sources → Install from a local directory.</span>}
           </div>
           <details>
             <summary>Or use a terminal on the Crew host</summary>
