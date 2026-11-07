@@ -1,8 +1,8 @@
 {
   "name": "conjure",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "displayName": "Conjure",
-  "description": "Describe a Kiro Crew app in plain words. Conjure builds it the way Crew expects: the recommended folder structure, a valid app.json, agents, skills and UI, the least permission the app needs, and @kirocrew/app-sdk hooks and components. It proves the result works with code, then helps you install it. Conjure suggests the lightest app type that fits and can combine types.",
+  "description": "Describe a Kiro Crew app in plain words. Conjure builds it the way Crew expects: with the recommended folder structure, a valid app.json, agent definition, skills, and UI built with @kirocrew/app-sdk hooks and components. It declares only the permissions your app needs, proves the result works with code, then helps you install it.\n\nCrew apps come in many shapes, and each one appears in a different place. Dashboard pages get their own entry in the sidebar. Panel tabs open in the chat side panel. Command Bar entries show up under Cmd+K. Session controls sit beside the agent and project chips in the chat composer, and file actions appear in file menus. Skills, agents, scheduled jobs, backends and MCP tool servers work behind the scenes and power the rest. Conjure suggests the lightest type that fits your description and can combine them.",
   "author": "okerekechinweotito",
   "license": "MIT",
   "minKiroCrewVersion": "0.12.0",
@@ -13,25 +13,16 @@
     "kiroween"
   ],
   "highlights": [
-    "Docs, not memory: a local copy of the manifest, SDK and publishing docs.",
-    "The Pact: 58 concrete checks from those docs, like required fields and naming formats.",
-    "Knows the conventions: manifest, agents, SKILL.md, crons, commands, panel tabs, session controls and hooks.",
-    "Crew-ready code: SDK-based UI pages, and backends that verify the proxy signature and bind to 127.0.0.1.",
-    "Safe by design: the build agent has no shell and writes only inside Conjure's data folder."
-  ],
-  "useCases": [
-    "Dashboard pages get their own sidebar entry.",
-    "Panel tabs open in the chat side panel.",
-    "Command Bar entries show up under Cmd+K.",
-    "Session controls sit beside the agent and project chips in the composer.",
-    "File actions appear in file menus.",
-    "Skills, agents, scheduled jobs, backends and MCP tool servers work behind the scenes."
+    "Docs, not memory. A local copy of the manifest, SDK and publishing docs, plus the Pact: 58 rules from those docs, each a concrete check such as a required field, a naming format or a placement limit.",
+    "The conventions. Manifest fields, agent definitions, SKILL.md front matter, crons, contributes.commands, panel tabs, session controls, setup lifecycle hooks and backend.hooks.",
+    "Crew-ready code. UI pages use @kirocrew/app-sdk with React and the SDK kept external. Backends verify the X-KiroCrew-Proxy signature and bind to 127.0.0.1.",
+    "Safe by design. The build agent has no shell and can only read and write files inside Conjure's own data folder."
   ],
   "configuration": [
     "Describe. Say what you want in a few sentences, or start from a Spellbook idea.",
-    "Build. The agent starts from Crew's recommended structure and works from a local copy of the docs, not memory.",
-    "Check. A separate checker and live smoke tests decide pass or fail. The agent never grades itself.",
-    "Fix. Failures go back to the agent, up to three rounds. An app that still fails is reported, never installed.",
+    "Build. The build agent starts from Crew's recommended directory structure and writes the app: a valid app.json, agents, skills and UI pages. It works from a local copy of the Crew docs, not from memory.",
+    "Check. A separate checker and live smoke tests decide pass or fail. The agent doesn't grade its own work.",
+    "Fix. Anything that fails goes back to the agent for repair, for up to three rounds. An app that still fails is reported, never installed.",
     "Install. You get a build report, then Conjure helps you install, change or remove the app."
   ],
   "iconPath": "ui/assets/icon.png",
