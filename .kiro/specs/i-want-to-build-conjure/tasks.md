@@ -81,10 +81,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_foundation.py`.
   - _Requirements: 6.5, 2.1, NFR Safety 3, NFR Safety 6, NFR Reliability 1_
 
-- [ ] 11. Crew CLI and gateway wrappers
-  - [ ] 11.1 Write `backend/crew_cli.py`: `run(verb, *args)` with the allow-list, list-form arguments, kebab-case name check, path containment under `data/apps`, per-verb timeouts, result recorded for build history.
-  - [ ] 11.2 Write `backend/gateway.py`: `CrewClient(app_name="conjure")` wrapper for `create_slot`, `send_message`, `get_slot_history`, `chat_done`/`chat_error` subscription by slot, using the paths settled in task 1; plus `FakeGateway` and `FakeCli` in `tests/backend/fakes.py`.
-  - [ ] 11.3 Tests in `tests/backend/test_wrappers.py`: disallowed verbs and bad names refused; path outside `data/apps` refused; timeout returns a failure, not an exception.
+- [x] 11. Crew CLI and gateway wrappers
+  - [x] 11.1 Write `backend/crew_cli.py`: `run(verb, *args)` with the allow-list, list-form arguments, kebab-case name check, path containment under `data/apps`, per-verb timeouts, result recorded for build history.
+  - [x] 11.2 Write `backend/gateway.py`: a direct REST wrapper (no `kirocrew-client`) for app-token exchange, `create_slot`, `send`, `history` and `stop`, using the gateway routes read from source (`/api/apps/<app>/token`, `/api/chat/slots`, `/api/chat`, `/api/chat/slots/<slot>`, `/api/chat/slots/<slot>/stop`); turn completion is detected by polling history plus signal files rather than a WebSocket; plus `FakeGateway` and `FakeCli` in `tests/backend/fakes.py`. Live confirmation of these routes is part of task 1.
+  - [x] 11.3 Tests in `tests/backend/test_wrappers.py`: disallowed verbs and bad names refused; path outside `data/apps` refused; timeout returns a failure, not an exception.
   - Verify: `python3 -m pytest tests/backend/test_wrappers.py`.
   - _Requirements: 11.2, 11.8, 17.5, NFR Safety 4_
 

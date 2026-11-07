@@ -95,7 +95,7 @@
       "answer": null
     }
   ],
-  "blocking": "Task 1 blocked: the probe app must be installed by the owner from the dashboard, and Summon needs a new install path.",
+  "blocking": "Tasks 2-10 done. Task 1 and tasks 11+ wait on the owner installing the probe app and choosing the Summon install path.",
   "context": {
     "template": "spec-builder (built-in Crew app: UI page + backend + agent skill)",
     "phase": "execution"

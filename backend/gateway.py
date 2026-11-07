@@ -1,0 +1,89 @@
+"""Talk to the Crew gateway as the Conjure app (design section 7).
+
+``kirocrew-client`` is not published, so this wraps the REST routes directly:
+  POST /api/apps/<app>/token   exchange the app secret (X-App-Secret) for a token
+  POST /api/chat/slots         create a chat session bound to an agent
+  POST /api/chat               send a message into a session
+  GET  /api/chat/slots/<slot>  read a session (history)
+  POST /api/chat/slots/<slot>/stop  stop the running turn
+Acting on sessions also needs the owner's "act on sessions" grant in the trust dialog.
+Endpoints were read from the gateway source; the spike (task 1) confirms them live.
+"""
+
+import os
+from pathlib import Path
+
+import aiohttp
+
+APP_NAME = "conjure"
+
+
+class GatewayError(RuntimeError):
+    def __init__(self, message, status=None, code=""):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+
+
+class Gateway:
+    def __init__(self, origin=None, app_name=APP_NAME, app_root=None, session=None):
+        self.origin = (origin or os.environ.get("KIROCREW_GATEWAY_ORIGIN", "")).rstrip("/")
+        self.app_name = app_name
+        self.app_root = Path(app_root) if app_root else Path(__file__).resolve().parents[1]
+        self._session = session
+        self._token = None
+
+    async def _http(self):
+        if self._session is None:
+            self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30))
+        return self._session
+
+    async def close(self):
+        if self._session is not None:
+            await self._session.close()
+
+    def _secret(self):
+        f = self.app_root / ".app_secret"
+        return f.read_text().strip() if f.exists() else ""
+
+    async def token(self, refresh=False):
+        if self._token and not refresh:
+            return self._token
+        if not self.origin:
+            raise GatewayError("Crew gateway is not reachable: no KIROCREW_GATEWAY_ORIGIN", code="no_gateway")
+        s = await self._http()
+        async with s.post(f"{self.origin}/api/apps/{self.app_name}/token", headers={"X-App-Secret": self._secret()}) as r:
+            data = await r.json(content_type=None)
+            if r.status != 200 or not data.get("token"):
+                raise GatewayError(data.get("error") or "token exchange failed", r.status, "token")
+            self._token = data["token"]
+            return self._token
+
+    async def _call(self, method, path, body=None, retry=True):
+        s = await self._http()
+        headers = {"Authorization": f"Bearer {await self.token()}"}
+        try:
+            async with s.request(method, f"{self.origin}{path}", json=body, headers=headers) as r:
+                data = await r.json(content_type=None)
+                if r.status in (401, 403) and retry:
+                    await self.token(refresh=True)
+                    return await self._call(method, path, body, retry=False)
+                if r.status >= 400:
+                    err = (data or {}).get("error") if isinstance(data, dict) else str(data)
+                    raise GatewayError(err or f"HTTP {r.status}", r.status, (data or {}).get("code", "") if isinstance(data, dict) else "")
+                return data
+        except aiohttp.ClientError as exc:
+            raise GatewayError(f"Crew gateway is not reachable: {exc}", code="no_gateway") from exc
+
+    async def create_slot(self, name, agent, title):
+        body = {"name": name, "agent": agent, "agent_kind": "template", "app_agent_owner": self.app_name, "title": title}
+        return await self._call("POST", "/api/chat/slots", body)
+
+    async def send(self, slot, message):
+        return await self._call("POST", "/api/chat", {"slot": slot, "message": message})
+
+    async def history(self, slot, limit=50):
+        return await self._call("GET", f"/api/chat/slots/{slot}?limit={int(limit)}")
+
+    async def stop(self, slot):
+        return await self._call("POST", f"/api/chat/slots/{slot}/stop", {})
