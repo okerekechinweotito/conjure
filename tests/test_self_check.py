@@ -18,7 +18,10 @@ def test_manifest_declares_page_command_backend_agent_and_skills():
     m = json.loads((ROOT / "app.json").read_text())
     page = m["ui"]["pages"][0]
     assert page["route"] == "/apps/conjure" and page["label"] == "Conjure"
-    assert page["icon"] == "Ghost" and "iconUrl" not in page  # a built-in line icon follows every theme
+    assert page["icon"] == "Ghost" and "iconUrl" not in page
+    # Crew shows a third-party icon as an image and swaps iconPathDark on dark themes
+    assert m["iconPath"] == "ui/assets/icon.png" and m["iconPathDark"] == "ui/assets/icon-dark.png"
+    assert (ROOT / m["iconPath"]).exists() and (ROOT / m["iconPathDark"]).exists()
     assert m["contributes"]["commands"][0]["title"] == "New Conjure app"
     assert m["backend"]["entryPoint"] == "backend/server.py"
     assert m["agents"] == ["agents/conjurer.json"] and len(m["skills"]) == 4

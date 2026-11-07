@@ -2,7 +2,7 @@
 
 from ..pact import check
 
-ART_KEYS = ("iconPath", "heroImage", "heroImageDark", "heroImageDetail", "heroImageDetailDark")
+ART_KEYS = ("iconPath", "iconPathDark", "heroImage", "heroImageDark", "heroImageDetail", "heroImageDetailDark")
 OS = {"macos", "linux", "windows"}
 
 

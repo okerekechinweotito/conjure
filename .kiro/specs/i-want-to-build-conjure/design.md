@@ -403,7 +403,7 @@ Components: `Kitchen` (page), `Spellbook`, `Ingredients`, `LockedCupboard`, `Inc
 
 Flat fills only; no `linear-gradient` or `radial-gradient` (a unit test greps the CSS). The only animation is `@keyframes cj-bubble` on the cauldron icon in `StageTrack`, applied only while `status === "running"`, and disabled under `@media (prefers-reduced-motion: reduce)`. No fade-ins.
 
-Art: the sidebar uses the built-in `Ghost` line icon (no file, so it follows every theme); `icon.png` 512×512, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
+Art: the sidebar and Library show `iconPath` / `iconPathDark` as plain images (Crew's `glyphAllowed` gate lets only built-in apps use named line glyphs, and a manifest `iconPath` outranks `ui.pages[].icon`), so Conjure ships `icon.png` (dark ink) and `icon-dark.png` (light ink), both transparent line ghosts 512×512, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
 
 ## 12. Kiro patterns in the repo
 

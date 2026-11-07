@@ -1,6 +1,11 @@
-"""Draw Conjure's 512x512 store icon (a ghost in the palette) as a PNG, stdlib only.
+"""Draw Conjure's 512x512 line-ghost icons as transparent PNGs, stdlib only.
 
-Usage: python3 scripts/make_icon.py [OUT]   (default ui/assets/icon.png)
+Crew paints a third-party app's sidebar and Library icon as a plain image (only built-in apps
+get theme-tinted line glyphs), but it swaps in ``iconPathDark`` on dark themes. So Conjure ships
+one dark line ghost for light themes (``icon.png``) and one light line ghost for dark themes
+(``icon-dark.png``), both transparent so they sit on any background.
+
+Usage: python3 scripts/make_icon.py [OUT_DIR]   (default ui/assets)
 """
 
 import math
@@ -10,45 +15,77 @@ import zlib
 from pathlib import Path
 
 SIZE = 512
-NIGHT, PUMPKIN, GHOST, BRUISE = (15, 13, 18), (255, 138, 43), (124, 255, 178), (180, 140, 242)
+SS = 2  # supersampling factor
+LIGHT_THEME_INK = (63, 63, 70)  # drawn on light themes
+DARK_THEME_INK = (212, 212, 216)  # drawn on dark themes
 
-LEFT, RIGHT, HEAD_Y, HEAD_R, HEM_Y = 116, 396, 236, 140, 420
-BUMP = (RIGHT - LEFT) / 3
-
-
-def pixel(x, y):
-    # sparkles
-    for bx, by, r, c in ((410, 110, 20, PUMPKIN), (448, 168, 11, BRUISE), (92, 150, 13, BRUISE)):
-        if (x - bx) ** 2 + (y - by) ** 2 <= r * r:
-            return c
-    # eyes and mouth first, so they sit on the body
-    for ex, ey, r, c in ((212, 232, 24, NIGHT), (300, 232, 24, NIGHT), (256, 300, 15, PUMPKIN)):
-        if (x - ex) ** 2 + (y - ey) ** 2 <= r * r:
-            return c
-    # body: a round head over a straight body with three scalloped bumps along the hem
-    in_head = (x - 256) ** 2 + (y - HEAD_Y) ** 2 <= HEAD_R * HEAD_R
-    in_body = False
-    if LEFT <= x <= RIGHT:
-        hem = HEM_Y + 38 * math.sin(math.pi * (((x - LEFT) % BUMP) / BUMP))
-        in_body = HEAD_Y <= y <= hem
-    return GHOST if (in_head or in_body) else NIGHT
+LEFT, RIGHT, HEAD_Y, HEAD_R, HEM_Y, HEM_AMP = 106, 406, 210, 150, 410, 40
+STROKE = 36
+EYES = ((206, 214, 24), (306, 214, 24))
 
 
-def png(width, height, rows):
-    raw = b"".join(b"\x00" + bytes(c for px in row for c in px) for row in rows)
+def in_ghost(x, y, inset=0):
+    """A round head over a straight body with three scalloped bumps along the hem.
+
+    ``inset`` shrinks every edge by that many pixels, so the outer shape minus the inset shape
+    is an even outline.
+    """
+    left, right = LEFT + inset, RIGHT - inset
+    if (x - 256) ** 2 + (y - HEAD_Y) ** 2 <= (HEAD_R - inset) ** 2:
+        return True
+    if left <= x <= right:
+        bump = (right - left) / 3
+        hem = HEM_Y - inset + HEM_AMP * math.sin(math.pi * (((x - left) % bump) / bump))
+        return HEAD_Y <= y <= hem
+    return False
+
+
+def coverage():
+    """Alpha (0-255) per pixel: the ghost's outline plus two eye dots, antialiased."""
+    n = SIZE * SS
+    scale = 1 / SS
+    hits = bytearray(n * n)
+    for j in range(n):
+        y = (j + 0.5) * scale
+        row = j * n
+        for i in range(n):
+            x = (i + 0.5) * scale
+            if in_ghost(x, y) and not in_ghost(x, y, STROKE):
+                hits[row + i] = 1
+    for ex, ey, er in EYES:
+        for j in range(int((ey - er) * SS), int((ey + er) * SS) + 1):
+            for i in range(int((ex - er) * SS), int((ex + er) * SS) + 1):
+                if ((i + 0.5) * scale - ex) ** 2 + ((j + 0.5) * scale - ey) ** 2 <= er * er:
+                    hits[j * n + i] = 1
+    alpha = []
+    for y in range(SIZE):
+        row = []
+        for x in range(SIZE):
+            total = 0
+            for sy in range(SS):
+                base = (y * SS + sy) * n + x * SS
+                total += sum(hits[base:base + SS])
+            row.append(total * 255 // (SS * SS))
+        alpha.append(row)
+    return alpha
+
+
+def png_rgba(alpha, ink):
+    raw = b"".join(b"\x00" + b"".join(bytes((*ink, a)) for a in row) for row in alpha)
 
     def chunk(tag, data):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
 
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def main(out=None):
-    out = Path(out or Path(__file__).resolve().parents[1] / "ui" / "assets" / "icon.png")
-    rows = [[pixel(x, y) for x in range(SIZE)] for y in range(SIZE)]
-    out.write_bytes(png(SIZE, SIZE, rows))
-    print(out)
+def main(out_dir=None):
+    out_dir = Path(out_dir or Path(__file__).resolve().parents[1] / "ui" / "assets")
+    alpha = coverage()
+    for name, ink in (("icon.png", LIGHT_THEME_INK), ("icon-dark.png", DARK_THEME_INK)):
+        (out_dir / name).write_bytes(png_rgba(alpha, ink))
+        print(out_dir / name)
 
 
 if __name__ == "__main__":

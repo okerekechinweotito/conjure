@@ -328,7 +328,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 5. EVERY text and control in both variants SHALL meet WCAG AA contrast (4.5:1 for body text, 3:1 for large text and icons).
 6. THE builder view SHALL use flat colors, not gradients.
 7. Motion SHALL appear only where it shows progress (for example the ghost in Conjure floats while a build runs and stops when it ends), and SHALL be off when the user's system asks for reduced motion.
-8. THE Conjure sidebar icon SHALL be the built-in line icon `Ghost` (painted in the theme's own colour, like the built-in apps), and the App Store art (icon, light and dark hero images) SHALL be a ghost in the same palette. A `WandSparkles` icon SHALL sit beside the Divine (Plan) button.
+8. THE Conjure sidebar and App Store icon SHALL be a transparent line ghost in two inks (`iconPath` for light themes, `iconPathDark` for dark themes), because Crew tints only built-in apps' line glyphs and shows a third-party app's icon as a plain image that switches between its light and dark file. The hero images SHALL be a ghost in the Conjure palette. A `WandSparkles` icon SHALL sit beside the Divine (Plan) button.
 9. Generated apps SHALL NOT inherit the Halloween theme; they use the standard Crew look.
 
 ### 19. Kiroween 2026 entry (Skeleton Crew)
