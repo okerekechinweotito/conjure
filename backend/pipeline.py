@@ -131,8 +131,11 @@ class Pipeline:
         try:
             await self.gateway.create_slot(build["slotKey"], AGENT, f"Conjure: {(description or 'new app')[:40]}")
         except Exception as exc:
-            self.store.note(build, f"Could not reach Crew: {exc}", status="failed", failure=str(exc))
-            raise PipelineError(f"Crew gateway is not reachable: {exc}", 503, "no_gateway", build=build)
+            unreachable = getattr(exc, "code", "") == "no_gateway"
+            self.store.note(build, f"Could not create the build session: {exc}", status="failed", failure=str(exc))
+            if unreachable:
+                raise PipelineError(f"Crew gateway is not reachable: {exc}", 503, "no_gateway", build=build)
+            raise PipelineError(f"Could not create the build session. {exc}", 502, "session_refused", build=build)
         self._spawn(build["id"], self._plan(build["id"], messages.plan(build, self.paths(build), ingredients.INGREDIENTS)))
         return build
 

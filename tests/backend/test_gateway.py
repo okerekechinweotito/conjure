@@ -5,12 +5,18 @@ from aiohttp import web
 from backend.gateway import Gateway, GatewayError
 
 
+seen_bodies = []
+
+
 async def fake_crew(aiohttp_server, seen):
     async def token(request):
         seen.append(("token", request.headers.get("X-App-Secret")))
         return web.json_response({"token": "app-tok"})
 
     async def any_route(request):
+        if request.path == "/api/chat/slots" and request.method == "POST":
+            body = await request.json()
+            seen_bodies.append(body)
         seen.append((request.method, request.path, request.query.get("token"), request.query.get("limit"),
                      "Authorization" in request.headers))
         if request.query.get("token") != "app-tok":
@@ -41,6 +47,8 @@ async def test_token_goes_in_query_not_header(aiohttp_server, tmp_path):
     assert [c[1] for c in calls] == ["/api/chat/slots", "/api/chat", "/api/chat/slots/conjure-b-1", "/api/chat/slots/conjure-b-1/stop"]
     assert all(c[2] == "app-tok" and c[4] is False for c in calls)
     assert calls[2][3] == "20"
+    body = seen_bodies[-1]
+    assert body["agent"] == "conjure--conjurer" and "app_agent_owner" not in body
 
 
 async def test_forbidden_raises_after_one_refresh(aiohttp_server, tmp_path):
@@ -63,7 +71,7 @@ async def test_forbidden_raises_after_one_refresh(aiohttp_server, tmp_path):
         await gw.create_slot("x", "conjurer", "t")
         raise AssertionError("expected GatewayError")
     except GatewayError as exc:
-        assert exc.status == 403
+        assert exc.status == 403 and "Crew refused POST /api/chat/slots" in str(exc) and exc.code == "forbidden"
     finally:
         await gw.close()
     assert seen == ["token", "call", "token", "call"]

@@ -73,13 +73,21 @@ class Gateway:
                     return await self._call(method, path, body, retry=False, query=query)
                 if r.status >= 400:
                     err = (data or {}).get("error") if isinstance(data, dict) else str(data)
-                    raise GatewayError(err or f"HTTP {r.status}", r.status, (data or {}).get("code", "") if isinstance(data, dict) else "")
+                    code = (data or {}).get("code", "") if isinstance(data, dict) else ""
+                    raise GatewayError(f"Crew refused {method} {path}: {err or f'HTTP {r.status}'}"
+                                       + (f" ({code})" if code else ""), r.status, code or "refused")
                 return data
         except aiohttp.ClientError as exc:
             raise GatewayError(f"Crew gateway is not reachable: {exc}", code="no_gateway") from exc
 
+    def agent_name(self, agent):
+        """Crew registers an app's agent as ``<app>--<agent>`` (``~/.kiro/agents/conjure--conjurer.json``)."""
+        return agent if "--" in agent else f"{self.app_name}--{agent}"
+
     async def create_slot(self, name, agent, title):
-        body = {"name": name, "agent": agent, "agent_kind": "template", "app_agent_owner": self.app_name, "title": title}
+        # ``app_agent_owner`` is refused for app callers (owner-only, slot_create.py), so the
+        # session names the registered, namespaced agent instead.
+        body = {"name": name, "agent": self.agent_name(agent), "title": title}
         return await self._call("POST", "/api/chat/slots", body)
 
     async def send(self, slot, message):
