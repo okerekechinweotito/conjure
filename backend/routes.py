@@ -8,7 +8,7 @@ PIPELINE_KEY = "pipeline"
 
 
 def _pipe(request):
-    from .server import ctx
+    from .context import ctx
 
     return ctx(request)[PIPELINE_KEY]
 

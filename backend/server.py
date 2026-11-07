@@ -23,15 +23,11 @@ from backend.gateway import Gateway  # noqa: E402
 from backend.pipeline import Pipeline  # noqa: E402
 from backend.store import Store  # noqa: E402
 
-APP_KEY = web.AppKey("conjure", dict) if hasattr(web, "AppKey") else "conjure"
+from backend.context import APP_KEY, ctx  # noqa: E402  (one key shared by every module)
 
 
 def default_data_dir():
     return Path(os.environ.get("CONJURE_DATA_DIR") or ROOT / "data")
-
-
-def ctx(request):
-    return request.app[APP_KEY]
 
 
 async def health(_request):
