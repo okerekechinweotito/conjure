@@ -11,6 +11,7 @@ owner consents to in the trust dialog. Without it the chat routes answer 403.
 The token goes in the ``?token=`` query; an Authorization header is ignored.
 """
 
+import json
 import os
 from pathlib import Path
 
@@ -54,7 +55,10 @@ class Gateway:
             raise GatewayError("Crew gateway is not reachable: no KIROCREW_GATEWAY_ORIGIN", code="no_gateway")
         s = await self._http()
         async with s.post(f"{self.origin}/api/apps/{self.app_name}/token", headers={"X-App-Secret": self._secret()}) as r:
-            data = await r.json(content_type=None)
+            try:
+                data = json.loads(await r.text() or "{}")
+            except ValueError:
+                data = {}
             if r.status != 200 or not data.get("token"):
                 raise GatewayError(data.get("error") or "token exchange failed", r.status, "token")
             self._token = data["token"]
@@ -67,7 +71,12 @@ class Gateway:
         params = {**(query or {}), "token": await self.token()}
         try:
             async with s.request(method, f"{self.origin}{path}", json=body, params=params) as r:
-                data = await r.json(content_type=None)
+                # Some routes (POST /api/chat) answer with an empty or streamed body, not JSON.
+                text = await r.text()
+                try:
+                    data = json.loads(text) if text.strip() else {}
+                except ValueError:
+                    data = {"text": text[:2000]}
                 if r.status in (401, 403) and retry:
                     await self.token(refresh=True)
                     return await self._call(method, path, body, retry=False, query=query)
@@ -80,14 +89,11 @@ class Gateway:
         except aiohttp.ClientError as exc:
             raise GatewayError(f"Crew gateway is not reachable: {exc}", code="no_gateway") from exc
 
-    def agent_name(self, agent):
-        """Crew registers an app's agent as ``<app>--<agent>`` (``~/.kiro/agents/conjure--conjurer.json``)."""
-        return agent if "--" in agent else f"{self.app_name}--{agent}"
-
     async def create_slot(self, name, agent, title):
-        # ``app_agent_owner`` is refused for app callers (owner-only, slot_create.py), so the
-        # session names the registered, namespaced agent instead.
-        body = {"name": name, "agent": self.agent_name(agent), "title": title}
+        # ``app_agent_owner`` is refused for app callers (owner-only, slot_create.py). The agent is
+        # named by the DECLARED name in its spec ("conjurer"): Crew resolves agents by declared
+        # name, not by the ``conjure--conjurer.json`` file stem (config/loader_snapshots.py).
+        body = {"name": name, "agent": agent, "title": title}
         return await self._call("POST", "/api/chat/slots", body)
 
     async def send(self, slot, message):

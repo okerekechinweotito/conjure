@@ -48,7 +48,7 @@ async def test_token_goes_in_query_not_header(aiohttp_server, tmp_path):
     assert all(c[2] == "app-tok" and c[4] is False for c in calls)
     assert calls[2][3] == "20"
     body = seen_bodies[-1]
-    assert body["agent"] == "conjure--conjurer" and "app_agent_owner" not in body
+    assert body["agent"] == "conjurer" and "app_agent_owner" not in body
 
 
 async def test_forbidden_raises_after_one_refresh(aiohttp_server, tmp_path):
@@ -75,3 +75,27 @@ async def test_forbidden_raises_after_one_refresh(aiohttp_server, tmp_path):
     finally:
         await gw.close()
     assert seen == ["token", "call", "token", "call"]
+
+
+async def test_empty_and_streamed_replies_are_not_errors(aiohttp_server, tmp_path):
+    app = web.Application()
+
+    async def token(request):
+        return web.json_response({"token": "app-tok"})
+
+    async def chat(request):
+        return web.Response(status=202, text="")  # POST /api/chat may answer with no JSON body
+
+    async def stream(request):
+        return web.Response(status=200, text="data: hello\n\n", content_type="text/event-stream")
+
+    app.router.add_post("/api/apps/conjure/token", token)
+    app.router.add_post("/api/chat", chat)
+    app.router.add_get("/api/chat/slots/s", stream)
+    server = await aiohttp_server(app)
+    gw = Gateway(origin=str(server.make_url("")), app_root=tmp_path)
+    try:
+        assert await gw.send("s", "hi") == {}
+        assert (await gw.history("s"))["text"].startswith("data: hello")
+    finally:
+        await gw.close()
