@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react'
+import { api } from './api'
+
+interface Message {
+  role?: string
+  content?: string
+  text?: string
+}
+
+interface Props {
+  buildId: string
+  slotKey: string
+  canReply: boolean
+  questions?: Array<{ question: string; recommended: string }>
+  onReply: (text: string) => Promise<void>
+  version: string
+}
+
+// The build's chat session, read through Conjure's backend, with a reply box while planning.
+export function ChatThread({ buildId, slotKey, canReply, questions, onReply, version }: Props) {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+
+  useEffect(() => {
+    api
+      .get<{ messages?: Message[] }>(`/builds/${buildId}/messages?limit=30`)
+      .then((r) => setMessages(r.messages ?? []))
+      .catch(() => setMessages([]))
+  }, [buildId, version])
+
+  async function send() {
+    setSending(true)
+    try {
+      await onReply(text)
+      setText('')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <section className="cj-panel cj-stack" aria-label="Chat with the build agent">
+      <div className="cj-row" style={{ justifyContent: 'space-between' }}>
+        <strong>Conversation</strong>
+        <span className="cj-muted">
+          Full transcript: <a href="/chat">Chat</a>, session <code>{slotKey}</code>
+        </span>
+      </div>
+      {questions && questions.length > 0 && (
+        <div className="cj-stack" role="group" aria-label="Questions">
+          {questions.map((q, i) => (
+            <p key={i}>
+              <strong>{q.question}</strong>
+              <br />
+              <span className="cj-muted">Recommended: {q.recommended}</span>
+            </p>
+          ))}
+        </div>
+      )}
+      <ul className="cj-stack" style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: 240, overflowY: 'auto' }}>
+        {messages.slice(-10).map((m, i) => (
+          <li key={i} className={m.role === 'user' ? 'cj-muted' : undefined}>
+            {(m.content ?? m.text ?? '').slice(0, 600)}
+          </li>
+        ))}
+      </ul>
+      {canReply && (
+        <div className="cj-row">
+          <input type="text" aria-label="Reply" value={text} onChange={(e) => setText(e.target.value)} placeholder="Answer the questions" />
+          <button className="cj-secondary" onClick={send} disabled={!text.trim() || sending}>
+            Send
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

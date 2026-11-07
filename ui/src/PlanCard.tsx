@@ -1,0 +1,116 @@
+import { useState } from 'react'
+import type { Plan } from './types'
+
+interface Props {
+  plan: Plan
+  onApprove: (opts?: { rename?: string; asNewVersion?: boolean }) => void
+  onAskChanges: (text: string) => void
+  nameClash?: { choices: string[] } | null
+  busy?: boolean
+}
+
+const LABEL_CLASS: Record<string, string> = { build: 'cj-ok', unchecked: 'cj-warn', 'not built': 'cj-error' }
+
+export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy }: Props) {
+  const [changes, setChanges] = useState('')
+  const [rename, setRename] = useState('')
+  return (
+    <section className="cj-panel cj-stack" aria-label="Build plan">
+      <h3>
+        {plan.displayName} <span className="cj-muted">({plan.name})</span>
+      </h3>
+      <p>{plan.description}</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Label</th>
+            <th>What and why</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plan.contributions.map((c, i) => (
+            <tr key={i}>
+              <td>{c.ingredient}</td>
+              <td className={LABEL_CLASS[c.label]}>{c.label}</td>
+              <td>
+                {c.summary}
+                {c.reason && <div className="cj-muted">{c.reason}</div>}
+                {c.docRef && <code className="cj-muted">{c.docRef}</code>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div>
+        <strong>Permissions it will declare</strong>
+        {plan.permissions.length === 0 ? (
+          <p className="cj-muted">None.</p>
+        ) : (
+          <ul>
+            {plan.permissions.map((p, i) => (
+              <li key={i}>
+                <code>{p.field}</code>: {p.why}
+                {p.advisory && <span className="cj-tag" style={{ marginLeft: 6 }}>advisory: not enforced by Crew yet</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {plan.notBuilt.length > 0 && (
+        <div>
+          <strong>Not built</strong>
+          <ul>
+            {plan.notBuilt.map((n, i) => (
+              <li key={i}>
+                {n.feature}: {n.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {plan.credentials && plan.credentials.length > 0 && (
+        <p className="cj-warn">You will supply: {plan.credentials.map((c) => `${c.name} (${c.where})`).join(', ')}</p>
+      )}
+      {plan.suggestions && plan.suggestions.length > 0 && (
+        <ul className="cj-muted">
+          {plan.suggestions.map((s, i) => (
+            <li key={i}>Suggestion: {s}</li>
+          ))}
+        </ul>
+      )}
+      {plan.filesToChange && plan.filesToChange.length > 0 && (
+        <p>
+          Files that will change: <code>{plan.filesToChange.join(', ')}</code>
+          {plan.bump && <> (version bump: {plan.bump})</>}
+        </p>
+      )}
+      {nameClash ? (
+        <div role="alert" className="cj-stack">
+          <p className="cj-warn">An app named {plan.name} already exists. Pick a new name, or make a new version of it.</p>
+          <div className="cj-row">
+            <input type="text" aria-label="New app name" value={rename} onChange={(e) => setRename(e.target.value)} placeholder="new-app-name" />
+            <button className="cj-primary" disabled={!rename || busy} onClick={() => onApprove({ rename })}>
+              Use this name
+            </button>
+            <button className="cj-secondary" disabled={busy} onClick={() => onApprove({ asNewVersion: true })}>
+              Make a new version
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="cj-row">
+          <button className="cj-primary" disabled={busy} onClick={() => onApprove()}>
+            Approve plan
+          </button>
+        </div>
+      )}
+      <div className="cj-row">
+        <input type="text" aria-label="Ask for plan changes" value={changes} onChange={(e) => setChanges(e.target.value)} placeholder="Ask for changes to the plan" />
+        <button className="cj-secondary" disabled={!changes.trim() || busy} onClick={() => { onAskChanges(changes); setChanges('') }}>
+          Ask for changes
+        </button>
+      </div>
+    </section>
+  )
+}

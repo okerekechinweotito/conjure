@@ -156,10 +156,10 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 1.3, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 6.5, 16.4, 16.5_
 
-- [ ] 22. UI: live build view
-  - [ ] 22.1 Write `StageTrack.tsx` (six stages, bubble only while running), `PlanCard.tsx` (labels, reasons with doc refs, permissions with advisory notes, Approve and Ask for changes), `ChatThread.tsx` (history and reply box), `Findings.tsx` (rule, path, message, fix round), `OmenView.tsx` (`MarkdownRenderer`), `SummonPanel.tsx` (one question with permissions, clash question, Open app via `useNavigate`, manual commands on failure or no).
-  - [ ] 22.2 Poll `GET /builds/<id>` every 2 s while open and unfinished; reopening the page restores the current build.
-  - [ ] 22.3 Tests: stages render for each status; Summon hidden when `failed`; clash shows a separate question; Open app navigates to the page route; polling stops when done.
+- [x] 22. UI: live build view
+  - [x] 22.1 Write `StageTrack.tsx` (six stages, bubble only while running), `PlanCard.tsx` (labels, reasons with doc refs, permissions with advisory notes, Approve and Ask for changes), `ChatThread.tsx` (history and reply box), `Findings.tsx` (rule, path, message, fix round), `ReportView.tsx` (`MarkdownRenderer`), `InstallPanel.tsx` (one question with permissions, clash question, owner hand-off with Copy path, Open the App Store and Done, Open app via `useNavigate`, manual commands on failure or no), all composed in `BuildView.tsx`.
+  - [x] 22.2 Poll `GET /builds/<id>` every 2 s while open and unfinished; reopening the page restores the current build.
+  - [x] 22.3 Tests: stages render for each status; Summon hidden when `failed`; clash shows a separate question; Open app navigates to the page route; polling stops when done.
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 3.2, 3.5, 3.6, 3.7, 5.1, 5.2, 5.3, 5.4, 5.5, 9.7, 10.1, 11.1, 11.3, 11.5, 11.6, 11.7_
 
