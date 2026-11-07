@@ -1,0 +1,250 @@
+"""The build stage machine (design section 6).
+
+Stages (plain names in code): plan -> generate -> check -> fix -> report -> install.
+The UI shows them as Divine, Brew, Taste, Exorcise, Omen, Summon.
+
+Only the Conjurer agent writes app files. This module decides every transition,
+runs every check, and never trusts the agent's word for completion: it waits for
+signal files the agent writes last, with a timeout.
+"""
+
+import asyncio
+import json
+import re
+from pathlib import Path
+
+from . import docs, ingredients, messages
+from .schema_check import check_plan
+from .store import read_json, utc_now
+
+AGENT = "conjurer"
+KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+ACTIVE = {"running"}
+
+
+class PipelineError(Exception):
+    def __init__(self, message, status=400, code="bad_request", **extra):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.extra = extra
+
+
+class Pipeline:
+    def __init__(self, root, store, gateway, cli, poll_s=2.0, stage_timeout_s=900):
+        self.root = Path(root)
+        self.store = store
+        self.gateway = gateway
+        self.cli = cli
+        self.poll_s = poll_s
+        self.stage_timeout_s = stage_timeout_s
+        self.tasks = {}
+
+    # -- paths -------------------------------------------------------------
+    def build_dir(self, build_id):
+        return self.store.build_dir(build_id)
+
+    def signals(self, build_id):
+        return self.build_dir(build_id) / "signals"
+
+    def paths(self, build):
+        p = {
+            "build dir": self.build_dir(build["id"]),
+            "plan schema": self.root / "backend" / "schemas" / "plan.schema.json",
+            "Old Scrolls (Crew docs)": self.root / "docs" / "crew",
+            "house rules": self.root / "docs" / "house-rules.md",
+            "Pact (rules)": self.root / "pact" / "rules.json",
+            "templates": self.root / "templates",
+        }
+        if build.get("sourcePath"):
+            p["app source dir"] = build["sourcePath"]
+        return {k: str(v) for k, v in p.items()}
+
+    # -- helpers -----------------------------------------------------------
+    def busy(self):
+        for entry in self.store.index():
+            if entry.get("status") in ACTIVE:
+                return entry
+        return None
+
+    def _spawn(self, build_id, coro):
+        task = asyncio.ensure_future(self._guard(build_id, coro))
+        self.tasks[build_id] = task
+        return task
+
+    async def _guard(self, build_id, coro):
+        try:
+            await coro
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # any stage crash becomes a visible failed build
+            rec = self.store.get(build_id)
+            if rec and rec.get("status") not in ("cancelled",):
+                self.store.note(rec, f"Stage failed: {exc}", status="failed", failure=str(exc))
+
+    async def wait_for(self, build_id, *names):
+        """Wait until one of the signal paths exists. Returns its name, or None on timeout/cancel."""
+        deadline = asyncio.get_event_loop().time() + self.stage_timeout_s
+        while True:
+            rec = self.store.get(build_id) or {}
+            if rec.get("status") == "cancelled":
+                return None
+            for n in names:
+                if (self.build_dir(build_id) / n).exists():
+                    return n
+            if asyncio.get_event_loop().time() >= deadline:
+                return None
+            await asyncio.sleep(self.poll_s)
+
+    def _clear(self, build_id, *names):
+        for n in names:
+            p = self.build_dir(build_id) / n
+            if p.exists():
+                p.unlink()
+
+    # -- start (Divine) -----------------------------------------------------
+    async def start(self, description, selections=None, spell_id=None, kind="new", base=None):
+        running = self.busy()
+        if running:
+            raise PipelineError(f"The cauldron is busy brewing {running.get('appName') or running['id']}.",
+                                409, "busy", running=running)
+        if not isinstance(description, str) or not description.strip():
+            if not (selections or {}).get("ingredients"):
+                raise PipelineError("Write an incantation or pick at least one ingredient.", 400, "empty")
+        sel = dict(selections or {})
+        picked, added = ingredients.with_needs([i for i in sel.get("ingredients", []) if i in ingredients.BY_ID])
+        sel["ingredients"] = picked
+        build = {
+            "id": self.store.new_build_id(), "kind": kind, "appName": (base or {}).get("appName"),
+            "selections": sel, "autoAdded": added, "spellId": spell_id, "description": description or "",
+            "stage": "plan", "status": "running", "fixRound": 0, "installed": bool((base or {}).get("installed")),
+            "sourcePath": (base or {}).get("sourcePath"), "version": (base or {}).get("version"),
+            "baseBuild": (base or {}).get("id"), "createdAt": utc_now(), "history": [],
+            "docs": {"stale": docs.status(self.root)["stale"]},
+        }
+        build["slotKey"] = f"conjure-{build['id']}"
+        self.signals(build["id"]).mkdir(parents=True, exist_ok=True)
+        self.store.note(build, "Build started")
+        try:
+            await self.gateway.create_slot(build["slotKey"], AGENT, f"Conjure: {(description or 'new app')[:40]}")
+        except Exception as exc:
+            self.store.note(build, f"Could not reach Crew: {exc}", status="failed", failure=str(exc))
+            raise PipelineError(f"Crew gateway is not reachable: {exc}", 503, "no_gateway", build=build)
+        self._spawn(build["id"], self._divine(build["id"], messages.divine(build, self.paths(build), ingredients.INGREDIENTS)))
+        return build
+
+    async def _divine(self, build_id, message):
+        rec = self.store.get(build_id)
+        self._clear(build_id, "plan.json", "signals/questions.json")
+        await self.gateway.send(rec["slotKey"], message)
+        retried = False
+        while True:
+            got = await self.wait_for(build_id, "plan.json", "signals/questions.json")
+            rec = self.store.get(build_id)
+            if rec.get("status") == "cancelled":
+                return
+            if got is None:
+                self.store.note(rec, "The Conjurer did not finish planning in time", status="failed",
+                                failure="The Conjurer did not finish")
+                return
+            if got == "signals/questions.json":
+                q = read_json(self.build_dir(build_id) / got, {}).get("questions", [])[:3]
+                self.store.note(rec, "The Conjurer has questions", status="waiting_user", questions=q)
+                return
+            plan = read_json(self.build_dir(build_id) / "plan.json")
+            errors = ["plan.json is not valid JSON"] if plan is None else check_plan(plan)
+            # A name clash with an existing source dir is decided at approval time (req 8.3).
+            if errors and not retried:
+                retried = True
+                self._clear(build_id, "plan.json")
+                await self.gateway.send(rec["slotKey"], messages.schema_errors(errors))
+                continue
+            if errors:
+                self.store.note(rec, "The plan does not match the schema", status="waiting_user", planErrors=errors, plan=None)
+                return
+            if rec.get("kind") == "change":
+                plan["name"] = rec["appName"]
+            self.store.note(rec, "Plan ready for approval", status="waiting_user", plan=plan, planErrors=[],
+                            questions=[], appName=plan["name"])
+            return
+
+    async def reply(self, build_id, text):
+        rec = self._get(build_id)
+        if rec["status"] in ("running",):
+            raise PipelineError("The Conjurer is still working; wait for it to finish.", 409, "running")
+        if rec["stage"] != "plan" or rec["status"] != "waiting_user":
+            raise PipelineError("Replies are only taken while planning.", 409, "wrong_stage")
+        self.store.note(rec, "User replied", status="running", questions=[])
+        self._spawn(build_id, self._divine(build_id, messages.user_reply(text)))
+        return self.store.get(build_id)
+
+    async def cancel(self, build_id):
+        rec = self._get(build_id)
+        if rec["status"] not in ("running", "waiting_user"):
+            raise PipelineError("This build has already finished.", 409, "finished")
+        task = self.tasks.pop(build_id, None)
+        if task and not task.done():
+            task.cancel()
+        try:
+            await self.gateway.stop(rec["slotKey"])
+        except Exception:
+            pass  # the session may already be idle; the build is cancelled either way
+        rec = self.store.get(build_id)
+        self.store.note(rec, "Cancelled by the user; files kept", status="cancelled")
+        if self.on_cancel:
+            await self.on_cancel(build_id)
+        return self.store.get(build_id)
+
+    on_cancel = None  # set by the report stage to write a report for cancelled builds
+
+    def _get(self, build_id):
+        try:
+            rec = self.store.get(build_id)
+        except ValueError:
+            rec = None
+        if not rec:
+            raise PipelineError("No such build.", 404, "not_found")
+        return rec
+
+    async def history(self, build_id, limit=50):
+        rec = self._get(build_id)
+        return await self.gateway.history(rec["slotKey"], limit)
+
+    def view(self, build_id):
+        rec = self._get(build_id)
+        bdir = self.build_dir(build_id)
+        n = rec.get("fixRound", 0)
+        findings = read_json(bdir / f"findings-{n}.json")
+        report = None
+        if rec.get("sourcePath") and (Path(rec["sourcePath"]) / "CONJURE_REPORT.md").exists():
+            report = (Path(rec["sourcePath"]) / "CONJURE_REPORT.md").read_text()
+        elif (bdir / "CONJURE_REPORT.md").exists():
+            report = (bdir / "CONJURE_REPORT.md").read_text()
+        return {"build": rec, "findings": findings, "report": report}
+
+    # -- approve ------------------------------------------------------------
+    async def approve(self, build_id, rename=None, as_new_version=False):
+        rec = self._get(build_id)
+        if rec["stage"] != "plan" or rec["status"] != "waiting_user" or not rec.get("plan"):
+            raise PipelineError("There is no valid plan to approve yet.", 409, "no_plan")
+        if rename:
+            if not KEBAB.match(rename):
+                raise PipelineError("A new name must be kebab-case.", 400, "bad_name")
+            rec["plan"]["name"] = rename
+        name = rec["plan"]["name"]
+        if rec["kind"] == "new" and self.store.app_dir(name).exists() and not as_new_version:
+            raise PipelineError(f"An app named {name} already exists.", 409, "name_exists",
+                                choices=["Pick a new name", "Make a new version of the existing app"])
+        if rec["kind"] == "new" and as_new_version:
+            prev = next((b for b in self.store.index() if b.get("appName") == name and b["id"] != build_id), None)
+            rec["kind"] = "change"
+            rec["baseBuild"] = prev["id"] if prev else None
+            rec["plan"].setdefault("bump", "minor")
+        rec["appName"] = name
+        rec["sourcePath"] = str(self.store.app_dir(name))
+        self.store.note(rec, "Plan approved", stage="generate", status="running")
+        if self.on_approve:
+            self._spawn(build_id, self.on_approve(build_id))
+        return self.store.get(build_id)
+
+    on_approve = None  # the generate stage, wired in task 14

@@ -1,0 +1,88 @@
+"""Build routes (design section 7). The gateway forwards /apps/conjure/api/<path> as /api/<path>."""
+
+from aiohttp import web
+
+from .pipeline import PipelineError
+
+PIPELINE_KEY = "pipeline"
+
+
+def _pipe(request):
+    from .server import ctx
+
+    return ctx(request)[PIPELINE_KEY]
+
+
+async def _body(request):
+    raw = await request.read()  # cached by the auth middleware's read
+    if not raw:
+        return {}
+    try:
+        data = await request.json()
+    except ValueError:
+        raise PipelineError("Body must be JSON.", 400, "bad_json")
+    return data if isinstance(data, dict) else {}
+
+
+def _handle(fn):
+    async def wrapped(request):
+        try:
+            return web.json_response(await fn(request))
+        except PipelineError as exc:
+            return web.json_response({"error": str(exc), "code": exc.code, **exc.extra}, status=exc.status)
+
+    return wrapped
+
+
+@_handle
+async def list_builds(request):
+    return {"builds": _pipe(request).store.index()}
+
+
+@_handle
+async def start_build(request):
+    b = await _body(request)
+    build = await _pipe(request).start(b.get("description", ""), b.get("selections") or {}, b.get("spellId"))
+    return {"build": build}
+
+
+@_handle
+async def get_build(request):
+    return _pipe(request).view(request.match_info["id"])
+
+
+@_handle
+async def get_messages(request):
+    limit = int(request.query.get("limit", "50") or 50)
+    return await _pipe(request).history(request.match_info["id"], max(1, min(limit, 200)))
+
+
+@_handle
+async def post_message(request):
+    b = await _body(request)
+    text = b.get("text")
+    if not isinstance(text, str) or not text.strip():
+        raise PipelineError("Write a reply first.", 400, "empty")
+    return {"build": await _pipe(request).reply(request.match_info["id"], text[:16000])}
+
+
+@_handle
+async def approve(request):
+    b = await _body(request)
+    return {"build": await _pipe(request).approve(request.match_info["id"], b.get("rename"), bool(b.get("asNewVersion")))}
+
+
+@_handle
+async def cancel(request):
+    return {"build": await _pipe(request).cancel(request.match_info["id"])}
+
+
+def register(app):
+    r = app.router
+    r.add_get("/api/builds", list_builds)
+    r.add_post("/api/builds", start_build)
+    r.add_get("/api/builds/{id}", get_build)
+    r.add_get("/api/builds/{id}/messages", get_messages)
+    r.add_post("/api/builds/{id}/messages", post_message)
+    r.add_post("/api/builds/{id}/approve", approve)
+    r.add_post("/api/builds/{id}/cancel", cancel)

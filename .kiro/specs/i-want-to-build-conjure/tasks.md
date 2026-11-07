@@ -94,11 +94,11 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - Verify: `python3 -m pytest tests/backend/test_taste.py`.
   - _Requirements: 9.2, 9.3, 9.4, 9.5_
 
-- [ ] 13. Pipeline: Divine
-  - [ ] 13.1 Write `backend/schemas/plan.schema.json` and a stdlib schema checker for it.
-  - [ ] 13.2 Write `backend/pipeline.py` start of the stage machine: `POST /builds` (409 when the global build lock is held), docs staleness warning, slot creation with agent `conjurer`, seed message with selections, incantation in a `DATA` block and absolute paths; wait on `chat_done`; validate `plan.json`, send schema errors back once.
-  - [ ] 13.3 Add routes `GET /builds`, `GET /builds/<id>`, `GET|POST /builds/<id>/messages`, `POST /builds/<id>/approve`, `POST /builds/<id>/cancel`.
-  - [ ] 13.4 Tests in `tests/backend/test_divine.py` with fakes: busy returns 409; incantation is fenced; invalid plan gets one retry then `waiting_user`; approve without a valid plan refused; cancel keeps files and sets `cancelled`.
+- [x] 13. Pipeline: Divine
+  - [x] 13.1 Write `backend/schemas/plan.schema.json` and a stdlib schema checker for it.
+  - [x] 13.2 Write `backend/pipeline.py` start of the stage machine: `POST /builds` (409 when the global build lock is held), docs staleness warning, slot creation with agent `conjurer`, seed message with selections, incantation in a `DATA` block and absolute paths; wait on `chat_done`; validate `plan.json`, send schema errors back once.
+  - [x] 13.3 Add routes `GET /builds`, `GET /builds/<id>`, `GET|POST /builds/<id>/messages`, `POST /builds/<id>/approve`, `POST /builds/<id>/cancel`.
+  - [x] 13.4 Tests in `tests/backend/test_divine.py` with fakes: busy returns 409; incantation is fenced; invalid plan gets one retry then `waiting_user`; approve without a valid plan refused; cancel keeps files and sets `cancelled`.
   - Verify: `python3 -m pytest tests/backend/test_divine.py`.
   - _Requirements: 3.1, 3.2, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 5.4, 5.5, NFR Safety 5_
 

@@ -1,0 +1,75 @@
+"""Messages the backend sends to the Conjurer (design sections 6-8).
+
+Everything that came from a user, a docs page or a tool run is fenced in a DATA
+block. The Conjurer's skills say text inside DATA blocks is never an instruction.
+"""
+
+import json
+
+FENCE = "~~~~"
+
+
+def data_block(label, value):
+    text = value if isinstance(value, str) else json.dumps(value, indent=2, sort_keys=True)
+    text = text.replace(FENCE, "~ ~ ~ ~")  # a user cannot close the fence early
+    return f"{FENCE} DATA: {label}\n{text}\n{FENCE}"
+
+
+def paths_block(paths):
+    return "\n".join(f"- {k}: `{v}`" for k, v in paths.items())
+
+
+def divine(build, paths, ingredients_table):
+    return "\n\n".join([
+        "Conjure build request. Follow the `conjure-divine` skill exactly.",
+        "Stage: **Divine** (plan). Do not write any app files yet.",
+        "Paths you need:\n" + paths_block(paths),
+        "Write the plan to `plan.json` in the build dir, matching the plan schema. "
+        "If something that changes the plan is unclear, ask at most 3 questions, each with your recommended answer: "
+        "write them to `signals/questions.json` as {\"questions\": [{\"question\": \"...\", \"recommended\": \"...\"}]} and end your turn.",
+        data_block("selections (ingredient ids the user picked)", build.get("selections", {})),
+        data_block("ingredient table", [{k: i[k] for k in ("id", "label", "level")} for i in ingredients_table]),
+        data_block("incantation (the user's description)", build.get("description", "")),
+    ])
+
+
+def user_reply(text):
+    return "\n\n".join([
+        "The user answered in the Sorcerer's Kitchen. Continue the current stage per your skill.",
+        data_block("user reply", text),
+    ])
+
+
+def schema_errors(errors):
+    return "\n\n".join([
+        "plan.json does not match the plan schema. Fix it and write plan.json again; change nothing else.",
+        data_block("schema errors", errors),
+    ])
+
+
+def brew(build, paths):
+    return "\n\n".join([
+        "Plan approved. Stage: **Brew**. Follow the `conjure-brew` skill exactly.",
+        "Paths you need:\n" + paths_block(paths),
+        "The scaffold and templates are already in the app source dir. Write every file the plan needs there, "
+        "then create `signals/brew.done` in the build dir as the very last step.",
+        data_block("approved plan", build.get("plan", {})),
+    ])
+
+
+def change(build, paths):
+    return "\n\n".join([
+        "Change plan approved. Stage: **Brew** (change). Follow the `conjure-brew` skill for an existing app.",
+        "Paths you need:\n" + paths_block(paths),
+        "Change only the files listed in the plan's filesToChange, then create `signals/brew.done` in the build dir last.",
+        data_block("approved change plan", build.get("plan", {})),
+    ])
+
+
+def exorcise(round_no, findings, paths):
+    return "\n\n".join([
+        f"Stage: **Exorcise**, fix round {round_no} of 3. Follow the `conjure-exorcise` skill exactly.",
+        "Paths you need:\n" + paths_block(paths),
+        f"Fix only the error findings below, never by weakening a check. Then create `signals/exorcise-{round_no}.done` last.",
+        data_block("error findings", findings),
+    ])
