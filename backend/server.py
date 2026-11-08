@@ -73,6 +73,7 @@ def create_app(root=None, data_dir=None, secret=None, **services):
     stages.wire(pipe, smoke_fn=services.get("smoke_fn"), validate_fn=services.get("validate_fn"))
     report.wire(pipe)
     install.wire(pipe)
+    pipe.recover()  # a fresh process owns no running build; settle what the last one left behind
     app[APP_KEY] = {"root": root, "store": store, "gateway": gw, "cli": cli, routes.PIPELINE_KEY: pipe,
                     **{k: v for k, v in services.items() if k not in ("gateway", "cli")}}
     routes.register(app)

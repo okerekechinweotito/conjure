@@ -27,6 +27,29 @@ export function partsSummary(sel: Selections, all: Ingredient[]): string {
   return sel.ingredients.map((id) => all.find((i) => i.id === id)?.label ?? id).join(', ')
 }
 
+const SEEN_KEY = 'conjure.seenPassed'
+
+function readSeen(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') as Record<string, string>
+  } catch {
+    return {}
+  }
+}
+
+function writeSeen(v: Record<string, string>) {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(v))
+  } catch {
+    // storage may be off; the badge just stays a little longer
+  }
+}
+
+// How many builds need the user: waiting on them, or passed and not opened since.
+export function needsYou(builds: BuildEntry[], seen: Record<string, string>): number {
+  return builds.filter((b) => b.status === 'waiting_user' || (b.status === 'passed' && seen[b.id] !== b.updatedAt)).length
+}
+
 // Size the page to the space left under the host header, so only the panes scroll, never the page.
 function useFitHeight() {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -39,7 +62,13 @@ function useFitHeight() {
     }
     fit()
     window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
+    // Also refit when the host's own layout moves (a banner above the page, the header changing height).
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
+    ro?.observe(document.body)
+    return () => {
+      window.removeEventListener('resize', fit)
+      ro?.disconnect()
+    }
   }, [])
   return ref
 }
@@ -62,8 +91,18 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const [syncing, setSyncing] = useState(false)
   const [starting, setStarting] = useState(false)
 
-  // Sidebar badge: builds waiting for you (a plan or questions to answer, or a passed app to install).
-  const attention = builds.filter((b) => b.status === 'waiting_user' || b.status === 'passed').length
+  // Sidebar badge: builds waiting for you. A plan or questions always count; a passed app counts
+  // only until you open it once, so declining to install does not leave the badge on forever.
+  const [seen, setSeen] = useState<Record<string, string>>(() => readSeen())
+  useEffect(() => {
+    const b = builds.find((x) => x.id === current)
+    if (b && b.status === 'passed' && seen[b.id] !== b.updatedAt) {
+      const next = { ...seen, [b.id]: b.updatedAt }
+      setSeen(next)
+      writeSeen(next)
+    }
+  }, [current, builds, seen])
+  const attention = needsYou(builds, seen)
   useEffect(() => {
     try {
       setBadge?.(attention)
@@ -76,6 +115,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     const r = await api.get<{ builds: BuildEntry[] }>('/builds')
     const list = r.builds ?? []
     setBuilds(list)
+    // The open build was deleted: go back to New app instead of showing a load error.
+    setCurrent((c) => (c && !list.some((b) => b.id === c) ? null : c))
     return list
   }, [])
 
@@ -100,9 +141,11 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     setSpellId(null)
   }
 
+  // Emptying the box unpicks the spell but keeps the parts (including any you ticked by hand).
+  // Clicking the picked spell chip again is the full undo.
   function describe(text: string) {
-    if (spellId && !text.trim()) unpick()
-    else setDescription(text)
+    setDescription(text)
+    if (spellId && !text.trim()) setSpellId(null)
   }
 
   function pick(spell: Spell) {

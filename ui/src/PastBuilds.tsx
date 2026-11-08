@@ -23,9 +23,19 @@ const UNINSTALL_LABEL = `${NAMES.uninstall.themed} (${NAMES.uninstall.plain})`
 
 type Preset = { label: string; path: string }
 
+const PICK_POLLS = 200 // a little over the backend's 180 s dialog timeout at 1 s per poll
+let pickPollMs = 1000
+// Tests shorten the poll interval.
+export function setPickPollMs(ms: number) {
+  pickPollMs = ms
+}
+
 // The app goes into its own folder inside the one the user picked.
+// If the picked folder is already named after the app, use it as is (no night-watch/night-watch).
 export function copyTarget(folder: string, build: BuildEntry): string {
-  return `${folder.trim().replace(/\/+$/, '')}/${build.appName ?? build.id}`
+  const base = folder.trim().replace(/\/+$/, '')
+  const name = build.appName ?? build.id
+  return base.split('/').pop() === name ? base : `${base}/${name}`
 }
 
 type Panel = { kind: 'change' | 'copy' | 'uninstall' | 'delete'; build: BuildEntry } | null
@@ -36,22 +46,26 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
   const [message, setMessage] = useState<string | null>(null)
   const [presets, setPresets] = useState<Preset[]>([])
   const [picking, setPicking] = useState(false)
+  const [suggestion, setSuggestion] = useState<string | null>(null)
 
-  async function submit() {
+  async function submit(exact?: string) {
     if (!panel) return
     setMessage(null)
+    setSuggestion(null)
     try {
       if (panel.kind === 'change') {
         const r = await api.post<{ build: BuildEntry }>(`/builds/${panel.build.id}/change`, { description: text })
         onOpen(r.build.id)
       } else if (panel.kind === 'copy') {
-        const r = await api.post<{ copiedTo: string }>(`/builds/${panel.build.id}/copy`, { target: copyTarget(text, panel.build) })
+        const r = await api.post<{ copiedTo: string }>(`/builds/${panel.build.id}/copy`, { target: exact ?? copyTarget(text, panel.build) })
         setMessage(`Copied to ${r.copiedTo}`)
       }
       setPanel(null)
       setText('')
       refresh()
     } catch (e) {
+      // A folder with files in it is never overwritten; offer the next free name instead.
+      if (e instanceof ApiError && e.code === 'target_exists' && typeof e.body.suggestion === 'string') setSuggestion(e.body.suggestion)
       setMessage(e instanceof ApiError ? e.message : 'Something went wrong.')
     }
   }
@@ -66,7 +80,13 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
     setPicking(true)
     setMessage(null)
     try {
-      const r = await api.post<{ path?: string; cancelled?: boolean; unsupported?: boolean }>('/folders/pick')
+      // The dialog runs in the background (Crew ends backend requests after 30 s); poll for the answer.
+      type Pick = { pending?: boolean; path?: string; cancelled?: boolean; unsupported?: boolean }
+      let r = await api.post<Pick>('/folders/pick')
+      for (let i = 0; r.pending && i < PICK_POLLS; i++) {
+        await new Promise((ok) => setTimeout(ok, pickPollMs))
+        r = await api.get<Pick>('/folders/pick')
+      }
       if (r.path) setText(r.path)
       else if (r.unsupported) setMessage('This computer has no folder dialog Conjure can open. Pick a place below or type a path.')
     } catch (e) {
@@ -159,9 +179,14 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           <input type="text" aria-label="Folder to copy to" placeholder="Or type a folder path" value={text} onChange={(e) => setText(e.target.value)} />
           {text.trim() && <span className="cj-muted cj-small">It will be copied to {copyTarget(text, panel.build)}</span>}
           <div className="cj-row">
-            <button className="cj-primary cj-small" disabled={!text.trim()} onClick={submit}>
+            <button className="cj-primary cj-small" disabled={!text.trim()} onClick={() => submit()}>
               Copy
             </button>
+            {suggestion && (
+              <button className="cj-secondary cj-go" onClick={() => submit(suggestion)}>
+                Copy to {suggestion.split('/').pop()} instead
+              </button>
+            )}
             <button className="cj-secondary" onClick={() => setPanel(null)}>
               Close
             </button>
@@ -177,7 +202,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <button className="cj-primary" disabled={!text.trim()} onClick={submit}>
+          <button className="cj-primary" disabled={!text.trim()} onClick={() => submit()}>
             {panel.kind === 'change' ? 'Plan the change' : 'Copy'}
           </button>
           <button className="cj-secondary" onClick={() => setPanel(null)}>

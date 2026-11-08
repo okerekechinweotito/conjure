@@ -59,8 +59,14 @@ async def test_copy_refuses_existing_target_and_copies(make_client, tmp_path):
     base = await passed_build(c)
     taken = tmp_path / "taken"
     taken.mkdir()
+    (taken / "mine.txt").write_text("keep me")
     r = await c.post(f"/api/builds/{base['id']}/copy", {"target": str(taken)})
-    assert r.status == 409
+    assert r.status == 409 and (await r.json())["suggestion"] == f"{taken}-2"
+    assert (taken / "mine.txt").read_text() == "keep me"
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    r = await c.post(f"/api/builds/{base['id']}/copy", {"target": str(empty)})
+    assert r.status == 200 and (empty / "app.json").exists()  # an empty folder is filled in place
     r = await c.post(f"/api/builds/{base['id']}/copy", {"target": "relative/dir"})
     assert r.status == 400
     dest = tmp_path / "my-copy"

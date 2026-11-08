@@ -130,6 +130,15 @@ describe('BuildView', () => {
     await waitFor(() => expect(calls.find((c) => c.path === '/builds/b-1/messages' && c.method === 'POST')?.body).toEqual({ text: 'Weekdays' }))
   })
 
+  it('while a stage runs, chat sends are refused and nothing is posted', async () => {
+    const calls = mockFetch({ ...MSGS, 'GET /builds/b-1': view(build({ status: 'running', stage: 'generate' })) })
+    render(<BuildView buildId="b-1" onChanged={() => undefined} pollMs={100000} />)
+    expect(await screen.findByText(/busy with this stage/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Embed send' }))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+  })
+
   it('embeds the build chat and routes planning replies through Conjure', async () => {
     const calls = mockFetch({ ...MSGS, 'GET /builds/b-1': view(build()), 'POST /builds/b-1/messages': { build: build({ status: 'running' }) } })
     render(<BuildView buildId="b-1" onChanged={() => undefined} />)

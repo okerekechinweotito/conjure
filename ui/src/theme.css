@@ -252,3 +252,7 @@
 .conjure .cj-report { display: flex; flex-direction: column; gap: 20px; padding-top: 10px; }
 .conjure .cj-report-section + .cj-report-section { border-top: 1px solid var(--cj-border); padding-top: 16px; }
 .conjure .cj-folders { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* The last cards' tooltips open upward so the pane's bottom edge never cuts them off. */
+.conjure .cj-builds li:nth-last-child(-n + 2) button.cj-icon[data-tip]:hover::after,
+.conjure .cj-builds li:nth-last-child(-n + 2) button.cj-icon[data-tip]:focus-visible::after { top: auto; bottom: calc(100% + 4px); }
+.conjure .cj-busy-note { margin: 0; padding: 6px 4px; }

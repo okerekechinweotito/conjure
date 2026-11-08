@@ -141,8 +141,29 @@ async def folder_presets(request):
 
 @_handle
 async def pick_folder(request):
-    # The dialog blocks until the owner answers, so it runs off the event loop.
-    return await asyncio.to_thread(folder_picker.pick)
+    """Open the folder dialog in the background and answer at once.
+
+    Crew's proxy ends any backend request after 30 s, and a person can take longer than that
+    to pick a folder, so the page polls GET /api/folders/pick for the answer.
+    """
+    pipe = _pipe(request)
+    job = getattr(pipe, "_folder_job", None)
+    if job is None or job.done():
+        pipe._folder_job = asyncio.ensure_future(asyncio.to_thread(folder_picker.pick))
+    return {"pending": True}
+
+
+@_handle
+async def pick_folder_result(request):
+    job = getattr(_pipe(request), "_folder_job", None)
+    if job is None:
+        return {"cancelled": True}
+    if not job.done():
+        return {"pending": True}
+    try:
+        return job.result()
+    except Exception as exc:
+        raise PipelineError(f"Could not open the folder dialog: {exc}", 500, "picker_failed")
 
 
 @_handle
@@ -171,6 +192,7 @@ def register(app):
     r.add_post("/api/settings/model", set_default_model)
     r.add_get("/api/folders/presets", folder_presets)
     r.add_post("/api/folders/pick", pick_folder)
+    r.add_get("/api/folders/pick", pick_folder_result)
     r.add_post("/api/builds/{id}/change", change)
     r.add_post("/api/builds/{id}/copy", copy)
     r.add_post("/api/builds/{id}/install", install)

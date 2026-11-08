@@ -18,13 +18,25 @@ interface Props {
   onReply: (text: string) => Promise<void>
   version: string
   model?: string | null
+  // A stage is running: chat sends are refused until it stops.
+  busy?: boolean
+}
+
+// ChatEmbed keeps the typed text and shows a notice when onSend throws, so nothing is lost.
+async function refuseWhileBusy(): Promise<void> {
+  throw new Error('The Conjurer is busy with this stage.')
 }
 
 // The build's chat session. Uses the host's ChatEmbed (streaming, approvals, option chips, Stop)
 // and falls back to a read-only list of recent messages on a host without it.
-export function ChatThread({ buildId, slotKey, canReply, questions, onReply, version, model }: Props) {
+export function ChatThread({ buildId, slotKey, canReply, questions, onReply, version, model, busy = false }: Props) {
   const navigate = useNavigate()
   const pending = canReply && questions && questions.length > 0
+  const busyNote = (
+    <p className="cj-muted cj-small cj-busy-note" role="status">
+      The Conjurer is busy with this stage. You can send messages again when it stops, or press Cancel build.
+    </p>
+  )
 
   const askBox = pending ? (
     <div className="cj-questions" role="group" aria-label="Questions">
@@ -55,9 +67,11 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
             startAtBottom
             hide={['header']}
             placeholder={canReply ? 'Answer the Conjurer, or ask for changes' : 'Message the Conjurer'}
-            aboveComposer={askBox}
+            aboveComposer={busy ? busyNote : askBox}
             // While the plan waits for the user, send through Conjure so the pipeline sees the answer.
-            onSend={canReply ? (text) => onReply(text) : undefined}
+            // While a stage runs, also go through Conjure: it refuses, so a chat message cannot pull the
+            // Conjurer off a Brew or Fix turn. Once the build stops, chat goes straight to the session.
+            onSend={busy ? refuseWhileBusy : canReply ? (text) => onReply(text) : undefined}
           />
         </div>
       ) : (

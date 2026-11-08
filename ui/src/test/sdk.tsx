@@ -34,7 +34,8 @@ export function ChatEmbed(props: { slotKey: string; aboveComposer?: unknown; onS
   return (
     <div data-testid="chat-embed" data-slot={props.slotKey}>
       {props.aboveComposer as never}
-      <button onClick={() => props.onSend?.('typed in embed')}>Embed send</button>
+      {/* The real ChatEmbed catches a refused send and keeps the text; so does this stand-in. */}
+      <button onClick={() => props.onSend?.('typed in embed')?.catch(() => undefined)}>Embed send</button>
     </div>
   )
 }

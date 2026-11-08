@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { BuilderPage } from './BuilderPage'
+import { BuilderPage, needsYou } from './BuilderPage'
 import { ModelPicker } from './ModelPicker'
-import { PastBuilds } from './PastBuilds'
+import { PastBuilds, copyTarget, setPickPollMs } from './PastBuilds'
 import { BASE_ROUTES, mockFetch } from './test/fetch'
 import { sdkState } from './test/sdk'
 import type { BuildEntry } from './types'
@@ -23,8 +23,68 @@ describe('Kitchen polish', () => {
     expect(screen.getByText('Conjure decides')).toBeInTheDocument()
     fireEvent.click(chip)
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } })
-    expect(screen.getByText('Conjure decides')).toBeInTheDocument()
+    // Emptying the box unpicks the spell but keeps its parts.
+    expect(screen.queryByText('Conjure decides')).toBeNull()
     expect(chip).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('a passed build stops counting on the badge once opened', () => {
+    const list = [B({ id: 'b-1', status: 'passed', updatedAt: 't1' }), B({ id: 'b-2', status: 'waiting_user' })]
+    expect(needsYou(list, {})).toBe(2)
+    expect(needsYou(list, { 'b-1': 't1' })).toBe(1)
+    expect(needsYou(list, { 'b-1': 't0' })).toBe(2) // it changed since you looked
+  })
+
+  it('Copy does not nest a folder already named after the app', () => {
+    expect(copyTarget('/Users/me/night-watch/', B({}))).toBe('/Users/me/night-watch')
+    expect(copyTarget('/Users/me/Desktop', B({}))).toBe('/Users/me/Desktop/night-watch')
+  })
+
+  it('a folder with files offers the next free name', async () => {
+    const calls = mockFetch({
+      'GET /folders/presets': { presets: [] },
+      'POST /builds/b-1/copy': (body) =>
+        (body as { target: string }).target.endsWith('-2')
+          ? { json: { copiedTo: '/d/night-watch-2' } }
+          : { status: 409, json: { error: '/d/night-watch already has files in it.', code: 'target_exists', suggestion: '/d/night-watch-2' } },
+    })
+    render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy source' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Folder to copy to' }), { target: { value: '/d' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy to night-watch-2 instead' }))
+    await waitFor(() => expect(calls.filter((c) => c.path === '/builds/b-1/copy').map((c) => (c.body as { target: string }).target)).toEqual(['/d/night-watch', '/d/night-watch-2']))
+  })
+
+  it('the folder dialog answer is polled for', async () => {
+    setPickPollMs(5)
+    let n = 0
+    mockFetch({
+      'GET /folders/presets': { presets: [] },
+      'POST /folders/pick': { pending: true },
+      'GET /folders/pick': () => ({ json: n++ < 2 ? { pending: true } : { path: '/Users/me/Code' } }),
+    })
+    render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy source' }))
+    fireEvent.click(screen.getByRole('button', { name: /Choose folder/ }))
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Folder to copy to' })).toHaveValue('/Users/me/Code'))
+  })
+
+  it('deleting the open build goes back to New app', async () => {
+    let builds = [B({ id: 'b-9', status: 'cancelled' })]
+    mockFetch({ ...BASE_ROUTES, 'GET /builds': () => ({ json: { builds } }), 'POST /builds/b-9/delete': () => { builds = []; return { json: { deleted: 'b-9' } } } })
+    render(
+      <BuilderPage
+        renderBuild={(id) => <p>open {id}</p>}
+        renderCrypt={(list, onOpen, refresh, sel) => <PastBuilds builds={list} onOpen={onOpen} refresh={refresh} selected={sel} />}
+      />,
+    )
+    fireEvent.click(await screen.findByText('night-watch'))
+    expect(screen.getByText('open b-9')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this build' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete it' }))
+    await waitFor(() => expect(screen.queryByText('open b-9')).toBeNull())
+    expect(screen.getByText('Conjure decides')).toBeInTheDocument()
   })
 
   it('the sidebar badge counts builds that need you', async () => {

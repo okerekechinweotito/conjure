@@ -132,6 +132,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
       canReply={planning}
       questions={b.questions}
       model={b.model}
+      busy={b.status === 'running'}
       onReply={(text) => act(`/builds/${b.id}/messages`, { text })}
     />
     </>

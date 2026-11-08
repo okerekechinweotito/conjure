@@ -212,11 +212,18 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
         dest = Path(target).expanduser()
         if not dest.is_absolute():
             raise PipelineError("Use an absolute folder path.", 400, "relative_target")
-        if dest.exists():
-            raise PipelineError(f"{dest} already exists; pick a new folder.", 409, "target_exists")
+        # An empty folder (for example one just made in the folder dialog) is filled in place.
+        # A folder with files is never touched; the user gets a free name to use instead.
+        empty_dir = dest.is_dir() and not dest.is_symlink() and not any(dest.iterdir())
+        if dest.exists() and not empty_dir:
+            n = 2
+            while Path(f"{dest}-{n}").exists():
+                n += 1
+            raise PipelineError(f"{dest} already has files in it.", 409, "target_exists", suggestion=f"{dest}-{n}")
         if not dest.parent.is_dir():
             raise PipelineError(f"{dest.parent} does not exist.", 400, "no_parent")
-        shutil.copytree(src, dest, symlinks=True, ignore=shutil.ignore_patterns("node_modules", "__pycache__", ".venv"))
+        shutil.copytree(src, dest, symlinks=True, dirs_exist_ok=empty_dir,
+                        ignore=shutil.ignore_patterns("node_modules", "__pycache__", ".venv"))
         pipe.store.note(rec, f"Source copied to {dest}")
         return {"copiedTo": str(dest)}
 

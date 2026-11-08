@@ -180,6 +180,29 @@ class Pipeline:
         self._spawn(build["id"], self._plan(build["id"], messages.plan(build, self.paths(build), ingredients.INGREDIENTS)))
         return build
 
+    # -- restart recovery --------------------------------------------------
+    def recover(self):
+        """Settle builds a restart left in "running": their background task died with the old process.
+
+        A plan stage that already had a plan goes back to waiting for approval. Anything else is
+        marked failed with "did not finish", which offers Try again.
+        """
+        fixed = []
+        for entry in self.store.index():
+            if entry.get("status") != "running":
+                continue
+            rec = self.store.get(entry["id"])
+            if not rec or rec.get("status") != "running":
+                continue
+            if rec.get("stage") == "plan" and rec.get("plan"):
+                write_json(self.build_dir(rec["id"]) / "plan.json", rec["plan"])
+                self.store.note(rec, "Conjure restarted; the last plan is back for approval", status="waiting_user", questions=[])
+            else:
+                self.store.note(rec, "Conjure restarted while this build was running", status="failed",
+                                failure="Conjure restarted, so the Conjurer did not finish this stage")
+            fixed.append(rec["id"])
+        return fixed
+
     # -- model -------------------------------------------------------------
     def settings(self):
         return read_json(self.store.data_dir / "settings.json", {}) or {}
@@ -357,15 +380,25 @@ class Pipeline:
 
         pact = None
         if report is not None:
-            # Show the report in the current layout, even for builds reported by an older Conjure.
-            try:
-                report = report_mod.text_for(self, rec)[0]
-            except Exception:
-                pass  # keep the saved file
-            used = [c["ingredient"] for c in (rec.get("plan") or {}).get("contributions", []) if c.get("label") != "not built"]
-            rows = report_mod.rule_results(report_mod.load_rules(), (findings or {}).get("findings", []), used, findings is not None)
-            pact = [{"id": r["id"], "result": res, "statement": r["statement"], "source": r["source"],
-                     "findings": fs} for r, res, fs in rows]
+            # The page polls every 2 s; rebuild the report only when the build or its findings change.
+            key = (rec.get("updatedAt"), n, findings is not None and len(findings.get("findings", [])))
+            cache = getattr(self, "_report_cache", None)
+            if cache is None:
+                cache = self._report_cache = {}
+            hit = cache.get(build_id)
+            if hit and hit[0] == key:
+                report, pact = hit[1], hit[2]
+            else:
+                # Show the report in the current layout, even for builds reported by an older Conjure.
+                try:
+                    report = report_mod.text_for(self, rec)[0]
+                except Exception:
+                    pass  # keep the saved file
+                used = [c["ingredient"] for c in (rec.get("plan") or {}).get("contributions", []) if c.get("label") != "not built"]
+                rows = report_mod.rule_results(report_mod.load_rules(), (findings or {}).get("findings", []), used, findings is not None)
+                pact = [{"id": r["id"], "result": res, "statement": r["statement"], "source": r["source"],
+                         "findings": fs} for r, res, fs in rows]
+                cache[build_id] = (key, report, pact)
         return {"build": rec, "findings": findings, "report": report, "pact": pact, **view_extras(rec)}
 
     # -- approve ------------------------------------------------------------

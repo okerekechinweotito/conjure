@@ -209,3 +209,41 @@ async def test_model_list_and_switch(make_client, tmp_path):
     await c.post(f"/api/builds/{bid}/cancel")
     _, body2 = await start(c)
     assert gw.models_set[-1] == (body2["build"]["slotKey"], "claude-opus")  # new builds use the saved model
+
+
+async def test_restart_settles_running_builds(make_client, tmp_path):
+    from backend.pipeline import Pipeline
+    from backend.store import Store
+
+    store = Store(tmp_path / "data")
+    with_plan = {"id": store.new_build_id(), "status": "running", "stage": "plan", "plan": {"name": "a"}, "createdAt": "1"}
+    no_plan = {"id": store.new_build_id() + "x", "status": "running", "stage": "generate", "createdAt": "2"}
+    for r in (with_plan, no_plan):
+        store.note(r, "Build started")
+    pipe = Pipeline(tmp_path, store, None, None)
+    assert set(pipe.recover()) == {with_plan["id"], no_plan["id"]}
+    assert store.get(with_plan["id"])["status"] == "waiting_user"
+    assert (tmp_path / "data" / "builds" / with_plan["id"] / "plan.json").exists()
+    failed = store.get(no_plan["id"])
+    assert failed["status"] == "failed" and "did not finish" in failed["failure"]  # so Try again is offered
+
+
+async def test_folder_pick_answers_at_once_then_polls(make_client, tmp_path, monkeypatch):
+    import time
+
+    from backend import folder_picker
+
+    def slow_pick():
+        time.sleep(0.2)
+        return {"path": "/Users/me/Projects"}
+
+    monkeypatch.setattr(folder_picker, "pick", slow_pick)
+    c, gw, sim = await client_with(make_client, tmp_path, {})
+    assert (await (await c.post("/api/folders/pick")).json()) == {"pending": True}
+    assert (await (await c.get("/api/folders/pick")).json()) == {"pending": True}
+    for _ in range(50):
+        got = await (await c.get("/api/folders/pick")).json()
+        if not got.get("pending"):
+            break
+        await __import__("asyncio").sleep(0.05)
+    assert got == {"path": "/Users/me/Projects"}
