@@ -116,7 +116,7 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
         lines += ["## Publish to the App Store", "",
                   "Push the app to its own git repo, then add this entry to `src/kiro_crew/apps/app-registry.json` in the Crew repo and open a pull request:",
                   "", "```json", json.dumps([entry], indent=2), "```", "",
-                  "Checklist before you publish (from `docs/crew/apps/publishing.md`). Ticked items were proved by the Pact:", ""]
+                  "Checklist before you publish. Ticked items were proved by the Pact:", ""]
         lines += checklist(results, ran)
         lines.append("")
 
@@ -124,7 +124,13 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
         lines += ["## What was built", "", "| Part | Plan label | Check level | What it does |", "|---|---|---|---|"]
         for c in contribs:
             ing = ingredients.BY_ID.get(c["ingredient"], {})
-            level = "not fully checked" if ing.get("level") == ingredients.UNCHECKED else "fully checked"
+            # ✅ fully checked; ⚠️ only its files are checked (Locked Cupboard part); ➖ not built.
+            if c.get("label") == "not built":
+                level = "➖ not built"
+            elif ing.get("level") == ingredients.UNCHECKED:
+                level = "⚠️ not fully checked"
+            else:
+                level = "✅ fully checked"
             lines.append(f"| {_md_escape(ing.get('label', c['ingredient']))} | {c.get('label')} | {level} | {_md_escape(c.get('summary', ''))} |")
         lines.append("")
 
