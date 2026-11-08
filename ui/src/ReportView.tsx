@@ -71,16 +71,56 @@ export function PactList({ rows }: { rows: PactRow[] }) {
   )
 }
 
+// Split the report into its intro and its "## " sections, so each gets its own block and gap.
+export function sections(md: string): string[] {
+  return md
+    .split(/\n(?=## )/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
+const BOX = /^- (\[[ x]\]|n\/a) /
+
+// The publish checklist shows 3 items, then "View N more".
+function Checklist({ section }: { section: string }) {
+  const [all, setAll] = useState(false)
+  const lines = section.split('\n')
+  const first = lines.findIndex((l) => BOX.test(l))
+  if (first < 0) return <MarkdownRenderer content={section} />
+  const items = lines.slice(first).filter((l) => BOX.test(l))
+  const head = lines.slice(0, first).join('\n')
+  const shown = all ? items : items.slice(0, SHOWN)
+  return (
+    <div className="cj-stack cj-tight">
+      <MarkdownRenderer content={`${head}\n\n${shown.join('\n')}`} />
+      {items.length > SHOWN && (
+        <button className="cj-link cj-plain-link" onClick={() => setAll((v) => !v)}>
+          {all ? 'Show less' : `View ${items.length - SHOWN} more`}
+        </button>
+      )}
+    </div>
+  )
+}
+
 // The build report, collapsed so the install card stays in view.
 export function ReportView({ report, pact }: { report: string; pact?: PactRow[] | null }) {
+  const parts = sections(pact ? withoutPact(report) : report)
   return (
     <details className="cj-panel" aria-label={NAMES.report.plain}>
       <summary>
         <ThemedLabel name="report" />
       </summary>
-      <div className="cj-stack">
-        <MarkdownRenderer content={pact ? withoutPact(report) : report} />
-        {pact && <PactList rows={pact} />}
+      <div className="cj-report">
+        {parts.map((p, i) => (
+          <div key={i} className="cj-report-section">
+            {p.startsWith('## Publish') ? <Checklist section={p} /> : <MarkdownRenderer content={p} />}
+          </div>
+        ))}
+        {pact && pact.length > 0 && (
+          <div className="cj-report-section">
+            <PactList rows={pact} />
+          </div>
+        )}
       </div>
     </details>
   )

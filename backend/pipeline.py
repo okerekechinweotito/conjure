@@ -357,6 +357,11 @@ class Pipeline:
 
         pact = None
         if report is not None:
+            # Show the report in the current layout, even for builds reported by an older Conjure.
+            try:
+                report = report_mod.text_for(self, rec)[0]
+            except Exception:
+                pass  # keep the saved file
             used = [c["ingredient"] for c in (rec.get("plan") or {}).get("contributions", []) if c.get("label") != "not built"]
             rows = report_mod.rule_results(report_mod.load_rules(), (findings or {}).get("findings", []), used, findings is not None)
             pact = [{"id": r["id"], "result": res, "statement": r["statement"], "source": r["source"],

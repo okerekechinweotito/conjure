@@ -85,3 +85,17 @@ async def test_failed_and_cancelled_builds_still_get_reports(make_client, tmp_pa
     await c.post(f"/api/builds/{other}/cancel")
     view = await (await c.get(f"/api/builds/{other}")).json()
     assert view["build"]["status"] == "cancelled" and view["report"] and "not run" in view["report"]
+
+
+def test_order_and_empty_sections_hidden():
+    text = report.render(BUILD, GOOD_PLAN, [], RULES)
+    heads = [l for l in text.splitlines() if l.startswith("## ")]
+    assert heads[:3] == ["## Install", "## Publish to the App Store", "## What was built"]
+    assert heads[-1] == "## Checks against the Pact"
+    assert "## Not built" not in text and "## Differences from your request" not in text
+
+
+def test_failed_or_cancelled_build_has_no_install_or_publish():
+    for status in ("failed", "cancelled"):
+        text = report.render(dict(BUILD, status=status), GOOD_PLAN, [], RULES, ran=status == "failed")
+        assert "## Install" not in text and "## Publish to the App Store" not in text

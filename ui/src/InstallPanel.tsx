@@ -66,7 +66,7 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
   }
 
   return (
-    <section className="cj-panel cj-stack" aria-label="Install">
+    <section className="cj-panel cj-stack cj-fixed" aria-label="Install">
       <h3>
         <ThemedLabel themed={INSTALL.themed} plain={INSTALL.plain} />
       </h3>

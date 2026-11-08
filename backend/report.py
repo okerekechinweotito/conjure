@@ -100,25 +100,41 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
     if build.get("failure"):
         lines += [f"> Stopped: {build['failure']}", ""]
 
-    src = build.get("sourcePath") or f"~/.kiro/crew/apps/conjure/data/apps/{name}"
-    lines += ["## Install", "",
-              "Crew lets only you, the owner, install apps. In the dashboard: **Apps → Discover → Sources** (gear) → "
-              f"**Install from a local directory** → `{src}`, then enable it in **Apps → Library** and accept the trust dialog.",
-              "", "Or, in a terminal on the Crew host:", "", "```bash",
-              f"kirocrew app install {src}", f"kirocrew app enable {name}", f"kirocrew app dev {name}   # optional: live reload", "```", ""]
+    results = rule_results(rules, findings, used, ran)
+    # Install and publish only make sense for an app that passed its checks.
+    shippable = status in ("passed", "installed")
 
-    lines += ["## What was built", "", "| Part | Plan label | Check level | What it does |", "|---|---|---|---|"]
-    for c in contribs:
-        ing = ingredients.BY_ID.get(c["ingredient"], {})
-        level = "not fully checked" if ing.get("level") == ingredients.UNCHECKED else "fully checked"
-        lines.append(f"| {_md_escape(ing.get('label', c['ingredient']))} | {c.get('label')} | {level} | {_md_escape(c.get('summary', ''))} |")
-    lines.append("")
+    if shippable:
+        src = build.get("sourcePath") or f"~/.kiro/crew/apps/conjure/data/apps/{name}"
+        lines += ["## Install", "",
+                  "Crew lets only you, the owner, install apps. In the dashboard: **Apps → Discover → Sources** (gear) → "
+                  f"**Install from a local directory** → `{src}`, then enable it in **Apps → Library** and accept the trust dialog.",
+                  "", "Or, in a terminal on the Crew host:", "", "```bash",
+                  f"kirocrew app install {src}", f"kirocrew app enable {name}", f"kirocrew app dev {name}   # optional: live reload", "```", ""]
 
+        entry = {"name": name, "gitUrl": f"https://github.com/<you>/{name}", "branch": "main"}
+        lines += ["## Publish to the App Store", "",
+                  "Push the app to its own git repo, then add this entry to `src/kiro_crew/apps/app-registry.json` in the Crew repo and open a pull request:",
+                  "", "```json", json.dumps([entry], indent=2), "```", "",
+                  "Checklist before you publish (from `docs/crew/apps/publishing.md`). Ticked items were proved by the Pact:", ""]
+        lines += checklist(results, ran)
+        lines.append("")
+
+    if contribs:
+        lines += ["## What was built", "", "| Part | Plan label | Check level | What it does |", "|---|---|---|---|"]
+        for c in contribs:
+            ing = ingredients.BY_ID.get(c["ingredient"], {})
+            level = "not fully checked" if ing.get("level") == ingredients.UNCHECKED else "fully checked"
+            lines.append(f"| {_md_escape(ing.get('label', c['ingredient']))} | {c.get('label')} | {level} | {_md_escape(c.get('summary', ''))} |")
+        lines.append("")
+
+    # The sections below appear only when they have something to say.
     not_built = [(c.get("summary") or c["ingredient"], c.get("reason") or "", c.get("docRef")) for c in contribs if c.get("label") == "not built"]
     not_built += [(n["feature"], n["reason"], n.get("docRef")) for n in plan.get("notBuilt", [])]
-    lines += ["## Not built", ""]
-    lines += [f"- **{_md_escape(f)}**: {_md_escape(r)}" + (f" (see `{d}`)" if d else "") for f, r, d in not_built] or ["Nothing was left out."]
-    lines.append("")
+    if not_built:
+        lines += ["## Not built", ""]
+        lines += [f"- **{_md_escape(f)}**: {_md_escape(r)}" + (f" (see `{d}`)" if d else "") for f, r, d in not_built]
+        lines.append("")
 
     unchecked = [c for c in contribs if ingredients.BY_ID.get(c["ingredient"], {}).get("level") == ingredients.UNCHECKED and c.get("label") != "not built"]
     if unchecked:
@@ -131,53 +147,53 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
 
     diffs = [f"{c.get('summary') or c['ingredient']}: planned as **{c.get('label')}**" for c in contribs if c.get("label") != "build"]
     diffs += [f"{ingredients.BY_ID.get(k, {}).get('label', k)} was added: {v}" for k, v in (build.get("autoAdded") or {}).items()]
-    lines += ["## Differences from your request", ""]
-    lines += [f"- {_md_escape(d)}" for d in diffs] or ["None: everything you asked for was built as asked."]
-    lines.append("")
+    if diffs:
+        lines += ["## Differences from your request", ""]
+        lines += [f"- {_md_escape(d)}" for d in diffs]
+        lines.append("")
 
     actions = [f"Supply **{c['name']}** in {c['where']}." for c in plan.get("credentials", [])]
     actions += [f"{f['rule']} ({f['path']}): {f['message']}" for f in findings if f["severity"] == "warning"]
     adv = [p for p in plan.get("permissions", []) if p.get("advisory")]
     actions += [f"`permissions.{p['field']}` is advisory: Crew does not enforce it yet." for p in adv]
-    lines += ["## What you need to do", ""]
-    lines += [f"- {_md_escape(a)}" for a in actions] or ["Nothing."]
-    lines.append("")
+    if actions:
+        lines += ["## What you need to do", ""]
+        lines += [f"- {_md_escape(a)}" for a in actions]
+        lines.append("")
 
-    results = rule_results(rules, findings, used, ran)
     applicable = [x for x in results if x[1] != "not applicable"]
     # Failures first, then warnings, then the rest, so the rows that need you are on top.
     order = {"fail": 0, "warning": 1, "not run": 2, "reviewed by the Conjurer": 3, "pass": 4}
     applicable.sort(key=lambda x: order.get(x[1], 5))
-    lines += ["## Checks against the Pact", "", "| Rule | Result | Rule text | Source |", "|---|---|---|---|"]
-    for r, result, fs in applicable:
-        lines.append(f"| {r['id']} | {ICONS.get(result, '')} {result} | {_md_escape(r['statement'])} | `{r['source']}` |")
-        for f in fs:
-            lines.append(f"|  | ↳ {f['severity']} | {_md_escape(f['path'])}: {_md_escape(f['message'])} | |")
-    skipped = len(results) - len(applicable)
-    if skipped:
-        lines += ["", f"{skipped} more rules do not apply to this app's parts."]
-    lines.append("")
-
-    entry = {"name": name, "gitUrl": f"https://github.com/<you>/{name}", "branch": "main"}
-    lines += ["## Publish to the App Store", "",
-              "Push the app to its own git repo, then add this entry to `src/kiro_crew/apps/app-registry.json` in the Crew repo and open a pull request:",
-              "", "```json", json.dumps([entry], indent=2), "```", "",
-              "Checklist before you publish (from `docs/crew/apps/publishing.md`). Ticked items were proved by the Pact:", ""]
-    lines += checklist(results, ran)
-    lines.append("")
+    if applicable:
+        lines += ["## Checks against the Pact", "", "| Rule | Result | Rule text | Source |", "|---|---|---|---|"]
+        for r, result, fs in applicable:
+            lines.append(f"| {r['id']} | {ICONS.get(result, '')} {result} | {_md_escape(r['statement'])} | `{r['source']}` |")
+            for f in fs:
+                lines.append(f"|  | ↳ {f['severity']} | {_md_escape(f['path'])}: {_md_escape(f['message'])} | |")
+        skipped = len(results) - len(applicable)
+        if skipped:
+            lines += ["", f"{skipped} more rules do not apply to this app's parts."]
+        lines.append("")
     return "\n".join(lines)
+
+
+def text_for(pipe, rec):
+    """Render the report for a build record from its current files (also used to show old builds in the new layout)."""
+    bdir = pipe.build_dir(rec["id"])
+    f = read_json(bdir / f"findings-{rec.get('fixRound', 0)}.json")
+    src = Path(rec["sourcePath"]) if rec.get("sourcePath") else None
+    manifest = read_json(src / "app.json", {}) if src and (src / "app.json").exists() else {}
+    version = manifest.get("version") or rec.get("version") or "0.1.0"
+    return render(rec, rec.get("plan"), (f or {}).get("findings", []), load_rules(), f is not None, version), manifest
 
 
 def wire(pipe):
     async def report(build_id):
         rec = pipe.store.get(build_id)
         bdir = pipe.build_dir(build_id)
-        rnd = rec.get("fixRound", 0)
-        f = read_json(bdir / f"findings-{rnd}.json")
-        ran = f is not None
         src = Path(rec["sourcePath"]) if rec.get("sourcePath") else None
-        manifest = read_json(src / "app.json", {}) if src else {}
-        text = render(rec, rec.get("plan"), (f or {}).get("findings", []), load_rules(), ran, manifest.get("version", "0.1.0"))
+        text, manifest = text_for(pipe, rec)
         target = src if src and src.exists() else bdir
         (target / "CONJURE_REPORT.md").write_text(text)
         note = "Report written"
