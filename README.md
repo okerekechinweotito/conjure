@@ -63,6 +63,7 @@ Describe the app in a few sentences, and Conjure:
   - **Cobweb Sweeper**: finds stale git branches and asks before deleting them (agent, Command Bar row, settings).
   - **Whisper Vault**: your reusable prompts in a sidebar page; one click starts a chat, and agents can save or look up prompts (dashboard page, Python backend, MCP server). A Skeleton Crew showcase.
   - **Graveyard Shift**: a weekday 7:00 digest of what ran overnight (agent, scheduled job, Command Bar row). A Skeleton Crew showcase.
+- The page is haunted: cobwebs, a moon with a passing cloud, candles and fog, plus thunder with rain, bats, a spider, blinking eyes, a crow and Conjure's three ghosts (plain, stitched, skeleton) that show in the lightning and peek from the bottom edge. The **Spook** switch in the header picks Off, Calm or Full (the default). Effects never block a click, thunder strikes at most every 40 seconds, and only the still effects show when your system asks for reduced motion.
 - Every app targets every OS Crew runs on; there is no OS choice.
 - From the Crypt: change a built app (the plan bumps the version), copy its source to a folder of your own (to edit it, push it to git or publish it), Banish it, or delete a cancelled build.
 

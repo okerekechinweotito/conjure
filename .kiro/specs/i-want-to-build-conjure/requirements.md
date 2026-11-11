@@ -339,9 +339,12 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
 4. THE builder view SHALL use a Halloween palette (night black, Kiro emerald `#3A834A` for filled buttons with white text, a lighter green for text on the page, ghost green, bruise purple, amber for warnings) with a dark and a light variant that follows the dashboard mode from `useTheme()`.
 5. EVERY text and control in both variants SHALL meet WCAG AA contrast (4.5:1 for body text, 3:1 for large text and icons).
 6. THE builder view SHALL use flat colors, not gradients.
-7. Motion SHALL appear only where it shows progress (for example the ghost in Conjure floats while a build runs and stops when it ends), and SHALL be off when the user's system asks for reduced motion.
+7. Motion SHALL appear only where it shows progress (for example the ghost in Conjure floats while a build runs and stops when it ends) or as part of the ambient effects in criterion 10, and SHALL be off when the user's system asks for reduced motion.
 8. THE Conjure sidebar and App Store icon SHALL be a transparent line ghost in two inks (`iconPath` for light themes, `iconPathDark` for dark themes), because Crew tints only built-in apps' line glyphs and shows a third-party app's icon as a plain image that switches between its light and dark file. The hero images SHALL be a ghost in the Conjure palette. A `WandSparkles` icon SHALL sit beside the Divine (Plan) button.
 9. Generated apps SHALL NOT inherit the Halloween theme; they use the standard Crew look.
+10. THE builder view SHALL show cosmetic Halloween effects behind and around its panes, never over text or controls and never catching clicks: cobwebs in the corners, a moon with a passing cloud, flickering candles by the title, low fog, a thunder strike with brief rain, bats, a dropping spider, blinking eyes, a crow, and the three Conjure ghosts (plain, stitched and skeleton) seen during each thunder flash and now and then peeking from the bottom edge.
+11. A Spook level switch in the header SHALL offer Off, Calm (still or slow effects only: cobwebs, moon, candles, fog) and Full (all effects), default Full, and SHALL remember the choice in the browser.
+12. THE thunder flash SHALL cut on and off with no fade, SHALL flash at most twice per strike and never more than 3 times a second, and SHALL strike no more often than every 40 seconds. Under reduced motion only the still effects SHALL show.
 
 ### 19. Kiroween 2026 entry (Skeleton Crew)
 

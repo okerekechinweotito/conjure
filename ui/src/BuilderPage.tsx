@@ -3,6 +3,7 @@ import { Ghost, Plus } from 'lucide-react'
 import { useNavBadge, useTheme } from '@kirocrew/app-sdk'
 import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
+import { Candles, Effects, EffectsSwitch, useEffectsLevel } from './Effects'
 import { Ingredients } from './Ingredients'
 import { ModelPicker } from './ModelPicker'
 import { withNeeds } from './needs'
@@ -90,6 +91,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const [error, setError] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [starting, setStarting] = useState(false)
+  const [fxLevel, setFxLevel] = useEffectsLevel()
 
   // Sidebar badge: builds waiting for you. A plan or questions always count; a passed app counts
   // only until you open it once, so declining to install does not leave the badge on forever.
@@ -221,13 +223,16 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   return (
     <div ref={fitRef} className="conjure" data-mode={mode} style={cssVars(mode) as React.CSSProperties}>
       <style>{themeCss}</style>
+      <Effects level={fxLevel} />
       <header className="cj-row cj-header">
         <h1>
           <span className="cj-ghost" data-running={builds.some((b) => b.status === 'running')} aria-hidden="true">
             <Ghost size={22} />
           </span>{' '}
           <ThemedLabel name="builder" />
+          <Candles level={fxLevel} />
         </h1>
+        <div className="cj-header-end">
         {docs?.stale && (
           <div role="status" className="cj-row cj-warn cj-small">
             <span>
@@ -238,6 +243,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
             </button>
           </div>
         )}
+        <EffectsSwitch level={fxLevel} onChange={setFxLevel} />
+        </div>
       </header>
       <div className="cj-shell">
         <aside className="cj-rail cj-stack" aria-label="Builds">
