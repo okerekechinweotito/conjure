@@ -56,7 +56,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 1. WHEN Conjure is enabled THE SYSTEM SHALL show a "Conjure" entry with an icon in the dashboard sidebar.
 2. WHEN the user clicks the entry THE SYSTEM SHALL open the builder view.
-3. THE builder view SHALL fit the page without page scrolling, in three panes: past builds with a "New app" button on the left, the current stage in the middle, and the build chat on the right. Each pane scrolls on its own when its content is long.
+3. THE builder view SHALL fit the page without page scrolling, in three panes: past builds with a "New app" button on the left, the current stage in the middle, and the build chat on the right. Each pane scrolls on its own when its content is long. The user SHALL be able to drag the bars between panes (or focus one and use the arrow keys) to change the left pane's width between 160 and 340 px and the chat's between 360 and 760 px; the middle pane keeps at least 420 px, the widths are remembered in the browser, and a double-click on a bar resets it.
 3a. WHEN no build is open THE middle pane SHALL show the description box, a parts summary with an "Edit parts" button, the Spellbook as one-line chips, and the "Plan" button.
 3b. WHEN a build is open THE middle pane SHALL show the stage track and only the card for the current stage: the plan while planning, findings while checking or fixing, and the install panel with the report (collapsed) once it passed.
 4. THE SYSTEM SHALL also add a Command Bar row "New Conjure app" that opens the builder view.

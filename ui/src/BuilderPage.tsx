@@ -7,6 +7,7 @@ import { Candles, Effects, EffectsContext, EffectsSwitch, StandingGhosts, useEff
 import { Ingredients } from './Ingredients'
 import { ModelPicker } from './ModelPicker'
 import { withNeeds } from './needs'
+import { DEFAULTS as PANE_DEFAULTS, ResizeHandle, usePaneWidths } from './Panes'
 import { Spinner } from './Spinner'
 import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
@@ -78,6 +79,7 @@ function useFitHeight() {
 export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const mode = resolveMode(useTheme()?.mode)
   const fitRef = useFitHeight()
+  const panes = usePaneWidths()
   const setBadge = useNavBadge?.()
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [spells, setSpells] = useState<Spell[]>([])
@@ -253,7 +255,23 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
         )}
         </div>
       </header>
-      <div className="cj-shell">
+      <div
+        ref={panes.shell}
+        className="cj-shell"
+        style={{ '--cj-rail': `${panes.fit.rail}px`, '--cj-chat': `${panes.fit.chat}px` } as React.CSSProperties}
+      >
+        <ResizeHandle
+          side="rail"
+          value={panes.fit.rail}
+          onChange={(v, persist) => panes.set({ ...panes.fit, rail: v }, persist)}
+          onReset={() => panes.set({ ...panes.fit, rail: PANE_DEFAULTS.rail })}
+        />
+        <ResizeHandle
+          side="chat"
+          value={panes.fit.chat}
+          onChange={(v, persist) => panes.set({ ...panes.fit, chat: v }, persist)}
+          onReset={() => panes.set({ ...panes.fit, chat: PANE_DEFAULTS.chat })}
+        />
         <aside className="cj-rail cj-stack" aria-label="Builds">
           <button className="cj-primary cj-with-icon" onClick={() => { setCurrent(null); setError(null) }} aria-pressed={current === null}>
             <Plus size={16} aria-hidden="true" /> New app
