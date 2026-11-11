@@ -293,7 +293,7 @@
 .conjure .cj-resize[data-side='rail'] { left: var(--cj-rail, 211px); }
 .conjure .cj-resize[data-side='chat'] { right: var(--cj-chat, 540px); }
 .conjure .cj-resize::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 5px; width: 2px; border-radius: 2px; background: transparent; }
-.conjure .cj-resize:hover::after, .conjure .cj-resize:focus-visible::after, .conjure .cj-resize[data-dragging='true']::after { background: var(--cj-accent); }
+.conjure .cj-resize:hover::after, .conjure .cj-resize:focus-visible::after, .conjure .cj-resize[data-dragging='true']::after { background: #8E48FF; /* Kiro purple, as Spec Builder's bar */ }
 @media (max-width: 900px) {
   .conjure .cj-resize { display: none; }
 }
