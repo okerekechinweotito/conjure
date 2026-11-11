@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ChatGhosts, EFFECTS_KEY, Effects, EffectsContext, EffectsSwitch, MOOD_MS, MOODS, THUNDER, readLevel, type EffectsLevel } from './Effects'
+import { EFFECTS_KEY, Effects, EffectsContext, EffectsSwitch, MOOD_MS, MOODS, StandingGhosts, THUNDER, readLevel, type EffectsLevel } from './Effects'
 
 function setReducedMotion(on: boolean) {
   window.matchMedia = ((q: string) => ({
@@ -85,18 +85,26 @@ describe('effects', () => {
     expect(document.querySelector('.cj-fx-web')).not.toBeNull()
   })
 
-  it('the three ghosts stand above the chat box only while effects are on', () => {
-    const { rerender } = render(<EffectsContext.Provider value="on"><ChatGhosts /></EffectsContext.Provider>)
-    expect(screen.getByTestId('chat-ghosts').querySelectorAll('img')).toHaveLength(3)
-    rerender(<EffectsContext.Provider value="off"><ChatGhosts /></EffectsContext.Provider>)
-    expect(screen.queryByTestId('chat-ghosts')).toBeNull()
+  it('the three ghosts stay at the bottom centre and in the header only while effects are on', () => {
+    const both = (
+      <>
+        <StandingGhosts place="bottom" />
+        <StandingGhosts place="header" />
+      </>
+    )
+    const { rerender } = render(<EffectsContext.Provider value="on">{both}</EffectsContext.Provider>)
+    expect(screen.getByTestId('ghosts-bottom').querySelectorAll('img')).toHaveLength(3)
+    expect(screen.getByTestId('ghosts-header').querySelectorAll('img')).toHaveLength(3)
+    rerender(<EffectsContext.Provider value="off">{both}</EffectsContext.Provider>)
+    expect(screen.queryByTestId('ghosts-bottom')).toBeNull()
+    expect(screen.queryByTestId('ghosts-header')).toBeNull()
   })
 
   it('effects.css: catches no clicks, cuts light hard, nests no keyframes, honours reduced motion', () => {
     const css = readFileSync(join(__dirname, 'effects.css'), 'utf8')
     expect(css).toMatch(/\.cj-fx \{[^}]*pointer-events: none/)
     expect(css).toMatch(/\.cj-fx-flash \{[^}]*steps\(1, end\)/)
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-fx \*, \.conjure \.cj-fx-flame, \.conjure \.cj-chat-ghosts \* { animation: none !important; }/)
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-fx \*, \.conjure \.cj-fx-flame, \.conjure \.cj-ghosts-stand \* { animation: none !important; }/)
     let depth = 0
     for (let i = 0; i < css.length; i++) {
       if (css.startsWith('@keyframes', i)) expect(depth).toBe(0)

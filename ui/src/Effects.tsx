@@ -80,10 +80,10 @@ const TIMING = {
   eyes: [4_000, 6_000, 12_000, 5_000],
   bats: [5_000, 9_000, 15_000, 7_000],
   crow: [9_000, 14_000, 24_000, 9_000],
-  peek: [12_000, 15_000, 28_000, 4_000],
+  peek: [12_000, 30_000, 50_000, 4_000],
   flock: [15_000, 16_000, 28_000, 8_000],
   spider: [18_000, 20_000, 35_000, 8_000],
-  drifter: [22_000, 22_000, 38_000, 10_000],
+  drifter: [22_000, 40_000, 65_000, 10_000],
   witch: [27_000, 25_000, 45_000, 6_000],
 } as const
 
@@ -140,16 +140,18 @@ export function Candles({ level }: { level: EffectsLevel }) {
   )
 }
 
-// The three Conjure ghosts, standing just above the chat box (requirement 18.11).
-export function ChatGhosts() {
+// The three Conjure ghosts that stay on the page (requirement 18.11): at the bottom centre,
+// laid out like the original picture, and as a small trio at the right of the header.
+export function StandingGhosts({ place }: { place: 'bottom' | 'header' }) {
   const level = useContext(EffectsContext)
   if (level === 'off') return null
+  const h = place === 'bottom' ? 52 : 34
   return (
-    <div className="cj-chat-ghosts" aria-hidden="true" data-testid="chat-ghosts">
-      <img src={plainGhost} alt="" height={44} data-i="0" />
-      <span className="cj-chat-ghosts-pair">
-        <img src={stitchedGhost} alt="" height={44} data-i="1" />
-        <img src={skeletonGhost} alt="" height={44} data-i="2" />
+    <div className="cj-ghosts-stand" data-place={place} aria-hidden="true" data-testid={`ghosts-${place}`}>
+      <img src={plainGhost} alt="" height={h} data-i="0" />
+      <span className="cj-ghosts-pair">
+        <img src={stitchedGhost} alt="" height={h} data-i="1" />
+        <img src={skeletonGhost} alt="" height={h} data-i="2" />
       </span>
     </div>
   )

@@ -3,7 +3,7 @@ import { Ghost, Plus } from 'lucide-react'
 import { useNavBadge, useTheme } from '@kirocrew/app-sdk'
 import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
-import { Candles, ChatGhosts, Effects, EffectsContext, EffectsSwitch, useEffectsLevel } from './Effects'
+import { Candles, Effects, EffectsContext, EffectsSwitch, StandingGhosts, useEffectsLevel } from './Effects'
 import { Ingredients } from './Ingredients'
 import { ModelPicker } from './ModelPicker'
 import { withNeeds } from './needs'
@@ -234,6 +234,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
           <Candles level={fxLevel} />
         </h1>
         <div className="cj-header-end">
+        <StandingGhosts place="header" />
         {docs?.stale && (
           <div role="status" className="cj-row cj-warn cj-small">
             <span>
@@ -265,13 +266,13 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
                 <ThemedLabel name="agent" /> talks to you here once you start a plan.
               </p>
               <div style={{ marginTop: 'auto' }}>
-                <ChatGhosts />
                 <ModelPicker />
               </div>
             </section>
           </>
         )}
       </div>
+      <StandingGhosts place="bottom" />
     </div>
     </EffectsContext.Provider>
   )
