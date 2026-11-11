@@ -16,6 +16,17 @@ KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TIMEOUTS = {"init": 60, "install": 300, "enable": 60, "info": 60, "list": 60, "uninstall": 120, "dev": 60}
 INIT_FLAGS = {"--ui", "--backend", "--cron"}
 OWNER_REFUSAL = re.compile(r"could not verify this process as the local owner|local owner", re.I)
+# Crew blocks an untrusted third-party app from running until the owner trusts it in the dashboard.
+TRUST_REFUSAL = re.compile(r"third-party app execution is disabled|apps_trusted|trust this app", re.I)
+# Noise Crew prints before the real answer (permission warnings, log lines).
+_NOISE = re.compile(r"^\s*(\d\d:\d\d:\d\d\s|Cannot restrict |\.\.\. applying |WARNING|INFO)", re.I)
+
+
+def short_error(text, limit=300):
+    """The line that says what went wrong, without Crew's warnings and log lines."""
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip() and not _NOISE.match(ln)]
+    pick = next((ln for ln in reversed(lines) if "refused" in ln.lower() or ln.startswith(("❌", "Error", "error"))), None)
+    return (pick or (lines[-1] if lines else "")).lstrip("❌ ").strip()[:limit]
 
 
 class CliError(ValueError):
@@ -40,7 +51,8 @@ def find_binary():
 
 
 class CliResult(dict):
-    """{ok, code, verb, args, stdout, stderr, reason} where reason is '', 'timeout', 'owner_required' or 'not_found'."""
+    """{ok, code, verb, args, stdout, stderr, reason} where reason is '', 'timeout', 'owner_required',
+    'trust_required' or 'not_found'."""
 
     @property
     def ok(self):
@@ -103,6 +115,8 @@ class CrewCli:
         reason = ""
         if code != 0 and OWNER_REFUSAL.search((out or "") + (err or "")):
             reason = "owner_required"
+        elif code != 0 and TRUST_REFUSAL.search((out or "") + (err or "")):
+            reason = "trust_required"
         return CliResult(base, ok=code == 0, code=code, stdout=(out or "")[-4000:], stderr=(err or "")[-4000:], reason=reason)
 
     async def run(self, verb, *args):

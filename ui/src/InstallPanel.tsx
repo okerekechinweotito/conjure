@@ -12,6 +12,7 @@ interface HandOff {
   appStoreRoute: string
   steps: string[]
   commands: string[]
+  enableOnly?: boolean // installed already; only the owner's trust-and-enable step is left
 }
 
 interface Props {
@@ -90,28 +91,40 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
         </div>
       ) : handOff ? (
         <div className="cj-stack cj-tight">
-          <p className="cj-note">Only you, the owner, can {handOff.verb} apps in Crew. Do this, then press Done:</p>
+          <p className="cj-note">
+            {handOff.enableOnly
+              ? `${build.appName} is installed. Crew asks you, the owner, to trust a new app before it runs. Do this, then press Done:`
+              : `Only you, the owner, can ${handOff.verb} apps in Crew. Do this, then press Done:`}
+          </p>
           <ol className="cj-steps">
             {handOff.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ol>
-          <dl className="cj-facts">
-            <dt>Path</dt>
-            <dd>
-              <code>{handOff.sourcePath}</code>
-            </dd>
-          </dl>
+          {!handOff.enableOnly && (
+            <dl className="cj-facts">
+              <dt>Path</dt>
+              <dd>
+                <code>{handOff.sourcePath}</code>
+              </dd>
+            </dl>
+          )}
           <div className="cj-actions">
-            <button
-              className="cj-primary cj-small"
-              onClick={async () => {
-                await copy(handOff.sourcePath)
-                navigate(handOff.appStoreRoute)
-              }}
-            >
-              Copy path and open the App Store
-            </button>
+            {handOff.enableOnly ? (
+              <button className="cj-primary cj-small" onClick={() => navigate(handOff.appStoreRoute)}>
+                Open Apps → Library
+              </button>
+            ) : (
+              <button
+                className="cj-primary cj-small"
+                onClick={async () => {
+                  await copy(handOff.sourcePath)
+                  navigate(handOff.appStoreRoute)
+                }}
+              >
+                Copy path and open the App Store
+              </button>
+            )}
             <button className="cj-secondary cj-small cj-go" disabled={busy} onClick={() => run(`/builds/${build.id}/${handOff.verb}/confirm`)}>
               Done
             </button>

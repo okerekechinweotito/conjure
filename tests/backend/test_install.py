@@ -6,15 +6,24 @@ from agent_sim import settle
 from test_generate_loop import GENERATED, plan_and_approve, scaffold, setup
 
 OWNER = "gateway refused: The gateway could not verify this process as the local owner."
+# What Crew printed in a real run (trimmed): permission warnings and log lines, then the refusal.
+TRUST = (
+    "Cannot restrict the data home /Users/me/.kiro/crew to owner-only; it may be readable by other users (Operation not permitted).\n"
+    "05:07:18 WARNING kiro_crew.config.loader: Config: dashboard.browser_view_port no longer exist\n"
+    "... applying enable for night-watch through the running gateway (may take up to 5 minutes)\n"
+    "❌ gateway refused: blocked by execution policy: third-party app execution is disabled; trust this app alone "
+    "from the dashboard's App Store (agent.apps_trusted). Toggle the app in the dashboard instead.\n"
+)
 
 
 class Crew:
     """A tiny fake of Crew's installed-app table behind the CLI."""
 
-    def __init__(self, owner_only=False, enable_fails=False, preinstalled=None):
+    def __init__(self, owner_only=False, enable_fails=False, preinstalled=None, needs_trust=False):
         self.apps = dict(preinstalled or {})
         self.owner_only = owner_only
         self.enable_fails = enable_fails
+        self.needs_trust = needs_trust
 
     def script(self):
         def lst(argv):
@@ -33,6 +42,8 @@ class Crew:
         def enable(argv):
             if self.enable_fails:
                 return 1, "", "trust refused"
+            if self.needs_trust:
+                return 1, "", TRUST
             self.apps[argv[3]] = "enabled"
             return 0, "", ""
 
@@ -181,3 +192,25 @@ async def test_uninstall_cancels_a_build_in_progress_first(make_client, tmp_path
     assert any(h["status"] == "cancelled" for h in body["build"]["history"])
     r = await c.post(f"/api/builds/{bid}/approve")
     assert r.status == 409  # nothing left to approve
+
+
+async def test_untrusted_app_stays_installed_and_hands_off_the_trust_step(make_client, tmp_path):
+    crew = Crew(needs_trust=True)
+    c, cli, bid, _ = await passed(make_client, tmp_path, crew)
+    r = await c.post(f"/api/builds/{bid}/install")
+    body = await r.json()
+    hand = body["handOff"]
+    assert r.status == 200 and hand["enableOnly"] and hand["appStoreRoute"] == "/apps/library"
+    assert crew.apps == {"night-watch": "disabled"}  # not rolled back
+    assert not any(x[1] == "uninstall" for x in cli.calls)
+    crew.apps["night-watch"] = "enabled"  # the owner trusted and enabled it in the dashboard
+    r = await c.post(f"/api/builds/{bid}/install/confirm")
+    assert r.status == 200 and (await r.json())["build"]["status"] == "installed"
+
+
+def test_short_error_drops_crew_noise():
+    from backend.crew_cli import short_error
+
+    msg = short_error(TRUST)
+    assert msg.startswith("gateway refused: blocked by execution policy")
+    assert "Cannot restrict" not in msg and "WARNING" not in msg

@@ -205,7 +205,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 6. IF install or enable fails THEN THE SYSTEM SHALL show the error, leave the source untouched, and show the exact commands to retry by hand.
 7. WHEN the user says no THE SYSTEM SHALL show copy-paste commands for install, enable and dev mode.
 8. THE SYSTEM SHALL NOT disable, uninstall or modify any installed app other than the one being built, except through Banish (requirement 17).
-
+9. WHEN install works but Crew refuses to enable the app until the owner trusts it, THE SYSTEM SHALL keep the app installed, show the trust-and-enable step with a button to Apps → Library, and confirm with Done. Error messages SHALL show Crew's refusal line, not its warnings and log lines.
 ### 12. Change a generated app
 
 **User story:** As a user, I want to ask for changes after the first build, so that I can refine the app without starting over.

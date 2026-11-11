@@ -11,10 +11,12 @@ the CLI is refused ("owner_required"). Each action therefore:
 import shutil
 from pathlib import Path
 
+from .crew_cli import short_error
 from .pipeline import PipelineError
 from .store import read_json
 
 APP_STORE_ROUTE = "/apps"
+LIBRARY_ROUTE = "/apps/library"
 
 
 def _manifest(rec):
@@ -65,19 +67,32 @@ def wire(pipe):
         if not res.ok:
             return _hand_off(rec, "install", res)
         en = await cli.run("enable", name)
+        if not en.ok and en.get("reason") == "trust_required":
+            # Installed fine; Crew wants the owner to trust this third-party app before it runs. Keep it
+            # installed (disabled) and hand off the one step only the owner can do.
+            pipe.store.note(pipe.store.get(build_id), "Installed; Crew needs the owner to trust and enable it",
+                            awaiting="install")
+            return {"build": pipe.store.get(build_id), "handOff": dict(
+                manual(pipe.store.get(build_id), [
+                    f"Open Apps → Library and find {name}.",
+                    "Turn it on, and choose Trust in the prompt Crew shows.",
+                    "Come back and press Done.",
+                ], "install"), enableOnly=True, appStoreRoute=LIBRARY_ROUTE,
+                commands=[cli.manual_commands("enable", name)])}
         if not en.ok:
             await cli.run("uninstall", name)  # never leave a half-installed app (NFR reliability 1)
-            pipe.store.note(pipe.store.get(build_id), f"Enable failed, install rolled back: {en.get('stderr')}")
+            why = short_error(en.get("stderr") or en.get("stdout")) or en.get("reason")
+            pipe.store.note(pipe.store.get(build_id), f"Enable failed, install rolled back: {why}")
             if en.get("reason") == "owner_required":
                 return _hand_off(rec, "install", en)
-            raise PipelineError(f"Enable failed and the install was rolled back: {en.get('stderr') or en.get('reason')}",
+            raise PipelineError(f"Enable failed and the install was rolled back: {why}",
                                 502, "enable_failed", commands=manual(rec, [], "install")["commands"])
         return await _confirm_installed(build_id)
 
     def _hand_off(rec, verb, res):
         rec = pipe.store.get(rec["id"])
         if res.get("reason") != "owner_required":
-            raise PipelineError(f"kirocrew app {verb} failed: {res.get('stderr') or res.get('reason')}", 502,
+            raise PipelineError(f"kirocrew app {verb} failed: {short_error(res.get('stderr') or res.get('stdout')) or res.get('reason')}", 502,
                                 f"{verb}_failed", commands=manual(rec, [], verb)["commands"])
         steps = (["Open Apps → Discover → Sources (the gear) and choose Install from a local directory.",
                   "Paste the source path, install, then enable the app in Apps → Library and accept the trust dialog.",
