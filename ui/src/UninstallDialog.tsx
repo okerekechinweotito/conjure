@@ -63,10 +63,10 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
         </div>
       ) : (
         <div className="cj-stack">
-          <p>This will:</p>
+          <p className="cj-nowrap">This will {installed ? 'uninstall' : 'mark'}:</p>
           <ul>
-            {installed ? <li>uninstall {build.appName} from Crew, keeping its app data</li> : <li>mark {build.appName} as removed (it is not installed)</li>}
-            {deleteSource ? <li className="cj-warn">delete its source folder; this cannot be undone</li> : <li>keep its source folder and build report</li>}
+            {installed ? <li>{build.appName} from Crew, keeping its app data</li> : <li>{build.appName} as removed (it is not installed)</li>}
+            {deleteSource ? <li className="cj-warn">and delete its source folder; this cannot be undone</li> : <li>and keep its source folder and build report</li>}
           </ul>
           <label className="cj-row">
             <input type="checkbox" checked={deleteSource} onChange={(e) => setDeleteSource(e.target.checked)} />

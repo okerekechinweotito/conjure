@@ -108,7 +108,12 @@
 .conjure .cj-fx-eyepair { position: absolute; fill: var(--cj-warn); transform-origin: 50% 50%; animation: cj-fx-blink 5s steps(1, end) 1 forwards; }
 .conjure .cj-fx-eyepair[data-i='3'], .conjure .cj-fx-eyepair[data-i='4'] { fill: #E0412F; }
 
-/* Red eyes in the Crypt column: always there, slit pupils, blinking and glancing now and then. */
+/* Red eyes in the Crypt column: always there, slit pupils, blinking and glancing now and then.
+   Crypt cards get a solid fill so anything placed over the eyes hides them. */
+.conjure .cj-rail .cj-card { background: var(--cj-bg); }
+.conjure .cj-rail [role='dialog']:not(.cj-panel) { background: var(--cj-bg); position: relative; }
+.conjure .cj-rail .cj-card[data-selected='true'] { background: var(--cj-surface); }
+.conjure .cj-nowrap { white-space: nowrap; }
 .conjure .cj-fx-red-eyes { position: absolute; transform-origin: 50% 50%; animation: cj-fx-watch 4s steps(1, end) infinite; }
 .conjure .cj-fx-red-glow { fill: #E0412F; opacity: 0.16; }
 .conjure .cj-fx-red-eye { fill: #E0412F; }
