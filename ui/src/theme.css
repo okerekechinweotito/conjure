@@ -294,6 +294,13 @@
 .conjure .cj-resize[data-side='chat'] { right: var(--cj-chat, 540px); }
 .conjure .cj-resize::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 5px; width: 2px; border-radius: 2px; background: transparent; }
 .conjure .cj-resize:hover::after, .conjure .cj-resize:focus-visible::after, .conjure .cj-resize[data-dragging='true']::after { background: #8E48FF; /* Kiro purple, as Spec Builder's bar */ }
+/* Hover waits 400 ms before showing the line, so a cursor passing over the gap shows nothing.
+   The line then appears at once (no fade); it hides at once when the cursor leaves. Drag and
+   keyboard focus show it with no wait. */
+.conjure .cj-resize::after { transition: background-color 0s linear 0s; }
+.conjure .cj-resize:hover::after { transition-delay: 0.4s; }
+.conjure .cj-resize:focus-visible::after, .conjure .cj-resize[data-dragging='true']::after { transition-delay: 0s; }
+.conjure .cj-resize:focus:not(:focus-visible)::after { background: transparent; }
 @media (max-width: 900px) {
   .conjure .cj-resize { display: none; }
 }

@@ -81,6 +81,55 @@ Every new app starts from Crew's official `kirocrew app init` scaffold, then Con
 | `templates/README.md.tmpl` | the four README sections Crew asks for |
 | `templates/art/` | icon and light/dark hero art |
 
+## Sources: every rule comes from Kiro
+
+Conjure invents no rules. Every Pact rule traces back to Kiro's own Crew docs, or to one of a few house rules that are written down in the repo.
+
+How a rule gets into the Pact:
+
+```
+kiro.dev/docs/crew  ->  scripts/sync_docs.py  ->  docs/crew/ + SOURCES.json  ->  pact/rules.json  ->  validator/
+the official docs       downloads and hashes      the local copy                each rule cites      checks each app
+                                                                                a file#section
+```
+
+### The official pages
+
+| Local copy | Official page | Rules taken from it |
+|---|---|---|
+| `docs/crew/apps/manifest.md` | [kiro.dev/docs/crew/apps/manifest.md](https://kiro.dev/docs/crew/apps/manifest.md) | 37 |
+| `docs/crew/apps/build-first-app.md` | [kiro.dev/docs/crew/apps/build-first-app.md](https://kiro.dev/docs/crew/apps/build-first-app.md) | 8 |
+| `docs/crew/apps/publishing.md` | [kiro.dev/docs/crew/apps/publishing.md](https://kiro.dev/docs/crew/apps/publishing.md) | 7 |
+| `docs/crew/apps/sdk.md` | [kiro.dev/docs/crew/apps/sdk.md](https://kiro.dev/docs/crew/apps/sdk.md) | read by the agent |
+| `docs/crew/apps.md` | [kiro.dev/docs/crew/apps.md](https://kiro.dev/docs/crew/apps.md) | read by the agent |
+| `docs/crew/apps/aws-control.md` | [kiro.dev/docs/crew/apps/aws-control.md](https://kiro.dev/docs/crew/apps/aws-control.md) | read by the agent |
+| `docs/crew/capabilities.md` | [kiro.dev/docs/crew/capabilities.md](https://kiro.dev/docs/crew/capabilities.md) | read by the agent |
+| `docs/crew/capabilities/steering.md` | [kiro.dev/docs/crew/capabilities/steering.md](https://kiro.dev/docs/crew/capabilities/steering.md) | read by the agent |
+| `docs/crew/llms.txt` | [kiro.dev/llms.txt](https://kiro.dev/llms.txt) | the docs index |
+
+`docs/crew/SOURCES.json` records each page's URL, the time it was fetched and its SHA-256, so anyone can check the copy matches kiro.dev. Only `scripts/sync_docs.py` writes to `docs/crew/`. A page that fails to download keeps its old copy. When a page changes, the script lists the Pact rules that cite it, so they get reviewed.
+
+### How rules were chosen
+
+1. **Only rules the docs state.** A rule is added only when a docs section says an app must, must not, or may at most do something: required fields, name and version formats, limits (8 panel tabs, 2 session controls, 10 file-menu items, 5 screenshots, 10 highlights), allowed values, and files that must exist.
+2. **One rule, one cited section.** Each rule's `source` names a file and heading, for example `docs/crew/apps/manifest.md#contributespaneltabs`. The sections cited most are `manifest.md#validation-rules` (7 rules), `publishing.md#checklist` (5) and `manifest.md#setup` (4).
+3. **The docs set the severity.** What the docs require is an `error` and blocks install. What they recommend, such as `tags` or store art, is a `warning`.
+4. **Written as a check.** Each rule says who checks it: `validator` (the Inquisitor reads the files), `run` (the app is built and started), or `review` (a person must judge it).
+5. **Tests keep it honest.** `tests/validator/test_pact.py` fails if a rule cites a file or section that does not exist, if an id repeats, or if a rule applies to an unknown app part.
+
+### The house rules
+
+Six rules come from `docs/house-rules.md` instead of the Crew docs. Each fills a gap where the docs are silent or out of date, and each is written down with its reason:
+
+| House rule | Why |
+|---|---|
+| `#secrets` | no keys or tokens in generated files |
+| `#placeholders` | no to-do markers or scaffold leftovers |
+| `#localhost-binding` | backends bind `127.0.0.1` only |
+| `#proxy-header` | the real header is `X-KiroCrew-Proxy`; the docs say `X-Crew-Proxy`, and `kirocrew-client` is not on PyPI |
+| `#agent-tools` | an agent can only call `/api/` paths if it has a tool that makes HTTP requests |
+| `#readme` | README has What it does, Install, Use, Permissions |
+
 **How it works**
 
 - Describe. Say what you want in a few sentences, or start from a Spellbook idea.
