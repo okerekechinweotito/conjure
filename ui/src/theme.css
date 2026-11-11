@@ -258,3 +258,14 @@
 .conjure .cj-builds li:nth-last-child(-n + 2) button.cj-icon[data-tip]:hover::after,
 .conjure .cj-builds li:nth-last-child(-n + 2) button.cj-icon[data-tip]:focus-visible::after { top: auto; bottom: calc(100% + 4px); }
 .conjure .cj-busy-note { margin: 0; padding: 6px 4px; }
+/* Uninstall dialog in the narrow Crypt column: title row, app name row, a short what-happens list,
+   then the two buttons side by side. */
+.conjure .cj-uninstall { padding: 12px; gap: 10px; }
+.conjure .cj-uninstall-title { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 1em; }
+.conjure .cj-uninstall-app { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; font-weight: 600; overflow-wrap: anywhere; color: var(--cj-text); }
+.conjure .cj-uninstall-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 0.85em; }
+.conjure .cj-uninstall-list dt { color: var(--cj-muted); }
+.conjure .cj-uninstall-list dd { margin: 0; }
+.conjure .cj-uninstall-actions { flex-wrap: nowrap; gap: 6px; }
+.conjure .cj-uninstall-actions button { white-space: nowrap; }
+.conjure button.cj-secondary.cj-small { padding: 5px 10px; }

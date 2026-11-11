@@ -39,9 +39,10 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="cj-uninstall-title" className="cj-panel cj-stack">
-      <h3 id="cj-uninstall-title">
-        <ThemedLabel name="uninstall" /> {build.appName}?
+    <div role="dialog" aria-modal="true" aria-labelledby="cj-uninstall-title" className="cj-panel cj-stack cj-uninstall">
+      <h3 id="cj-uninstall-title" className="cj-uninstall-title">
+        <ThemedLabel name="uninstall" />
+        <span className="cj-uninstall-app">{build.appName}</span>
       </h3>
       {handOff ? (
         <div className="cj-stack">
@@ -63,20 +64,21 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
         </div>
       ) : (
         <div className="cj-stack">
-          <p className="cj-nowrap">This will {installed ? 'uninstall' : 'mark'}:</p>
-          <ul>
-            {installed ? <li>{build.appName} from Crew, keeping its app data</li> : <li>{build.appName} as removed (it is not installed)</li>}
-            {deleteSource ? <li className="cj-warn">and delete its source folder; this cannot be undone</li> : <li>and keep its source folder and build report</li>}
-          </ul>
-          <label className="cj-row">
+          <dl className="cj-uninstall-list">
+            <dt>App</dt>
+            <dd>{installed ? 'Uninstalled from Crew, app data kept' : 'Marked as removed (not installed)'}</dd>
+            <dt>Source</dt>
+            {deleteSource ? <dd className="cj-warn">Deleted. This cannot be undone.</dd> : <dd>Kept, with the build report</dd>}
+          </dl>
+          <label className="cj-row cj-small">
             <input type="checkbox" checked={deleteSource} onChange={(e) => setDeleteSource(e.target.checked)} />
             Also delete the source
           </label>
-          <div className="cj-row">
-            <button className="cj-primary" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
+          <div className="cj-row cj-uninstall-actions">
+            <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
               Yes, remove it
             </button>
-            <button className="cj-secondary" onClick={onClose}>
+            <button className="cj-secondary cj-small" onClick={onClose}>
               Keep it
             </button>
           </div>
