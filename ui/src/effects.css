@@ -108,6 +108,13 @@
 .conjure .cj-fx-eyepair { position: absolute; fill: var(--cj-warn); transform-origin: 50% 50%; animation: cj-fx-blink 5s steps(1, end) 1 forwards; }
 .conjure .cj-fx-eyepair[data-i='3'], .conjure .cj-fx-eyepair[data-i='4'] { fill: #E0412F; }
 
+/* Red eyes in the Crypt column: always there, slit pupils, blinking and glancing now and then. */
+.conjure .cj-fx-red-eyes { position: absolute; transform-origin: 50% 50%; animation: cj-fx-watch 4s steps(1, end) infinite; }
+.conjure .cj-fx-red-glow { fill: #E0412F; opacity: 0.16; }
+.conjure .cj-fx-red-eye { fill: #E0412F; }
+.conjure .cj-fx-slit { fill: #160604; }
+.conjure[data-mode='light'] .cj-fx-red-eye { fill: #B3261E; }
+
 /* The three Conjure ghosts peek up from the bottom edge. */
 .conjure .cj-fx-peek { position: absolute; bottom: 0; z-index: 3; transform: translateY(110%); animation: cj-fx-peek 4s ease-in-out 1 forwards; }
 .conjure .cj-fx-peek[data-i='0'] { left: 36px; }
@@ -179,6 +186,13 @@
   70% { transform: scaleY(0.1); }
   73% { transform: scaleY(1); }
   100% { transform: scaleY(0); }
+}
+@keyframes cj-fx-watch {
+  0% { transform: translateX(0) scaleY(1); }
+  40% { transform: translateX(3px) scaleY(1); }
+  70% { transform: translateX(-2px) scaleY(1); }
+  90% { transform: translateX(0) scaleY(0.1); }
+  94% { transform: translateX(0) scaleY(1); }
 }
 @keyframes cj-fx-peek {
   0% { transform: translateY(110%); }

@@ -393,6 +393,30 @@ function PeekGhosts() {
   )
 }
 
+// Red eyes that watch from the dark of the Crypt column. They stay and blink now and then.
+const RAIL_EYES = [
+  { top: '40%', left: 34, dur: 4.2, delay: 0 },
+  { top: '57%', left: 118, dur: 5.6, delay: -2 },
+  { top: '73%', left: 62, dur: 3.7, delay: -1 },
+]
+
+function RailEyes() {
+  return (
+    <div className="cj-fx-rail-eyes">
+      {RAIL_EYES.map((e, i) => (
+        <svg key={i} className="cj-fx-red-eyes" style={{ top: e.top, left: e.left, animationDuration: `${e.dur}s`, animationDelay: `${e.delay}s` }} width="34" height="14" viewBox="0 0 34 14">
+          <ellipse cx="8" cy="7" rx="8" ry="6" className="cj-fx-red-glow" />
+          <ellipse cx="26" cy="7" rx="8" ry="6" className="cj-fx-red-glow" />
+          <path d="M2 7 Q8 1 14 7 Q8 11 2 7Z" className="cj-fx-red-eye" />
+          <path d="M20 7 Q26 1 32 7 Q26 11 20 7Z" className="cj-fx-red-eye" />
+          <ellipse cx="8" cy="6.6" rx="0.9" ry="2.6" className="cj-fx-slit" />
+          <ellipse cx="26" cy="6.6" rx="0.9" ry="2.6" className="cj-fx-slit" />
+        </svg>
+      ))}
+    </div>
+  )
+}
+
 function useTimed(on: boolean, k: keyof typeof TIMING) {
   const [first, min, max, dur] = TIMING[k]
   return useTimedEffect(on, first, min, max, dur)
@@ -422,6 +446,7 @@ export function Effects({ level }: { level: EffectsLevel }) {
           <Cobweb side="right" />
           <Moon mood={mood} crow={crow} witch={witch} />
           <Graveyard />
+          <RailEyes />
           <Fog />
           {thunder && <Thunder />}
           {bats && <Bats />}

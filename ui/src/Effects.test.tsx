@@ -91,6 +91,7 @@ describe('effects', () => {
     expect(screen.queryByTestId('fx-flash')).toBeNull()
     expect(screen.getByTestId('fx-moon')).toHaveAttribute('data-mood', 'pale')
     expect(document.querySelector('.cj-fx-web')).not.toBeNull()
+    expect(document.querySelectorAll('.cj-fx-red-eyes')).toHaveLength(3)
   })
 
   it('the three ghosts stay at the bottom centre and in the header only while effects are on', () => {
