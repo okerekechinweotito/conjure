@@ -283,3 +283,6 @@
 .conjure button.cj-danger-fill.cj-small { padding: 5px 10px; }
 .conjure button.cj-danger-fill:disabled { opacity: 0.6; cursor: not-allowed; }
 .conjure button.cj-danger-fill .cj-label-plain { color: var(--cj-onAccent); }
+/* Filled buttons (New app, Divine, Banish...) brighten a little on hover. No transition. */
+.conjure button.cj-primary:hover:not(:disabled), .conjure button.cj-danger-fill:hover:not(:disabled) { filter: brightness(1.15); }
+.conjure button.cj-primary:active:not(:disabled), .conjure button.cj-danger-fill:active:not(:disabled) { filter: brightness(0.92); }

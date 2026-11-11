@@ -1,6 +1,6 @@
 {
   "name": "conjure",
-  "version": "0.1.37",
+  "version": "0.1.38",
   "displayName": "Conjure",
   "description": "Describe a Kiro Crew app in plain words. Conjure builds it the way Crew expects: with the recommended folder structure, a valid app.json, agent definition, skills, and UI built with @kirocrew/app-sdk hooks and components. It declares only the permissions your app needs, proves the result works with code, then helps you install it.\n\nCrew apps come in many shapes, and each one appears in a different place. Dashboard pages get their own entry in the sidebar. Panel tabs open in the chat side panel. Command Bar entries show up under Cmd+K. Session controls sit beside the agent and project chips in the chat composer, and file actions appear in file menus. Skills, agents, scheduled jobs, backends and MCP tool servers work behind the scenes and power the rest. Conjure suggests the lightest type that fits your description and can combine them.\n\nEvery app you build is yours to keep. Copy its full source to any folder on your computer, picked from a normal folder window, then edit it, push it to git or publish it.",
   "author": "okerekechinweotito",
