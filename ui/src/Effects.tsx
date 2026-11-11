@@ -73,24 +73,24 @@ export function useTimedEffect(on: boolean, first: number, min: number, max: num
   return active
 }
 
-// Thunder: never more often than every 10 s (requirement 18.12). Two hard-cut flashes in 0.9 s,
+// Thunder: never more often than every 6 s (requirement 18.12). Two hard-cut flashes in 0.9 s,
 // then heavy rain for the rest of the strike.
-export const THUNDER = { first: 2_500, min: 10_000, max: 16_000, dur: 6_000 }
+export const THUNDER = { first: 2_000, min: 6_000, max: 10_000, dur: 5_000 }
 const TIMING = {
-  eyes: [4_000, 6_000, 12_000, 5_000],
-  bats: [5_000, 9_000, 15_000, 7_000],
-  crow: [9_000, 14_000, 24_000, 9_000],
-  peek: [12_000, 30_000, 50_000, 4_000],
-  flock: [15_000, 16_000, 28_000, 8_000],
-  spider: [18_000, 20_000, 35_000, 8_000],
-  drifter: [22_000, 40_000, 65_000, 10_000],
-  witch: [27_000, 25_000, 45_000, 6_000],
+  eyes: [2_000, 3_000, 6_000, 5_000],
+  bats: [3_000, 4_000, 8_000, 6_000],
+  crow: [5_000, 6_000, 12_000, 9_000],
+  peek: [4_000, 6_000, 12_000, 4_000],
+  flock: [7_000, 7_000, 14_000, 9_000],
+  spider: [6_000, 8_000, 15_000, 8_000],
+  drifter: [8_000, 8_000, 16_000, 10_000],
+  witch: [10_000, 10_000, 18_000, 6_000],
 } as const
 
 // The moon's moods, each held for MOOD_MS and cut to the next with no fade.
 export const MOODS = ['pale', 'blood', 'face', 'eclipse', 'sick', 'face'] as const
 export type Mood = (typeof MOODS)[number]
-export const MOOD_MS = 4_500
+export const MOOD_MS = 3_000
 
 function useMood(on: boolean): Mood {
   const [i, setI] = useState(0)

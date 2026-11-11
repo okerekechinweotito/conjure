@@ -61,9 +61,9 @@ describe('effects', () => {
     expect(screen.getByTestId('fx-flash')).toBeInTheDocument()
   })
 
-  it('thunder never strikes more often than every 10 seconds', () => {
-    expect(THUNDER.min).toBeGreaterThanOrEqual(10_000)
-    expect(THUNDER.max).toBeLessThanOrEqual(16_000)
+  it('thunder never strikes more often than every 6 seconds', () => {
+    expect(THUNDER.min).toBeGreaterThanOrEqual(6_000)
+    expect(THUNDER.max).toBeLessThanOrEqual(10_000)
   })
 
   it('the moon changes mood, including a face and an eclipse', () => {
