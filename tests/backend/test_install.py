@@ -203,6 +203,10 @@ async def test_untrusted_app_stays_installed_and_hands_off_the_trust_step(make_c
     assert r.status == 200 and hand["enableOnly"] and hand["appStoreRoute"] == "/apps/library"
     assert crew.apps == {"night-watch": "disabled"}  # not rolled back
     assert not any(x[1] == "uninstall" for x in cli.calls)
+    assert "apps_allow_third_party" in hand["policyNote"]
+    # Leaving the page and coming back: the hand-off is still on the build.
+    view = await (await c.get(f"/api/builds/{bid}")).json()
+    assert view["build"]["handOff"]["enableOnly"] and view["build"]["status"] == "passed"
     crew.apps["night-watch"] = "enabled"  # the owner trusted and enabled it in the dashboard
     r = await c.post(f"/api/builds/{bid}/install/confirm")
     assert r.status == 200 and (await r.json())["build"]["status"] == "installed"

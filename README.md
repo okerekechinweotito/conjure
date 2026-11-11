@@ -8,6 +8,79 @@ Crew apps come in many shapes, and each one appears in a different place. Dashbo
 
 Every app you build is yours to keep. Copy its full source to any folder on your computer, picked from a normal folder window, then edit it, push it to git or publish it.
 
+## What makes Conjure different
+
+Any AI can write an `app.json`. Most get Crew's rules wrong in quiet ways: a path outside the app, a missing bundle, a backend that skips the proxy check, an agent told to call an API it has no tool for. Conjure is built so that cannot ship. Three things do the work:
+
+| Part | Job |
+|---|---|
+| **The Pact** (`pact/rules.json`) | The rulebook: every Crew app-building rule, written as a check |
+| **The Old Scrolls** (`docs/crew/`) | A local copy of the official Crew app docs, the only place the rules come from |
+| **The recommended scaffold** (`kirocrew app init` + `templates/`) | Every app starts from Crew's own layout, not a blank page |
+
+### The Pact: the rulebook every app must pass
+
+The Pact is the heart of Conjure. It holds **58 rules**, and each one is a real Crew rule, taken from a named section of the Crew docs. Every rule is a concrete check, not advice: a required field, a naming format, a limit, a file that must exist, a server that must answer.
+
+| Area | Rules | Examples |
+|---|---|---|
+| Manifest | `MAN-001`…`006` | name is kebab-case, version is `X.Y.Z`, author and tags set |
+| Paths and packaging | `PATH-*`, `PKG-*` | every path is inside the app and exists; React and the SDK stay external; bundles are committed |
+| UI, panels, controls | `UI-*`, `PANEL-*`, `SESS-*`, `FILE-*`, `CMD-*` | at most 8 panel tabs, 2 session controls, 10 file-menu items; file actions need a backend; `autoSend` only with an argument |
+| Backends and hooks | `BE-*`, `HOOK-001`, `MCP-001` | verify the `X-KiroCrew-Proxy` signature, bind `127.0.0.1`, serve the health check |
+| Agents and skills | `AGENT-*`, `SKILL-001` | `SKILL.md` front matter; an agent told to call `/api/` has a tool that can |
+| Permissions | `PERM-*` | `permissions.api` lists exactly the paths the code calls, no more |
+| Crons, setup, deps | `CRON-*`, `SETUP-*`, `DEP-001`, `LIFE-001`, `PLAT-001` | one of `every` or `cron_expr`; setup survives `set -euo pipefail` |
+| Store and docs | `STORE-*`, `DOC-*` | art exists; README has What it does, Install, Use, Permissions |
+| Safety | `SEC-001`, `SEC-002` | no secrets, no placeholders, no scaffold leftovers |
+| Live runs | `RUN-UI`, `RUN-PY`, `RUN-NODE`, `RUN-BE`, `RUN-MCP`, `RUN-SH`, `RUN-DEP` | the UI builds, the backend starts and rejects an unsigned call, the MCP server lists its tools |
+
+| Fact | Number |
+|---|---|
+| Rules | 58 |
+| Checked by the Inquisitor (`validator/`) | 50 |
+| Checked by running the app | 7 |
+| Left for a person to judge | 1 |
+| Errors (block install) | 50 |
+| Warnings | 8 |
+| From `manifest.md` / `build-first-app.md` / `publishing.md` / house rules | 37 / 8 / 7 / 6 |
+
+How the Pact is enforced:
+
+1. **Code decides, not the agent.** The Inquisitor and the live smoke tests grade every build. The Conjurer never marks its own work as passed.
+2. **Every rule cites its source.** Each rule names the docs file and section it comes from, so any result can be traced back to Crew's own words.
+3. **Fail means fix.** Error findings go back to the Conjurer, up to 3 rounds. An app that still fails is reported and **never installed**.
+4. **Nothing is hidden.** The Omen lists every rule's result: fails first, then passes, then the rules that do not apply.
+5. **Conjure obeys it too.** `python3 -m validator .` runs the Pact on Conjure itself and must report zero errors.
+
+### The Old Scrolls: the Crew docs, built in
+
+The Conjurer works from a local copy of the official Crew app docs, never from memory. The Pact is written from the same copy.
+
+| File | What it covers |
+|---|---|
+| `docs/crew/apps/manifest.md` | every `app.json` field |
+| `docs/crew/apps/build-first-app.md` | folder layout, UI page, backend |
+| `docs/crew/apps/sdk.md` | `@kirocrew/app-sdk` hooks and components |
+| `docs/crew/apps/publishing.md` | the App Store checklist |
+| `docs/crew/apps.md`, `capabilities.md` | what apps can do |
+| `docs/house-rules.md` | Conjure's own rules (secrets, placeholders, `127.0.0.1`, proxy header) |
+
+`docs/crew/SOURCES.json` records each page's URL, fetch time and SHA-256. **Sync docs** in the page (or `python3 scripts/sync_docs.py`) fetches fresh copies, and the page warns when they are old.
+
+### The recommended scaffold
+
+Every new app starts from Crew's official `kirocrew app init` scaffold, then Conjure lays down its templates on top. The scaffold's sample agent and skill are removed, and the Pact fails any that are left.
+
+| Template | Gives the app |
+|---|---|
+| `templates/manifest.json` | a valid `app.json` base |
+| `templates/ui/vite.config.ts` | one ESM bundle with React, `lucide-react` and the SDK kept external |
+| `templates/backend/python/server.py`, `templates/backend/node/server.mjs` | `127.0.0.1` on `$PORT`, `/health`, and the proxy signature check |
+| `templates/mcp/server.py` | an MCP server with typed tools |
+| `templates/README.md.tmpl` | the four README sections Crew asks for |
+| `templates/art/` | icon and light/dark hero art |
+
 **How it works**
 
 - Describe. Say what you want in a few sentences, or start from a Spellbook idea.
@@ -82,6 +155,8 @@ kirocrew app install /path/to/conjure
 kirocrew app enable conjure
 ```
 
+From a terminal, Crew refuses `kirocrew app enable` for an app you have not trusted yet ("third-party app execution is disabled"). Trust it once in **Apps → Library** instead. `kirocrew config set agent.apps_allow_third_party true` lifts this for every third-party app, so their code runs without asking.
+
 Requires Crew 0.12.0 or later, plus `git`, `node`, `npm` and `python3` on the PATH.
 
 ## Use
@@ -94,7 +169,7 @@ Generated source lives in `~/.kiro/crew/apps/conjure/data/apps/<name>/`, a git r
 
 | Field | Value | Why |
 |---|---|---|
-| `permissions.api` | `/api/apps/conjure`, `/api/chat` | Exchange the app secret for a token, and create, message and stop each build's chat session |
+| `permissions.api` | `/api/apps/conjure`, `/api/chat`, `/api/models` | Exchange the app secret for a token; create, message and stop each build's chat session; list models for the model picker |
 | `permissions.storage` | `true` | Build records and generated sources live in Conjure's app data folder (advisory today) |
 | `permissions.network` | `true` | **Sync docs** downloads the Crew docs pages from kiro.dev (advisory today) |
 | `permissions.sessionApproval` | `true` | Lets Conjure create and drive each build's chat session, and start that one session in **Trust** mode so the Conjurer's file reads and writes do not stop for approval. Crew enforces this one and asks you to consent in the trust dialog. Crew never lets an app pick YOLO, and Trust applies only to Conjure's own build sessions |

@@ -53,6 +53,9 @@ export interface Build extends BuildEntry {
   slotKey: string
   history: Array<{ at: string; stage: string; status: string; note: string }>
   model?: string | null
+  // A saved owner hand-off (install steps Crew needs the owner to do). Kept on the build so it
+  // survives leaving the page to enable the app.
+  handOff?: { verb: 'install' | 'uninstall' } & Record<string, unknown> | null
 }
 
 export interface BuildView {

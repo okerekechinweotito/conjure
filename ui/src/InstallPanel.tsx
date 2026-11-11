@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
 import { STAGES } from './names'
@@ -14,6 +14,13 @@ interface HandOff {
   steps: string[]
   commands: string[]
   enableOnly?: boolean // installed already; only the owner's trust-and-enable step is left
+  policyNote?: string // why `kirocrew app enable` is refused from a terminal, and the setting that lifts it
+}
+
+// The saved install hand-off on the build, if any (it survives leaving the page).
+export function savedHandOff(build: Build): HandOff | null {
+  const h = build.handOff as HandOff | null | undefined
+  return h && h.verb === 'install' && build.status === 'passed' ? h : null
 }
 
 interface Props {
@@ -24,6 +31,14 @@ interface Props {
 }
 
 const INSTALL = STAGES[5]
+// Same words as backend/install.py POLICY_NOTE, for the "Not now" commands.
+const TERMINAL_NOTE =
+  'From a terminal, `kirocrew app enable` is refused until you trust the app in the dashboard ("third-party app execution is disabled"). Trust it in Apps → Library instead. `kirocrew config set agent.apps_allow_third_party true` lifts this for every third-party app, so their code runs without asking.'
+
+// Show `backticked` parts of a note as code.
+export function withCode(text: string) {
+  return text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : <Fragment key={i}>{part}</Fragment>))
+}
 
 // A permission value in plain words: lists joined, true/false as Yes/No.
 export function permissionText(v: unknown): string {
@@ -40,7 +55,12 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
   const navigate = useNavigate()
   const [declined, setDeclined] = useState(false)
   const [clash, setClash] = useState(false)
-  const [handOff, setHandOff] = useState<HandOff | null>(null)
+  const [handOff, setHandOff] = useState<HandOff | null>(() => savedHandOff(build))
+  // A reload of the build (polling, coming back to the page) brings the saved hand-off back.
+  const saved = savedHandOff(build)
+  useEffect(() => {
+    if (saved) setHandOff((h) => h ?? saved)
+  }, [saved])
   const [error, setError] = useState<{ text: string; commands?: string[] } | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const busy = busyKey !== null
@@ -136,12 +156,14 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
           <details>
             <summary className="cj-small">Or use a terminal on the Crew host</summary>
             <pre className="cj-cmds">{handOff.commands.join('\n')}</pre>
+            {handOff.policyNote && <p className="cj-note cj-warn">{withCode(handOff.policyNote)}</p>}
           </details>
         </div>
       ) : declined ? (
         <div className="cj-stack cj-tight">
           <p className="cj-note">No problem. To install it later, run:</p>
           <pre className="cj-cmds">{commands.join('\n')}</pre>
+          <p className="cj-note cj-warn">{withCode(TERMINAL_NOTE)}</p>
         </div>
       ) : clash ? (
         <div role="alert" className="cj-stack cj-tight">

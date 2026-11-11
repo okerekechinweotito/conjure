@@ -17,6 +17,11 @@ from .store import read_json
 
 APP_STORE_ROUTE = "/apps"
 LIBRARY_ROUTE = "/apps/library"
+# Shown under the terminal commands: from a terminal, Crew refuses to enable an untrusted app.
+POLICY_NOTE = ("From a terminal, `kirocrew app enable` is refused until you trust the app in the dashboard "
+               "(\"third-party app execution is disabled\"). Trust it in Apps → Library instead. "
+               "`kirocrew config set agent.apps_allow_third_party true` lifts this for every third-party app, "
+               "so their code runs without asking.")
 
 
 def _manifest(rec):
@@ -69,16 +74,18 @@ def wire(pipe):
         en = await cli.run("enable", name)
         if not en.ok and en.get("reason") == "trust_required":
             # Installed fine; Crew wants the owner to trust this third-party app before it runs. Keep it
-            # installed (disabled) and hand off the one step only the owner can do.
-            pipe.store.note(pipe.store.get(build_id), "Installed; Crew needs the owner to trust and enable it",
-                            awaiting="install")
-            return {"build": pipe.store.get(build_id), "handOff": dict(
+            # installed (disabled) and hand off the one step only the owner can do. The hand-off is saved
+            # on the build, so it is still there after the user leaves the page to enable the app.
+            hand = dict(
                 manual(pipe.store.get(build_id), [
                     f"Open Apps → Library and find {name}.",
                     "Turn it on, and choose Trust in the prompt Crew shows.",
                     "Come back and press Done.",
                 ], "install"), enableOnly=True, appStoreRoute=LIBRARY_ROUTE,
-                commands=[cli.manual_commands("enable", name)])}
+                commands=[cli.manual_commands("enable", name)], policyNote=POLICY_NOTE)
+            pipe.store.note(pipe.store.get(build_id), "Installed; Crew needs the owner to trust and enable it",
+                            awaiting="install", handOff=hand)
+            return {"build": pipe.store.get(build_id), "handOff": hand}
         if not en.ok:
             await cli.run("uninstall", name)  # never leave a half-installed app (NFR reliability 1)
             why = short_error(en.get("stderr") or en.get("stdout")) or en.get("reason")
@@ -100,7 +107,11 @@ def wire(pipe):
                  ["Open Apps → Library, open the app's ⋯ menu and choose Uninstall (keep data).",
                   "Come back and press Done."])
         pipe.store.note(rec, f"Crew needs the owner to {verb}; showing the steps", awaiting=verb)
-        return {"build": pipe.store.get(rec["id"]), "handOff": manual(rec, steps, verb)}
+        hand = manual(rec, steps, verb)
+        if verb == "install":
+            hand["policyNote"] = POLICY_NOTE
+        pipe.store.note(pipe.store.get(rec["id"]), "Hand-off saved", handOff=hand)
+        return {"build": pipe.store.get(rec["id"]), "handOff": hand}
 
     async def _confirm_installed(build_id):
         rec = pipe.store.get(build_id)
@@ -108,7 +119,8 @@ def wire(pipe):
         if state != "enabled":
             raise PipelineError(f"{rec['appName']} is not listed as enabled yet (status: {state or 'not installed'}).",
                                 409, "not_enabled", commands=manual(rec, [], "install")["commands"])
-        pipe.store.note(rec, "Installed and enabled", stage="install", status="installed", installed=True, awaiting=None)
+        pipe.store.note(rec, "Installed and enabled", stage="install", status="installed", installed=True, awaiting=None,
+                        handOff=None)
         return {"build": pipe.store.get(build_id), "pageRoute": page_route(rec)}
 
     async def confirm_install(build_id):
@@ -149,7 +161,7 @@ def wire(pipe):
         if delete_source and rec.get("sourcePath"):
             deleted = _delete_source(rec)
         pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="removed",
-                        installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted)
+                        installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted, handOff=None)
         return {"build": pipe.store.get(build_id)}
 
     def _delete_source(rec):

@@ -28,3 +28,23 @@ describe('InstallPanel', () => {
     expect(within(screen.getByRole('button', { name: 'Not now' })).queryByTestId('spinner')).toBeNull()
   })
 })
+
+
+describe('saved hand-off', () => {
+  it('comes back after leaving the page, with the terminal policy note', async () => {
+    const { render, screen } = await import('@testing-library/react')
+    const { InstallPanel } = await import('./InstallPanel')
+    const build = {
+      id: 'b-1', appName: 'night-watch', status: 'passed', stage: 'report', sourcePath: '/x/night-watch',
+      handOff: {
+        mode: 'manual', verb: 'install', enableOnly: true, sourcePath: '/x/night-watch', appStoreRoute: '/apps/library',
+        steps: ['Open Apps → Library and find night-watch.'], commands: ['kirocrew app enable night-watch'],
+        policyNote: 'Set `agent.apps_allow_third_party` to lift it.',
+      },
+    } as never
+    render(<InstallPanel build={build} permissions={{}} onChanged={() => undefined} />)
+    expect(screen.queryByRole('button', { name: 'Yes, install it' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Open Apps → Library' })).toBeInTheDocument()
+    expect(screen.getByText('agent.apps_allow_third_party').tagName).toBe('CODE')
+  })
+})
