@@ -75,8 +75,8 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
             Also delete the source
           </label>
           <div className="cj-actions">
-            <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
-              Yes, remove it
+            <button className="cj-danger-fill cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
+              <ThemedLabel name="uninstall" compact />
             </button>
             <button className="cj-secondary cj-small" onClick={onClose}>
               Keep it

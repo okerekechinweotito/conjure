@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { PastBuilds } from './PastBuilds'
 import { mockFetch } from './test/fetch'
@@ -19,7 +19,7 @@ describe('PastBuilds', () => {
     expect(dialog).toHaveTextContent('Uninstalled from Crew, app data kept')
     expect(dialog).toHaveTextContent('Kept, with the build report')
     expect(screen.getByRole('checkbox', { name: 'Also delete the source' })).not.toBeChecked()
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' }))
     await waitFor(() => expect(calls[0]).toMatchObject({ path: '/builds/b-1/uninstall', body: { deleteSource: false } }))
     await waitFor(() => expect(refresh).toHaveBeenCalled())
   })
@@ -30,7 +30,7 @@ describe('PastBuilds', () => {
     fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Also delete the source' }))
     expect(screen.getByText(/cannot be undone/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' }))
     await waitFor(() => expect(calls[0].body).toEqual({ deleteSource: true }))
   })
 
@@ -38,7 +38,7 @@ describe('PastBuilds', () => {
     mockFetch({ 'POST /builds/b-1/uninstall': { build: B({}), handOff: { steps: ['Open Apps → Library'], commands: ['kirocrew app uninstall night-watch'] } } })
     render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} selected="b-1" />)
     fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' }))
     expect(await screen.findByText('kirocrew app uninstall night-watch')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
   })

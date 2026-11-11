@@ -115,7 +115,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
 
   const refreshBuilds = useCallback(async () => {
     const r = await api.get<{ builds: BuildEntry[] }>('/builds')
-    const list = r.builds ?? []
+    // Banished builds leave the Crypt (requirement 17.7); their records stay on disk.
+    const list = (r.builds ?? []).filter((b) => b.status !== 'removed')
     setBuilds(list)
     // The open build was deleted: go back to New app instead of showing a load error.
     setCurrent((c) => (c && !list.some((b) => b.id === c) ? null : c))

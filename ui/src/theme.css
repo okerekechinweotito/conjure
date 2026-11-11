@@ -275,3 +275,11 @@
 .conjure .cj-dialog pre, .conjure pre.cj-cmds { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8em; padding: 8px; border-radius: 8px; background: var(--cj-bg); border: 1px solid var(--cj-border); }
 .conjure details > summary.cj-small { cursor: pointer; color: var(--cj-muted); }
 .conjure button.cj-secondary.cj-small { padding: 5px 10px; }
+/* Red filled button for actions that remove something (Banish, Delete). */
+.conjure button.cj-danger-fill {
+  background: var(--cj-dangerFill); color: var(--cj-onAccent); border: 0; border-radius: 8px;
+  padding: 10px 16px; font-weight: 700; cursor: pointer;
+}
+.conjure button.cj-danger-fill.cj-small { padding: 5px 10px; }
+.conjure button.cj-danger-fill:disabled { opacity: 0.6; cursor: not-allowed; }
+.conjure button.cj-danger-fill .cj-label-plain { color: var(--cj-onAccent); }

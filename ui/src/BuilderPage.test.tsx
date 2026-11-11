@@ -25,6 +25,21 @@ describe('BuilderPage', () => {
     expect(body.spellId).toBe('graveyard-shift')
   })
 
+  it('banished builds leave the Crypt', async () => {
+    mockFetch({
+      ...BASE_ROUTES,
+      'GET /builds': {
+        builds: [
+          { id: 'b-1', appName: 'gone-app', status: 'removed', updatedAt: 't' },
+          { id: 'b-2', appName: 'kept-app', status: 'passed', updatedAt: 't' },
+        ],
+      },
+    })
+    let seen: string[] = []
+    render(<BuilderPage renderCrypt={(builds) => { seen = builds.map((b) => b.appName ?? b.id); return null }} />)
+    await waitFor(() => expect(seen).toEqual(['kept-app']))
+  })
+
   it('shows Options before the parts list', async () => {
     mockFetch(BASE_ROUTES)
     const { container } = render(<BuilderPage />)

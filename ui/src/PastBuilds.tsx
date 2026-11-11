@@ -169,7 +169,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
             <dd className="cj-warn">Not possible. This cannot be undone.</dd>
           </dl>
           <div className="cj-actions">
-            <button className="cj-primary cj-small" onClick={remove}>Yes, delete it</button>
+            <button className="cj-danger-fill cj-small" onClick={remove}>Yes, delete it</button>
             <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>Keep it</button>
           </div>
         </div>

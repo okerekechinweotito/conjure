@@ -308,7 +308,9 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
 4. THE confirmation SHALL offer a separate, unticked "Also delete the source" choice; only when ticked SHALL THE SYSTEM delete the app's source directory under Conjure's data folder.
 5. THE SYSTEM SHALL only banish apps that appear in Conjure's own build records, and SHALL NOT banish Conjure itself or any app it did not build.
 6. IF uninstall fails THEN THE SYSTEM SHALL show the error and the exact command to retry, and SHALL NOT delete the source.
-7. WHEN banish finishes THE Crypt SHALL show the build as "Banished" and keep its build report, unless the source was deleted.
+7. WHEN banish finishes THE build SHALL leave the Crypt list. Its record and build report stay in Conjure's data folder (unless the source was deleted), so Conjure still knows it built that app.
+8. IF the build is still being built (running or waiting for the user) WHEN the user banishes it THEN THE SYSTEM SHALL cancel the build first, then banish it.
+9. THE confirm button SHALL read "Banish" (with its plain name in the tooltip) and be filled red, because the action removes the app.
 
 ### 18. Halloween tone (Kiroween)
 

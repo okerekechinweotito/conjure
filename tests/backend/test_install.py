@@ -165,3 +165,19 @@ async def test_symlinked_source_is_never_deleted(make_client, tmp_path):
     src.symlink_to(outside)
     r = await c.post(f"/api/builds/{bid}/uninstall", {"deleteSource": True})
     assert r.status == 409 and outside.exists()
+
+
+async def test_uninstall_cancels_a_build_in_progress_first(make_client, tmp_path):
+    # Requirement 17.8: banishing a build that is still waiting on its plan cancels it first.
+    crew = Crew()
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED, cli_script=crew.script())
+    r = await c.post("/api/builds", {"description": "digest", "selections": {"ingredients": ["agent"]}})
+    bid = (await r.json())["build"]["id"]
+    view = await settle(c, bid)
+    assert view["build"]["status"] == "waiting_user" and view["build"]["appName"] == "night-watch"
+    r = await c.post(f"/api/builds/{bid}/uninstall")
+    body = await r.json()
+    assert r.status == 200 and body["build"]["status"] == "removed"
+    assert any(h["status"] == "cancelled" for h in body["build"]["history"])
+    r = await c.post(f"/api/builds/{bid}/approve")
+    assert r.status == 409  # nothing left to approve

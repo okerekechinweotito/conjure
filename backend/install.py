@@ -105,6 +105,11 @@ def wire(pipe):
         name = rec.get("appName")
         if not name or name == "conjure" or name not in pipe.store.built_app_names():
             raise PipelineError("Conjure only removes apps it built.", 403, "not_ours")
+        # A build still in progress is cancelled first (requirement 17.8), so no stage keeps
+        # writing files or talking to the Conjurer after the app is gone.
+        if rec.get("status") in ("running", "waiting_user"):
+            await pipe.cancel(build_id)
+            rec = pipe.store.get(build_id)
         state, _ = await listed_status(name)
         if state:
             res = await cli.run("uninstall", name)
