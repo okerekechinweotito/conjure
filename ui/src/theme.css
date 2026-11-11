@@ -258,14 +258,20 @@
 .conjure .cj-builds li:nth-last-child(-n + 2) button.cj-icon[data-tip]:hover::after,
 .conjure .cj-builds li:nth-last-child(-n + 2) button.cj-icon[data-tip]:focus-visible::after { top: auto; bottom: calc(100% + 4px); }
 .conjure .cj-busy-note { margin: 0; padding: 6px 4px; }
-/* Uninstall dialog in the narrow Crypt column: title row, app name row, a short what-happens list,
-   then the two buttons side by side. */
-.conjure .cj-uninstall { padding: 12px; gap: 10px; }
-.conjure .cj-uninstall-title { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 1em; }
-.conjure .cj-uninstall-app { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; font-weight: 600; overflow-wrap: anywhere; color: var(--cj-text); }
-.conjure .cj-uninstall-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 0.85em; }
-.conjure .cj-uninstall-list dt { color: var(--cj-muted); }
-.conjure .cj-uninstall-list dd { margin: 0; }
-.conjure .cj-uninstall-actions { flex-wrap: nowrap; gap: 6px; }
-.conjure .cj-uninstall-actions button { white-space: nowrap; }
+/* One layout for every confirm or info box: a title row, the app name on its own row, short
+   label/value facts, a note, then small buttons side by side. */
+.conjure .cj-dialog { padding: 12px; gap: 10px; }
+.conjure .cj-rail .cj-dialog:not(.cj-panel) { border: 1px solid var(--cj-border); border-radius: 12px; }
+.conjure .cj-dialog-title { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 1em; }
+.conjure .cj-dialog-app { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; font-weight: 600; overflow-wrap: anywhere; color: var(--cj-text); }
+.conjure .cj-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 0.85em; }
+.conjure .cj-facts dt { color: var(--cj-muted); }
+.conjure .cj-facts dd { margin: 0; overflow-wrap: anywhere; }
+.conjure .cj-facts code { font-size: 0.95em; }
+.conjure .cj-note { margin: 0; font-size: 0.85em; color: var(--cj-muted); }
+.conjure .cj-steps { margin: 0; padding-left: 18px; font-size: 0.9em; display: flex; flex-direction: column; gap: 4px; }
+.conjure .cj-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.conjure .cj-actions button { white-space: nowrap; }
+.conjure .cj-dialog pre, .conjure pre.cj-cmds { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8em; padding: 8px; border-radius: 8px; background: var(--cj-bg); border: 1px solid var(--cj-border); }
+.conjure details > summary.cj-small { cursor: pointer; color: var(--cj-muted); }
 .conjure button.cj-secondary.cj-small { padding: 5px 10px; }

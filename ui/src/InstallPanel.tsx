@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
 import { STAGES } from './names'
@@ -22,6 +22,15 @@ interface Props {
 }
 
 const INSTALL = STAGES[5]
+
+// A permission value in plain words: lists joined, true/false as Yes/No.
+export function permissionText(v: unknown): string {
+  if (Array.isArray(v)) return v.length ? v.join(', ') : 'None'
+  if (v === true) return 'Yes'
+  if (v === false) return 'No'
+  if (v && typeof v === 'object') return Object.keys(v).length ? JSON.stringify(v) : 'None'
+  return String(v)
+}
 
 // One question, then install. Crew lets only the owner install apps, so when Conjure
 // cannot do it, this shows the source path, a button to the App Store, and the commands.
@@ -80,17 +89,22 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
           )}
         </div>
       ) : handOff ? (
-        <div className="cj-stack">
-          <p>Crew lets only you, the owner, {handOff.verb} apps. Do this, then press Done:</p>
-          <ol>
+        <div className="cj-stack cj-tight">
+          <p className="cj-note">Only you, the owner, can {handOff.verb} apps in Crew. Do this, then press Done:</p>
+          <ol className="cj-steps">
             {handOff.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ol>
-          <div className="cj-row">
-            <code>{handOff.sourcePath}</code>
+          <dl className="cj-facts">
+            <dt>Path</dt>
+            <dd>
+              <code>{handOff.sourcePath}</code>
+            </dd>
+          </dl>
+          <div className="cj-actions">
             <button
-              className="cj-primary"
+              className="cj-primary cj-small"
               onClick={async () => {
                 await copy(handOff.sourcePath)
                 navigate(handOff.appStoreRoute)
@@ -98,51 +112,76 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
             >
               Copy path and open the App Store
             </button>
-            {copied && <span className="cj-ok">Path copied. Paste it in Sources → Install from a local directory.</span>}
+            <button className="cj-secondary cj-small cj-go" disabled={busy} onClick={() => run(`/builds/${build.id}/${handOff.verb}/confirm`)}>
+              Done
+            </button>
           </div>
+          {copied && <p className="cj-note cj-ok">Path copied. Paste it in Sources → Install from a local directory.</p>}
           <details>
-            <summary>Or use a terminal on the Crew host</summary>
-            <pre>{handOff.commands.join('\n')}</pre>
+            <summary className="cj-small">Or use a terminal on the Crew host</summary>
+            <pre className="cj-cmds">{handOff.commands.join('\n')}</pre>
           </details>
-          <button className="cj-primary" disabled={busy} onClick={() => run(`/builds/${build.id}/${handOff.verb}/confirm`)}>
-            Done
-          </button>
         </div>
       ) : declined ? (
-        <div className="cj-stack">
-          <p>No problem. To install it later, run:</p>
-          <pre>{commands.join('\n')}</pre>
+        <div className="cj-stack cj-tight">
+          <p className="cj-note">No problem. To install it later, run:</p>
+          <pre className="cj-cmds">{commands.join('\n')}</pre>
         </div>
       ) : clash ? (
-        <div role="alert" className="cj-stack">
-          <p className="cj-warn">An app named {build.appName} is already installed. Replace it?</p>
-          <div className="cj-row">
-            <button className="cj-primary" disabled={busy} onClick={() => run(`/builds/${build.id}/install`, { replaceExisting: true })}>
+        <div role="alert" className="cj-stack cj-tight">
+          <dl className="cj-facts">
+            <dt>App</dt>
+            <dd>
+              <code>{build.appName}</code>
+            </dd>
+            <dt>Problem</dt>
+            <dd className="cj-warn">An app with this name is already installed</dd>
+          </dl>
+          <div className="cj-actions">
+            <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/install`, { replaceExisting: true })}>
               Yes, replace it
             </button>
-            <button className="cj-secondary" onClick={() => { setClash(false); setDeclined(true) }}>
+            <button className="cj-secondary cj-small" onClick={() => { setClash(false); setDeclined(true) }}>
               No, keep the installed one
             </button>
           </div>
         </div>
       ) : (
-        <div className="cj-stack">
-          <p>Install and enable {build.appName} now? It declares these permissions:</p>
-          <pre>{JSON.stringify(permissions, null, 2)}</pre>
-          <div className="cj-row">
-            <button className="cj-primary" disabled={busy || asked} onClick={() => { setAsked(true); run(`/builds/${build.id}/install`) }}>
+        <div className="cj-stack cj-tight">
+          <p className="cj-note">Install and enable this app now?</p>
+          <dl className="cj-facts">
+            <dt>App</dt>
+            <dd>
+              <code>{build.appName}</code>
+            </dd>
+            {Object.keys(permissions).length === 0 ? (
+              <>
+                <dt>Permissions</dt>
+                <dd>None</dd>
+              </>
+            ) : (
+              Object.entries(permissions).map(([k, v]) => (
+                <Fragment key={k}>
+                  <dt>{k}</dt>
+                  <dd>{permissionText(v)}</dd>
+                </Fragment>
+              ))
+            )}
+          </dl>
+          <div className="cj-actions">
+            <button className="cj-primary cj-small" disabled={busy || asked} onClick={() => { setAsked(true); run(`/builds/${build.id}/install`) }}>
               Yes, install it
             </button>
-            <button className="cj-secondary" onClick={() => setDeclined(true)}>
+            <button className="cj-secondary cj-small" onClick={() => setDeclined(true)}>
               Not now
             </button>
           </div>
         </div>
       )}
       {error && (
-        <div role="alert" className="cj-error cj-stack">
-          <p>{error.text}</p>
-          {error.commands && <pre>{error.commands.join('\n')}</pre>}
+        <div role="alert" className="cj-error cj-stack cj-tight">
+          <p className="cj-note cj-error">{error.text}</p>
+          {error.commands && <pre className="cj-cmds">{error.commands.join('\n')}</pre>}
         </div>
       )}
     </section>

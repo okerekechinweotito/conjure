@@ -104,7 +104,7 @@ describe('Kitchen polish', () => {
     expect(await screen.findByRole('button', { name: 'Desktop' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Choose folder/ }))
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Folder to copy to' })).toHaveValue('/Users/me/Projects'))
-    expect(screen.getByText('It will be copied to /Users/me/Projects/night-watch')).toBeInTheDocument()
+    expect(screen.getByText('/Users/me/Projects/night-watch')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
     await waitFor(() => expect(calls.find((c) => c.path === '/builds/b-1/copy')?.body).toEqual({ target: '/Users/me/Projects/night-watch' }))
   })

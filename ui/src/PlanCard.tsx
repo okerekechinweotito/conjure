@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { Plan } from './types'
 
 interface Props {
@@ -70,7 +70,19 @@ export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy }: Pro
         </div>
       )}
       {plan.credentials && plan.credentials.length > 0 && (
-        <p className="cj-warn">You will supply: {plan.credentials.map((c) => `${c.name} (${c.where})`).join(', ')}</p>
+        <div className="cj-stack cj-tight">
+          <p className="cj-note cj-warn">You will supply:</p>
+          <dl className="cj-facts">
+            {plan.credentials.map((c) => (
+              <Fragment key={c.name}>
+                <dt>
+                  <code>{c.name}</code>
+                </dt>
+                <dd>{c.where}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </div>
       )}
       {plan.suggestions && plan.suggestions.length > 0 && (
         <ul className="cj-muted">

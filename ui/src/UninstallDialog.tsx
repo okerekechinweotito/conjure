@@ -39,32 +39,32 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="cj-uninstall-title" className="cj-panel cj-stack cj-uninstall">
-      <h3 id="cj-uninstall-title" className="cj-uninstall-title">
+    <div role="dialog" aria-modal="true" aria-labelledby="cj-uninstall-title" className="cj-panel cj-stack cj-dialog">
+      <h3 id="cj-uninstall-title" className="cj-dialog-title">
         <ThemedLabel name="uninstall" />
-        <span className="cj-uninstall-app">{build.appName}</span>
+        <span className="cj-dialog-app">{build.appName}</span>
       </h3>
       {handOff ? (
-        <div className="cj-stack">
-          <p>Crew lets only you, the owner, uninstall apps. Do this, then press Done:</p>
-          <ol>
+        <div className="cj-stack cj-tight">
+          <p className="cj-note">Only you, the owner, can uninstall apps in Crew. Do this, then press Done:</p>
+          <ol className="cj-steps">
             {handOff.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ol>
-          <div className="cj-row">
-            <button className="cj-secondary" onClick={() => navigate('/apps/library')}>
+          <pre>{handOff.commands.join('\n')}</pre>
+          <div className="cj-actions">
+            <button className="cj-secondary cj-small" onClick={() => navigate('/apps/library')}>
               Open Apps → Library
             </button>
+            <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall/confirm`)}>
+              Done
+            </button>
           </div>
-          <pre>{handOff.commands.join('\n')}</pre>
-          <button className="cj-primary" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall/confirm`)}>
-            Done
-          </button>
         </div>
       ) : (
-        <div className="cj-stack">
-          <dl className="cj-uninstall-list">
+        <div className="cj-stack cj-tight">
+          <dl className="cj-facts">
             <dt>App</dt>
             <dd>{installed ? 'Uninstalled from Crew, app data kept' : 'Marked as removed (not installed)'}</dd>
             <dt>Source</dt>
@@ -74,7 +74,7 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
             <input type="checkbox" checked={deleteSource} onChange={(e) => setDeleteSource(e.target.checked)} />
             Also delete the source
           </label>
-          <div className="cj-row cj-uninstall-actions">
+          <div className="cj-actions">
             <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
               Yes, remove it
             </button>
@@ -85,8 +85,8 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
         </div>
       )}
       {error && (
-        <div role="alert" className="cj-error">
-          <p>{error.text}</p>
+        <div role="alert" className="cj-error cj-stack cj-tight">
+          <p className="cj-note cj-error">{error.text}</p>
           {error.commands && <pre>{error.commands.join('\n')}</pre>}
         </div>
       )}

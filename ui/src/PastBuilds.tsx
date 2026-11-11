@@ -155,17 +155,32 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         </ul>
       )}
       {panel?.kind === 'delete' && (
-        <div className="cj-stack cj-tight" role="dialog" aria-label="Delete build">
-          <span className="cj-small">Delete the cancelled build {panel.build.appName ?? panel.build.id}? Its files in Conjure are removed. This cannot be undone.</span>
-          <div className="cj-row">
+        <div className="cj-stack cj-dialog" role="dialog" aria-label="Delete build">
+          <h3 className="cj-dialog-title">
+            Delete build
+            <span className="cj-dialog-app">{panel.build.appName ?? panel.build.id}</span>
+          </h3>
+          <dl className="cj-facts">
+            <dt>Status</dt>
+            <dd>Cancelled</dd>
+            <dt>Files</dt>
+            <dd>Removed from Conjure</dd>
+            <dt>Undo</dt>
+            <dd className="cj-warn">Not possible. This cannot be undone.</dd>
+          </dl>
+          <div className="cj-actions">
             <button className="cj-primary cj-small" onClick={remove}>Yes, delete it</button>
-            <button className="cj-secondary" onClick={() => setPanel(null)}>Keep it</button>
+            <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>Keep it</button>
           </div>
         </div>
       )}
       {panel?.kind === 'copy' && (
-        <div className="cj-stack cj-tight" role="dialog" aria-label="Copy source">
-          <span className="cj-small">Copy {panel.build.appName} into:</span>
+        <div className="cj-stack cj-dialog" role="dialog" aria-label="Copy source">
+          <h3 className="cj-dialog-title">
+            Copy source
+            <span className="cj-dialog-app">{panel.build.appName}</span>
+          </h3>
+          <p className="cj-note">Pick a folder. The app gets its own folder inside it.</p>
           <div className="cj-folders">
             <button className="cj-primary cj-small cj-with-icon" disabled={picking} onClick={chooseFolder}>
               <FolderOpen size={14} aria-hidden="true" /> {picking ? 'Waiting for you…' : 'Choose folder…'}
@@ -177,37 +192,45 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
             ))}
           </div>
           <input type="text" aria-label="Folder to copy to" placeholder="Or type a folder path" value={text} onChange={(e) => setText(e.target.value)} />
-          {text.trim() && <span className="cj-muted cj-small">It will be copied to {copyTarget(text, panel.build)}</span>}
-          <div className="cj-row">
+          {text.trim() && (
+            <dl className="cj-facts">
+              <dt>To</dt>
+              <dd>
+                <code>{copyTarget(text, panel.build)}</code>
+              </dd>
+            </dl>
+          )}
+          <div className="cj-actions">
             <button className="cj-primary cj-small" disabled={!text.trim()} onClick={() => submit()}>
               Copy
             </button>
             {suggestion && (
-              <button className="cj-secondary cj-go" onClick={() => submit(suggestion)}>
+              <button className="cj-secondary cj-small cj-go" onClick={() => submit(suggestion)}>
                 Copy to {suggestion.split('/').pop()} instead
               </button>
             )}
-            <button className="cj-secondary" onClick={() => setPanel(null)}>
+            <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>
               Close
             </button>
           </div>
         </div>
       )}
-      {panel && panel.kind === 'change' && (
-        <div className="cj-row">
-          <input
-            type="text"
-            aria-label={panel.kind === 'change' ? 'Describe the change' : 'Folder to copy to'}
-            placeholder={panel.kind === 'change' ? 'What should change?' : '/Users/you/Projects/my-app'}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <button className="cj-primary" disabled={!text.trim()} onClick={() => submit()}>
-            {panel.kind === 'change' ? 'Plan the change' : 'Copy'}
-          </button>
-          <button className="cj-secondary" onClick={() => setPanel(null)}>
-            Close
-          </button>
+      {panel?.kind === 'change' && (
+        <div className="cj-stack cj-dialog" role="dialog" aria-label="Change this app">
+          <h3 className="cj-dialog-title">
+            Change this app
+            <span className="cj-dialog-app">{panel.build.appName}</span>
+          </h3>
+          <p className="cj-note">Say what should change. You see a new plan before anything is written.</p>
+          <input type="text" aria-label="Describe the change" placeholder="What should change?" value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="cj-actions">
+            <button className="cj-primary cj-small" disabled={!text.trim()} onClick={() => submit()}>
+              Plan the change
+            </button>
+            <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>
+              Close
+            </button>
+          </div>
         </div>
       )}
       {panel?.kind === 'uninstall' && (
