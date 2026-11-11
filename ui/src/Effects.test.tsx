@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EFFECTS_KEY, Effects, EffectsSwitch, THUNDER, readLevel, type EffectsLevel } from './Effects'
+import { ChatGhosts, EFFECTS_KEY, Effects, EffectsContext, EffectsSwitch, MOOD_MS, MOODS, THUNDER, readLevel, type EffectsLevel } from './Effects'
 
 function setReducedMotion(on: boolean) {
   window.matchMedia = ((q: string) => ({
@@ -25,14 +25,23 @@ describe('effects', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('starts at Full and remembers the chosen level', () => {
-    expect(readLevel()).toBe('full')
-    let level: EffectsLevel = 'full'
-    render(<EffectsSwitch level={level} onChange={(l) => { level = l; window.localStorage.setItem(EFFECTS_KEY, l) }} />)
-    expect(screen.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'Calm' }))
-    expect(level).toBe('calm')
-    expect(readLevel()).toBe('calm')
+  it('is on by default, and old Calm/Full choices read as on', () => {
+    expect(readLevel()).toBe('on')
+    window.localStorage.setItem(EFFECTS_KEY, 'calm')
+    expect(readLevel()).toBe('on')
+    window.localStorage.setItem(EFFECTS_KEY, 'off')
+    expect(readLevel()).toBe('off')
+  })
+
+  it('the switch flips between on and off', () => {
+    let level: EffectsLevel = 'on'
+    const { rerender } = render(<EffectsSwitch level={level} onChange={(l) => { level = l }} />)
+    const sw = screen.getByRole('switch')
+    expect(sw).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(sw)
+    expect(level).toBe('off')
+    rerender(<EffectsSwitch level={level} onChange={(l) => { level = l }} />)
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false')
   })
 
   it('Off draws nothing', () => {
@@ -40,38 +49,54 @@ describe('effects', () => {
     expect(screen.queryByTestId('fx')).toBeNull()
   })
 
-  it('Full strikes thunder, then clears it', () => {
-    render(<Effects level="full" />)
+  it('thunder strikes early and often, then clears', () => {
+    render(<Effects level="on" />)
     expect(screen.getByTestId('fx')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.queryByTestId('fx-flash')).toBeNull()
     act(() => { vi.advanceTimersByTime(THUNDER.first + 1) })
     expect(screen.getByTestId('fx-flash')).toBeInTheDocument()
     act(() => { vi.advanceTimersByTime(THUNDER.dur) })
     expect(screen.queryByTestId('fx-flash')).toBeNull()
+    act(() => { vi.advanceTimersByTime(THUNDER.max) })
+    expect(screen.getByTestId('fx-flash')).toBeInTheDocument()
   })
 
-  it('never strikes more often than every 40 seconds', () => {
-    expect(THUNDER.min).toBeGreaterThanOrEqual(40_000)
+  it('thunder never strikes more often than every 10 seconds', () => {
+    expect(THUNDER.min).toBeGreaterThanOrEqual(10_000)
+    expect(THUNDER.max).toBeLessThanOrEqual(16_000)
   })
 
-  it('Calm and reduced motion show only still effects', () => {
-    const { unmount } = render(<Effects level="calm" />)
-    act(() => { vi.advanceTimersByTime(400_000) })
-    expect(screen.queryByTestId('fx-flash')).toBeNull()
-    expect(document.querySelector('.cj-fx-bat, .cj-fx-peek, .cj-fx-spider')).toBeNull()
-    unmount()
+  it('the moon changes mood, including a face and an eclipse', () => {
+    render(<Effects level="on" />)
+    const seen = new Set<string>()
+    for (let i = 0; i < MOODS.length; i++) {
+      seen.add(screen.getByTestId('fx-moon').getAttribute('data-mood')!)
+      act(() => { vi.advanceTimersByTime(MOOD_MS) })
+    }
+    expect([...seen].sort()).toEqual(['blood', 'eclipse', 'face', 'pale', 'sick'])
+  })
+
+  it('reduced motion shows only the still effects', () => {
     setReducedMotion(true)
-    render(<Effects level="full" />)
-    act(() => { vi.advanceTimersByTime(400_000) })
+    render(<Effects level="on" />)
+    act(() => { vi.advanceTimersByTime(120_000) })
     expect(screen.queryByTestId('fx-flash')).toBeNull()
+    expect(screen.getByTestId('fx-moon')).toHaveAttribute('data-mood', 'pale')
     expect(document.querySelector('.cj-fx-web')).not.toBeNull()
+  })
+
+  it('the three ghosts stand above the chat box only while effects are on', () => {
+    const { rerender } = render(<EffectsContext.Provider value="on"><ChatGhosts /></EffectsContext.Provider>)
+    expect(screen.getByTestId('chat-ghosts').querySelectorAll('img')).toHaveLength(3)
+    rerender(<EffectsContext.Provider value="off"><ChatGhosts /></EffectsContext.Provider>)
+    expect(screen.queryByTestId('chat-ghosts')).toBeNull()
   })
 
   it('effects.css: catches no clicks, cuts light hard, nests no keyframes, honours reduced motion', () => {
     const css = readFileSync(join(__dirname, 'effects.css'), 'utf8')
     expect(css).toMatch(/\.cj-fx \{[^}]*pointer-events: none/)
     expect(css).toMatch(/\.cj-fx-flash \{[^}]*steps\(1, end\)/)
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-fx \*, \.conjure \.cj-fx-flame { animation: none !important; }/)
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.conjure \.cj-fx \*, \.conjure \.cj-fx-flame, \.conjure \.cj-chat-ghosts \* { animation: none !important; }/)
     let depth = 0
     for (let i = 0; i < css.length; i++) {
       if (css.startsWith('@keyframes', i)) expect(depth).toBe(0)

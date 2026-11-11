@@ -1,90 +1,126 @@
-/* Cosmetic Halloween effects (Effects.tsx). Flat fills, no gradients. Light changes cut on
-   and off with steps(), never a smooth fade. Nothing here catches a click. */
+/* Cosmetic Halloween effects (Effects.tsx). Flat fills, no gradients. Light and colour changes
+   cut on and off with steps(), never a smooth fade. Nothing here catches a click. */
 .conjure { position: relative; overflow: hidden; }
 .conjure > .cj-header, .conjure > .cj-shell { position: relative; z-index: 1; }
 .conjure .cj-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .conjure .cj-fx * { pointer-events: none; }
 
-/* Spook level switch in the header. */
-.conjure .cj-spook { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--cj-border); border-radius: 999px; padding: 2px 2px 2px 10px; }
-.conjure .cj-spook > span { margin-right: 4px; }
-.conjure button.cj-spook-btn { background: transparent; color: var(--cj-muted); border: 0; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-.conjure button.cj-spook-btn:hover { color: var(--cj-text); }
-.conjure button.cj-spook-btn[aria-pressed='true'] { background: var(--cj-accent); color: var(--cj-onAccent); font-weight: 700; }
+/* Spook on/off switch in the header. */
+.conjure button.cj-spook {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--cj-text); border: 1px solid var(--cj-border); border-radius: 999px;
+  padding: 3px 12px 3px 4px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.conjure button.cj-spook:hover { border-color: var(--cj-accent); }
+.conjure .cj-spook-track { position: relative; width: 30px; height: 18px; border-radius: 999px; background: var(--cj-border); flex: none; }
+.conjure .cj-spook-knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--cj-muted); }
+.conjure button.cj-spook[aria-checked='true'] .cj-spook-track { background: var(--cj-accent); }
+.conjure button.cj-spook[aria-checked='true'] .cj-spook-knob { left: 14px; background: var(--cj-onAccent); }
 .conjure .cj-header-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* Cobwebs in the top corners. */
-.conjure .cj-fx-web { position: absolute; top: 0; stroke: var(--cj-muted); stroke-width: 0.7; fill: none; opacity: 0.35; }
+.conjure .cj-fx-web { position: absolute; top: 0; stroke: var(--cj-muted); stroke-width: 0.6; fill: none; opacity: 0.5; }
 .conjure .cj-fx-web[data-side='left'] { left: 0; }
 .conjure .cj-fx-web[data-side='right'] { right: 0; transform: scaleX(-1); }
 
-/* Moon with a passing cloud, in the header. */
-.conjure .cj-fx-moon { position: absolute; top: 4px; left: 58%; width: 40px; height: 40px; }
+/* The moon: changes mood (pale, blood, face, eclipse, sick), a cloud passes, a witch flies over. */
+.conjure .cj-fx-moon { position: absolute; top: -6px; left: 56%; width: 64px; height: 64px; }
+.conjure .cj-fx-moon > svg:first-child { animation: cj-fx-hover 6s ease-in-out infinite; }
+.conjure .cj-fx-halo { fill: #E9E4CC; opacity: 0.12; }
 .conjure .cj-fx-moon-disc { fill: #E9E4CC; }
 .conjure .cj-fx-crater { fill: #CFC8A8; }
-.conjure[data-mode='light'] .cj-fx-moon-disc { fill: #D8D2B4; }
-.conjure[data-mode='light'] .cj-fx-crater { fill: #BDB592; }
-.conjure .cj-fx-cloud { position: absolute; top: 18px; left: -8px; fill: var(--cj-surface); opacity: 0.92; animation: cj-fx-cloud 46s linear infinite; }
-.conjure .cj-fx-crow { position: absolute; top: 22px; left: -26px; fill: #0B0D0B; stroke: #0B0D0B; stroke-width: 1.4; animation: cj-fx-crow 10s linear 1 forwards; }
-.conjure[data-mode='light'] .cj-fx-crow { fill: #26282A; stroke: #26282A; }
-.conjure .cj-fx-crow-eye { fill: var(--cj-warn); stroke: none; }
+.conjure .cj-fx-moon[data-mood='blood'] .cj-fx-moon-disc { fill: #B3261E; }
+.conjure .cj-fx-moon[data-mood='blood'] .cj-fx-crater { fill: #7E1914; }
+.conjure .cj-fx-moon[data-mood='blood'] .cj-fx-halo { fill: #B3261E; opacity: 0.3; }
+.conjure .cj-fx-moon[data-mood='sick'] .cj-fx-moon-disc { fill: #A9C47F; }
+.conjure .cj-fx-moon[data-mood='sick'] .cj-fx-crater { fill: #7E9A58; }
+.conjure .cj-fx-moon[data-mood='sick'] .cj-fx-halo { fill: #A9C47F; opacity: 0.25; }
+.conjure .cj-fx-moon[data-mood='face'] .cj-fx-moon-disc { fill: #F0D27A; }
+.conjure .cj-fx-moon[data-mood='face'] .cj-fx-crater { fill: #D9B65A; }
+.conjure .cj-fx-moon[data-mood='face'] .cj-fx-halo { fill: #F0D27A; opacity: 0.22; }
+.conjure .cj-fx-moon-face { fill: #1B130C; animation: cj-fx-grin 1.6s steps(1, end) infinite; transform-origin: 32px 40px; }
+.conjure .cj-fx-moon[data-mood='eclipse'] .cj-fx-moon-disc { fill: #8C1D16; }
+.conjure .cj-fx-moon[data-mood='eclipse'] .cj-fx-crater { fill: #6A1510; }
+.conjure .cj-fx-moon[data-mood='eclipse'] .cj-fx-halo { fill: #E05A2A; opacity: 0.35; }
+.conjure .cj-fx-shadow { fill: #0A0A0C; animation: cj-fx-eclipse 4.5s linear 1 forwards; }
+.conjure[data-mode='light'] .cj-fx-moon-disc { stroke: #00000022; }
+.conjure .cj-fx-cloud { position: absolute; top: 30px; left: -10px; fill: var(--cj-surface); opacity: 0.94; animation: cj-fx-cloud 22s linear infinite; }
+.conjure .cj-fx-crow { position: absolute; top: 40px; left: -30px; fill: #0B0D0B; stroke: #0B0D0B; stroke-width: 1.4; animation: cj-fx-crow 9s linear 1 forwards; }
+.conjure .cj-fx-crow-eye { fill: #E0412F; stroke: none; }
+.conjure .cj-fx-witch { position: absolute; top: 8px; left: -60px; fill: #0B0D0B; animation: cj-fx-witch 6s linear 1 forwards; }
+.conjure[data-mode='light'] .cj-fx-crow, .conjure[data-mode='light'] .cj-fx-witch { fill: #26282A; stroke: #26282A; }
 
 /* Candles beside the title. */
 .conjure .cj-fx-candles { display: inline-flex; gap: 3px; margin-left: 10px; vertical-align: middle; }
 .conjure .cj-fx-wax { fill: #D9D2BC; }
 .conjure[data-mode='light'] .cj-fx-wax { fill: #B9AF92; }
 .conjure .cj-fx-wick { fill: #2A2A2A; }
-.conjure .cj-fx-flame { fill: #F2B33D; transform-origin: 5px 9px; animation: cj-fx-flicker 1.3s steps(1, end) infinite; }
-.conjure .cj-fx-candle[data-i='1'] .cj-fx-flame { animation-duration: 1.7s; }
+.conjure .cj-fx-flame { fill: #F2B33D; transform-origin: 5px 9px; animation: cj-fx-flicker 0.9s steps(1, end) infinite; }
+.conjure .cj-fx-candle[data-i='1'] .cj-fx-flame { animation-duration: 1.3s; fill: #F28A2E; }
+.conjure .cj-fx-candle[data-i='2'] .cj-fx-flame { animation-duration: 0.7s; }
+
+/* Graveyard and a dead tree along the bottom, behind the panes. */
+.conjure .cj-fx-graves { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; }
+.conjure .cj-fx-stone { position: absolute; bottom: 0; fill: var(--cj-border); opacity: 0.8; }
+.conjure .cj-fx-tree { position: absolute; bottom: 0; left: 24%; fill: var(--cj-border); opacity: 0.8; }
 
 /* Low fog along the bottom: flat, semi-clear shapes. */
-.conjure .cj-fx-fog { position: absolute; left: -10%; right: -10%; bottom: -30px; height: 120px; }
-.conjure .cj-fx-mist { position: absolute; bottom: 0; height: 60px; border-radius: 999px; background: var(--cj-muted); opacity: 0.09; animation: cj-fx-drift 34s ease-in-out infinite alternate; }
+.conjure .cj-fx-fog { position: absolute; left: -10%; right: -10%; bottom: -30px; height: 150px; }
+.conjure .cj-fx-mist { position: absolute; bottom: 0; height: 70px; border-radius: 999px; background: var(--cj-muted); opacity: 0.11; animation: cj-fx-drift 18s ease-in-out infinite alternate; }
 .conjure .cj-fx-mist[data-i='0'] { left: 0; width: 45%; }
-.conjure .cj-fx-mist[data-i='1'] { left: 30%; width: 40%; bottom: 18px; animation-duration: 42s; animation-direction: alternate-reverse; }
-.conjure .cj-fx-mist[data-i='2'] { left: 58%; width: 50%; animation-duration: 38s; }
-.conjure .cj-fx-mist[data-i='3'] { left: 12%; width: 70%; bottom: -14px; height: 50px; animation-duration: 50s; animation-direction: alternate-reverse; }
+.conjure .cj-fx-mist[data-i='1'] { left: 30%; width: 40%; bottom: 24px; animation-duration: 24s; animation-direction: alternate-reverse; }
+.conjure .cj-fx-mist[data-i='2'] { left: 58%; width: 50%; animation-duration: 20s; }
+.conjure .cj-fx-mist[data-i='3'] { left: 12%; width: 70%; bottom: -14px; height: 56px; animation-duration: 28s; animation-direction: alternate-reverse; }
+.conjure .cj-fx-mist[data-i='4'] { left: 70%; width: 36%; bottom: 40px; height: 40px; animation-duration: 16s; }
 
-/* Thunder: two hard-cut flashes in 0.9 s (never more than 3 a second), a bolt, the ghosts lit up, then rain. */
+/* Thunder: two hard-cut flashes in 0.9 s (never more than 3 a second), bolts, lit ghosts, heavy rain. */
 .conjure .cj-fx-flash { position: absolute; inset: 0; z-index: 3; background: #DCE6FF; opacity: 0; animation: cj-fx-flash 0.9s steps(1, end) 1 forwards; }
 .conjure[data-mode='light'] .cj-fx-flash { background: #1C2440; }
 .conjure .cj-fx-lit { opacity: 0; animation: cj-fx-lit 0.9s steps(1, end) 1 forwards; }
-.conjure .cj-fx-bolt { position: absolute; top: 0; left: 46%; fill: #F4F1C9; }
+.conjure .cj-fx-bolt { position: absolute; top: 0; fill: #F4F1C9; }
 .conjure[data-mode='light'] .cj-fx-bolt { fill: #3C4466; }
-.conjure .cj-fx-lit-ghosts { position: absolute; top: 6px; left: 34%; display: flex; gap: 14px; }
+.conjure .cj-fx-lit-ghosts { position: absolute; top: 4px; left: 34%; display: flex; gap: 16px; }
 .conjure .cj-fx-rain { position: absolute; inset: 0; }
-.conjure .cj-fx-drop { position: absolute; top: -40px; width: 1px; height: 26px; background: var(--cj-muted); opacity: 0.35; animation: cj-fx-rain 0.55s linear infinite; }
+.conjure .cj-fx-drop { position: absolute; top: -40px; width: 1px; background: var(--cj-muted); opacity: 0.45; transform: rotate(12deg); animation: cj-fx-rain 0.45s linear infinite; }
 
-/* Bats across the top. */
-.conjure .cj-fx-bats { position: absolute; top: 0; left: 0; right: 0; height: 70px; }
-.conjure .cj-fx-bat { position: absolute; top: 14px; left: 0; fill: var(--cj-text); opacity: 0.7; animation: cj-fx-bat 7s linear 1 forwards; }
-.conjure .cj-fx-bat svg { animation: cj-fx-flap 0.24s steps(1, end) infinite; }
-.conjure .cj-fx-bat[data-i='1'] { top: 30px; animation-delay: 0.5s; transform: translateX(-60px); }
-.conjure .cj-fx-bat[data-i='1'] svg { width: 22px; }
-.conjure .cj-fx-bat[data-i='2'] { top: 6px; animation-delay: 1.1s; transform: translateX(-60px); }
-.conjure .cj-fx-bat[data-i='2'] svg { width: 26px; }
+/* Bats and crows across the top. */
+.conjure .cj-fx-bats, .conjure .cj-fx-flock { position: absolute; top: 0; left: 0; right: 0; height: 90px; }
+.conjure .cj-fx-bat, .conjure .cj-fx-flyer { position: absolute; left: 0; transform: translateX(-60px); animation: cj-fx-bat 6s linear 1 forwards; }
+.conjure .cj-fx-bat { fill: var(--cj-text); opacity: 0.75; }
+.conjure .cj-fx-bat svg { animation: cj-fx-flap 0.2s steps(1, end) infinite; }
+.conjure .cj-fx-flyer { animation-name: cj-fx-fly; animation-duration: 7s; }
+.conjure .cj-fx-crow-fly { fill: var(--cj-text); stroke: var(--cj-text); stroke-width: 1.2; opacity: 0.7; animation: cj-fx-flap 0.35s steps(1, end) infinite; }
+
+/* A ghost drifts across the top. */
+.conjure .cj-fx-drifter { position: absolute; top: 6px; left: 0; opacity: 0.75; animation: cj-fx-drifter 10s ease-in-out 1 forwards; }
 
 /* A spider drops on its thread, then climbs back. */
 .conjure .cj-fx-spider { position: absolute; top: 0; left: 40%; transform: translateY(-110px); animation: cj-fx-drop 8s ease-in-out 1 forwards; }
 .conjure .cj-fx-thread { stroke: var(--cj-muted); stroke-width: 0.8; }
 .conjure .cj-fx-spider-body { fill: var(--cj-text); stroke: var(--cj-text); stroke-width: 1.1; }
 .conjure .cj-fx-spider-body path { fill: none; }
+.conjure .cj-fx-spider-eye { fill: #E0412F; stroke: none; }
 
 /* Eyes blink in the dark strip under the panes and in the header. */
 .conjure .cj-fx-eyepair { position: absolute; fill: var(--cj-warn); transform-origin: 50% 50%; animation: cj-fx-blink 5s steps(1, end) 1 forwards; }
-.conjure .cj-fx-eyepair[data-i='0'] { bottom: 4px; left: 26%; }
-.conjure .cj-fx-eyepair[data-i='1'] { bottom: 4px; left: 71%; animation-delay: 0.6s; }
-.conjure .cj-fx-eyepair[data-i='2'] { top: 20px; left: 72%; width: 14px; animation-delay: 1.2s; }
+.conjure .cj-fx-eyepair[data-i='3'], .conjure .cj-fx-eyepair[data-i='4'] { fill: #E0412F; }
 
-/* The three Conjure ghosts peek up from the bottom edge for a moment. */
+/* The three Conjure ghosts peek up from the bottom edge. */
 .conjure .cj-fx-peek { position: absolute; bottom: 0; z-index: 3; transform: translateY(110%); animation: cj-fx-peek 4s ease-in-out 1 forwards; }
 .conjure .cj-fx-peek[data-i='0'] { left: 36px; }
 .conjure .cj-fx-peek-pair { display: flex; gap: 6px; left: 44%; animation-delay: 0.4s; }
 
+/* The three ghosts standing just above the chat box. */
+.conjure .cj-chat-ghosts { display: flex; justify-content: space-between; align-items: flex-end; padding: 2px 16px 0; flex: none; }
+.conjure .cj-chat-ghosts-pair { display: flex; gap: 6px; }
+.conjure .cj-chat-ghosts img { display: block; animation: cj-fx-bob 3s ease-in-out infinite; }
+.conjure .cj-chat-ghosts img[data-i='1'] { animation-delay: -1s; }
+.conjure .cj-chat-ghosts img[data-i='2'] { animation-delay: -2s; }
+
 @keyframes cj-fx-flash {
-  0% { opacity: 0.22; }
+  0% { opacity: 0.3; }
   14% { opacity: 0; }
-  44% { opacity: 0.16; }
+  44% { opacity: 0.22; }
   58% { opacity: 0; }
   100% { opacity: 0; }
 }
@@ -96,25 +132,38 @@
   100% { opacity: 0; }
 }
 @keyframes cj-fx-rain {
-  from { transform: translateY(0); }
-  to { transform: translateY(110vh); }
+  from { transform: translate(0, 0) rotate(12deg); }
+  to { transform: translate(-24vh, 110vh) rotate(12deg); }
 }
 @keyframes cj-fx-bat {
   0% { transform: translate(-60px, 0); }
-  25% { transform: translate(28vw, 14px); }
-  50% { transform: translate(55vw, -4px); }
-  75% { transform: translate(80vw, 12px); }
-  100% { transform: translate(calc(100vw + 60px), 0); }
+  20% { transform: translate(22vw, 16px); }
+  40% { transform: translate(42vw, -6px); }
+  60% { transform: translate(62vw, 14px); }
+  80% { transform: translate(82vw, -4px); }
+  100% { transform: translate(calc(100vw + 60px), 6px); }
+}
+@keyframes cj-fx-fly {
+  0% { transform: translate(calc(100vw + 40px), 10px) scaleX(-1); }
+  50% { transform: translate(50vw, -4px) scaleX(-1); }
+  100% { transform: translate(-60px, 12px) scaleX(-1); }
 }
 @keyframes cj-fx-flap {
   0% { transform: scaleY(1); }
   50% { transform: scaleY(0.35); }
 }
+@keyframes cj-fx-drifter {
+  0% { transform: translate(-60px, 0); }
+  25% { transform: translate(25vw, 16px); }
+  50% { transform: translate(50vw, 0); }
+  75% { transform: translate(75vw, 16px); }
+  100% { transform: translate(calc(100vw + 60px), 0); }
+}
 @keyframes cj-fx-drop {
   0% { transform: translateY(-110px); }
-  30% { transform: translateY(-30px); }
-  45% { transform: translateY(-38px); }
-  70% { transform: translateY(-30px); }
+  30% { transform: translateY(-20px); }
+  45% { transform: translateY(-30px); }
+  70% { transform: translateY(-20px); }
   100% { transform: translateY(-110px); }
 }
 @keyframes cj-fx-blink {
@@ -127,23 +176,45 @@
 }
 @keyframes cj-fx-peek {
   0% { transform: translateY(110%); }
-  20% { transform: translateY(38%); }
-  80% { transform: translateY(38%); }
+  20% { transform: translateY(32%); }
+  80% { transform: translateY(32%); }
   100% { transform: translateY(110%); }
 }
 @keyframes cj-fx-drift {
-  from { transform: translateX(-4%); }
-  to { transform: translateX(4%); }
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
 }
 @keyframes cj-fx-cloud {
-  0% { transform: translateX(-70px); }
-  100% { transform: translateX(80px); }
+  0% { transform: translateX(-90px); }
+  100% { transform: translateX(110px); }
 }
 @keyframes cj-fx-crow {
   0% { transform: translate(90px, -50px); }
   12% { transform: translate(0, 0); }
   85% { transform: translate(0, 0); }
   100% { transform: translate(-110px, -60px); }
+}
+@keyframes cj-fx-witch {
+  0% { transform: translate(0, 10px); }
+  100% { transform: translate(200px, -14px); }
+}
+@keyframes cj-fx-eclipse {
+  0% { transform: translateX(-52px); }
+  40% { transform: translateX(0); }
+  60% { transform: translateX(0); }
+  100% { transform: translateX(52px); }
+}
+@keyframes cj-fx-grin {
+  0% { transform: scaleY(1); }
+  50% { transform: scaleY(1.12); }
+}
+@keyframes cj-fx-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@keyframes cj-fx-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 @keyframes cj-fx-flicker {
   0% { transform: scale(1, 1); }
@@ -152,5 +223,5 @@
   80% { transform: scale(0.92, 1.05); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .conjure .cj-fx *, .conjure .cj-fx-flame { animation: none !important; }
+  .conjure .cj-fx *, .conjure .cj-fx-flame, .conjure .cj-chat-ghosts * { animation: none !important; }
 }

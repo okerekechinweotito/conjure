@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { ChatEmbed, useNavigate } from '@kirocrew/app-sdk'
 import { api } from './api'
+import { ChatGhosts } from './Effects'
 import { ModelPicker } from './ModelPicker'
 
 interface Message {
@@ -67,7 +68,12 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
             startAtBottom
             hide={['header']}
             placeholder={canReply ? 'Answer the Conjurer, or ask for changes' : 'Message the Conjurer'}
-            aboveComposer={busy ? busyNote : askBox}
+            aboveComposer={
+              <>
+                <ChatGhosts />
+                {busy ? busyNote : askBox}
+              </>
+            }
             // While the plan waits for the user, send through Conjure so the pipeline sees the answer.
             // While a stage runs, also go through Conjure: it refuses, so a chat message cannot pull the
             // Conjurer off a Brew or Fix turn. Once the build stops, chat goes straight to the session.
@@ -120,6 +126,7 @@ function Fallback({ buildId, version, canReply, askBox, onReply }: { buildId: st
         ))}
       </ul>
       {askBox}
+      <ChatGhosts />
       {canReply && (
         <div className="cj-row">
           <input type="text" aria-label="Reply" value={text} onChange={(e) => setText(e.target.value)} placeholder="Answer the questions" />

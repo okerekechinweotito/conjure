@@ -3,7 +3,7 @@ import { Ghost, Plus } from 'lucide-react'
 import { useNavBadge, useTheme } from '@kirocrew/app-sdk'
 import { ApiError, api, type DocsStatus, type Ingredient, type Selections, type Spell } from './api'
 import { DescriptionBox } from './DescriptionBox'
-import { Candles, Effects, EffectsSwitch, useEffectsLevel } from './Effects'
+import { Candles, ChatGhosts, Effects, EffectsContext, EffectsSwitch, useEffectsLevel } from './Effects'
 import { Ingredients } from './Ingredients'
 import { ModelPicker } from './ModelPicker'
 import { withNeeds } from './needs'
@@ -221,6 +221,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   )
 
   return (
+    <EffectsContext.Provider value={fxLevel}>
     <div ref={fitRef} className="conjure" data-mode={mode} style={cssVars(mode) as React.CSSProperties}>
       <style>{themeCss}</style>
       <Effects level={fxLevel} />
@@ -264,6 +265,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
                 <ThemedLabel name="agent" /> talks to you here once you start a plan.
               </p>
               <div style={{ marginTop: 'auto' }}>
+                <ChatGhosts />
                 <ModelPicker />
               </div>
             </section>
@@ -271,5 +273,6 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
         )}
       </div>
     </div>
+    </EffectsContext.Provider>
   )
 }
