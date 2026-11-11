@@ -170,7 +170,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           </dl>
           <div className="cj-actions">
             <button className="cj-danger-fill cj-small" onClick={remove}>Yes, delete it</button>
-            <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>Keep it</button>
+            <button className="cj-secondary cj-small cj-go" onClick={() => setPanel(null)}>Keep it</button>
           </div>
         </div>
       )}

@@ -575,8 +575,8 @@ const qn = {
     // one green everywhere
     bruise: "#B48CF2",
     danger: "#FF6B6B",
-    dangerFill: "#B3261E",
-    // red filled buttons for Banish and Delete, white text
+    dangerFill: "#FF6B6B",
+    // same red as Cancel build's hover border; the owner chose it (2.78:1 with white, dark mode only)
     border: "#3A3344"
   },
   light: {
@@ -592,7 +592,8 @@ const qn = {
     ghost: "#3A834A",
     bruise: "#5B2E9E",
     danger: "#A11A1A",
-    dangerFill: "#B3261E",
+    dangerFill: "#A11A1A",
+    // same red as Cancel build's hover border
     border: "#B8A88C"
   }
 };
@@ -1300,7 +1301,7 @@ function ga({ build: n, installed: a, onClose: c, onDone: i }) {
       ] }),
       /* @__PURE__ */ t("div", { className: "cj-actions", children: [
         /* @__PURE__ */ e("button", { className: "cj-danger-fill cj-small", disabled: o, onClick: () => b(`/builds/${n.id}/uninstall`, { deleteSource: s }), children: /* @__PURE__ */ e(z, { name: "uninstall", compact: !0 }) }),
-        /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: c, children: "Keep it" })
+        /* @__PURE__ */ e("button", { className: "cj-secondary cj-small cj-go", onClick: c, children: "Keep it" })
       ] })
     ] }),
     f && /* @__PURE__ */ t("div", { role: "alert", className: "cj-error cj-stack cj-tight", children: [
@@ -1408,7 +1409,7 @@ function va({ builds: n, onOpen: a, refresh: c, selected: i = null }) {
       ] }),
       /* @__PURE__ */ t("div", { className: "cj-actions", children: [
         /* @__PURE__ */ e("button", { className: "cj-danger-fill cj-small", onClick: N, children: "Yes, delete it" }),
-        /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => s(null), children: "Keep it" })
+        /* @__PURE__ */ e("button", { className: "cj-secondary cj-small cj-go", onClick: () => s(null), children: "Keep it" })
       ] })
     ] }),
     (r == null ? void 0 : r.kind) === "copy" && /* @__PURE__ */ t("div", { className: "cj-stack cj-dialog", role: "dialog", "aria-label": "Copy source", children: [
