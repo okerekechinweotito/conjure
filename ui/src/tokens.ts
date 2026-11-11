@@ -14,7 +14,7 @@ export const PALETTE: Record<Mode, Record<string, string>> = {
     ghost: '#3A834A', // one green everywhere
     bruise: '#B48CF2',
     danger: '#FF6B6B',
-    dangerFill: '#FF6B6B', // same red as Cancel build's hover border; the owner chose it (2.78:1 with white, dark mode only)
+    dangerFill: '#B3261E', // red filled buttons for Banish and Delete, white text
     border: '#3A3344',
   },
   light: {
@@ -29,7 +29,7 @@ export const PALETTE: Record<Mode, Record<string, string>> = {
     ghost: '#3A834A',
     bruise: '#5B2E9E',
     danger: '#A11A1A',
-    dangerFill: '#A11A1A', // same red as Cancel build's hover border
+    dangerFill: '#B3261E',
     border: '#B8A88C',
   },
 }
@@ -50,7 +50,7 @@ export const PAIRS: Array<[string, string, number]> = [
   ['danger', 'bg', 4.5],
   ['danger', 'surface', 4.5],
   ['onAccent', 'accent', 4.5], // white text on green buttons
-  ['onAccent', 'dangerFill', 2.5], // white text on red buttons; matches Cancel build's red at the owner's request
+  ['onAccent', 'dangerFill', 4.5], // white text on red buttons
 ]
 
 function channel(c: number) {

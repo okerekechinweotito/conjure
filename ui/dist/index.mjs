@@ -575,8 +575,8 @@ const On = {
     // one green everywhere
     bruise: "#B48CF2",
     danger: "#FF6B6B",
-    dangerFill: "#FF6B6B",
-    // same red as Cancel build's hover border; the owner chose it (2.78:1 with white, dark mode only)
+    dangerFill: "#B3261E",
+    // red filled buttons for Banish and Delete, white text
     border: "#3A3344"
   },
   light: {
@@ -592,8 +592,7 @@ const On = {
     ghost: "#3A834A",
     bruise: "#5B2E9E",
     danger: "#A11A1A",
-    dangerFill: "#A11A1A",
-    // same red as Cancel build's hover border
+    dangerFill: "#B3261E",
     border: "#B8A88C"
   }
 };
