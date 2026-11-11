@@ -9,6 +9,20 @@ const B = (over: Partial<BuildEntry>): BuildEntry => ({
 })
 
 describe('PastBuilds', () => {
+  it('shows a spinner on Banish while it waits for the backend', async () => {
+    let finish: (r: Response) => void = () => undefined
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((ok) => { finish = ok })))
+    render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Banish (Uninstall)' }))
+    const banish = within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' })
+    expect(within(banish).queryByTestId('spinner')).toBeNull()
+    fireEvent.click(banish)
+    await waitFor(() => expect(within(banish).getByTestId('spinner')).toBeInTheDocument())
+    expect(banish).toBeDisabled()
+    expect(banish).toHaveAttribute('aria-busy', 'true')
+    finish(new Response(JSON.stringify({ build: B({ status: 'removed' }) }), { status: 200, headers: { 'content-type': 'application/json' } }))
+  })
+
   it('asks before removing, with delete source unticked', async () => {
     const calls = mockFetch({ 'POST /builds/b-1/uninstall': { build: B({ status: 'removed' }) } })
     const refresh = vi.fn()

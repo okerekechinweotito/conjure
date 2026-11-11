@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
+import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
 import type { BuildEntry } from './types'
 
@@ -57,7 +58,8 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
             <button className="cj-secondary cj-small" onClick={() => navigate('/apps/library')}>
               Open Apps → Library
             </button>
-            <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall/confirm`)}>
+            <button className="cj-primary cj-small cj-with-icon" disabled={busy} aria-busy={busy} onClick={() => run(`/builds/${build.id}/uninstall/confirm`)}>
+              {busy && <Spinner />}
               Done
             </button>
           </div>
@@ -75,7 +77,8 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
             Also delete the source
           </label>
           <div className="cj-actions">
-            <button className="cj-danger-fill cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
+            <button className="cj-danger-fill cj-small cj-with-icon" disabled={busy} aria-busy={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
+              {busy && <Spinner />}
               <ThemedLabel name="uninstall" compact />
             </button>
             <button className="cj-secondary cj-small cj-go" onClick={onClose}>

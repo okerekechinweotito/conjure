@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Copy, FolderOpen, Pencil, Trash2, X } from 'lucide-react'
 import { ApiError, api } from './api'
 import { NAMES } from './names'
+import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
 import type { BuildEntry } from './types'
 import { UninstallDialog } from './UninstallDialog'
@@ -47,11 +48,13 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
   const [presets, setPresets] = useState<Preset[]>([])
   const [picking, setPicking] = useState(false)
   const [suggestion, setSuggestion] = useState<string | null>(null)
+  const [working, setWorking] = useState(false)
 
   async function submit(exact?: string) {
     if (!panel) return
     setMessage(null)
     setSuggestion(null)
+    setWorking(true)
     try {
       if (panel.kind === 'change') {
         const r = await api.post<{ build: BuildEntry }>(`/builds/${panel.build.id}/change`, { description: text })
@@ -67,6 +70,8 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
       // A folder with files in it is never overwritten; offer the next free name instead.
       if (e instanceof ApiError && e.code === 'target_exists' && typeof e.body.suggestion === 'string') setSuggestion(e.body.suggestion)
       setMessage(e instanceof ApiError ? e.message : 'Something went wrong.')
+    } finally {
+      setWorking(false)
     }
   }
 
@@ -99,12 +104,15 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
   async function remove() {
     if (!panel) return
     setMessage(null)
+    setWorking(true)
     try {
       await api.post(`/builds/${panel.build.id}/delete`)
       setPanel(null)
       refresh()
     } catch (e) {
       setMessage(e instanceof ApiError ? e.message : 'Something went wrong.')
+    } finally {
+      setWorking(false)
     }
   }
 
@@ -169,7 +177,10 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
             <dd className="cj-warn">Not possible. This cannot be undone.</dd>
           </dl>
           <div className="cj-actions">
-            <button className="cj-danger-fill cj-small" onClick={remove}>Yes, delete it</button>
+            <button className="cj-danger-fill cj-small cj-with-icon" disabled={working} aria-busy={working} onClick={remove}>
+              {working && <Spinner />}
+              Yes, delete it
+            </button>
             <button className="cj-secondary cj-small cj-go" onClick={() => setPanel(null)}>Keep it</button>
           </div>
         </div>
@@ -201,7 +212,8 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
             </dl>
           )}
           <div className="cj-actions">
-            <button className="cj-primary cj-small" disabled={!text.trim()} onClick={() => submit()}>
+            <button className="cj-primary cj-small cj-with-icon" disabled={!text.trim() || working} aria-busy={working} onClick={() => submit()}>
+              {working && <Spinner />}
               Copy
             </button>
             {suggestion && (
@@ -224,7 +236,8 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           <p className="cj-note">Say what should change. You see a new plan before anything is written.</p>
           <input type="text" aria-label="Describe the change" placeholder="What should change?" value={text} onChange={(e) => setText(e.target.value)} />
           <div className="cj-actions">
-            <button className="cj-primary cj-small" disabled={!text.trim()} onClick={() => submit()}>
+            <button className="cj-primary cj-small cj-with-icon" disabled={!text.trim() || working} aria-busy={working} onClick={() => submit()}>
+              {working && <Spinner />}
               Plan the change
             </button>
             <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>
