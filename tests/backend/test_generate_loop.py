@@ -118,6 +118,7 @@ async def test_timeout_then_retry(make_client, tmp_path):
             write_signal("generate.done")(bdir, m)
 
     c, gw, sim, cli, v = await setup(make_client, tmp_path, {"Divine": write_plan(), "Brew": maybe_done}, timeout=0.2)
+    gw.turn_s = 1  # the Conjurer is still working when the stage times out
     bid, _ = await plan_and_approve(c)
     view = await settle(c, bid, until=("failed",))
     assert "did not finish" in view["build"]["failure"] and view["build"]["stage"] == "generate"
@@ -134,3 +135,22 @@ async def test_retry_refused_for_non_timeout(make_client, tmp_path):
     await settle(c, bid, until=("failed",))
     r = await c.post(f"/api/builds/{bid}/retry")
     assert r.status == 409
+
+
+async def test_fix_turn_without_signal_checks_again(make_client, tmp_path):
+    # The Conjurer says it cannot fix an environment problem and ends its turn without fix-1.done.
+    # Conjure checks again instead of waiting out the stage timeout; the checker now passes.
+    script = dict(GENERATED, **{"Exorcise": lambda bdir, m: None})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, script, validate_results=([ERR], []), timeout=30)
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "passed" and view["build"]["fixRound"] == 1
+    assert any("without signals/fix-1.done" in h["note"] for h in view["build"]["history"])
+
+
+async def test_messages_name_the_skill_files(make_client, tmp_path):
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
+    bid, _ = await plan_and_approve(c)
+    await settle(c, bid, until=("passed", "failed"))
+    divine = [m for m in sim.seen if "Divine" in m][0]
+    assert "/skills/conjure-plan/SKILL.md" in divine and "/skills/conjure-app-rules/SKILL.md" in divine

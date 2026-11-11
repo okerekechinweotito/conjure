@@ -59,6 +59,9 @@ class Pipeline:
             "house rules": self.root / "docs" / "house-rules.md",
             "Pact (rules)": self.root / "pact" / "rules.json",
             "templates": self.root / "templates",
+            # The Conjurer has only file tools; some models do not get skills loaded for them, so
+            # every stage message names the skill files to read.
+            "skills": self.root / "skills",
         }
         if build.get("sourcePath"):
             p["app source dir"] = build["sourcePath"]

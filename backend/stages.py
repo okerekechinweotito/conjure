@@ -87,7 +87,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
             msg = messages.change(rec, pipe.paths(rec))
         pipe._clear(build_id, "signals/generate.done")
         pipe.dispatch(build_id, msg)
-        got = await pipe.wait_for(build_id, "signals/generate.done")
+        got = await pipe.wait_for(build_id, "signals/generate.done", turn_end=True)
         rec = pipe.store.get(build_id)
         if rec["status"] == "cancelled":
             return
@@ -95,6 +95,8 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
             pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",
                             failure="The Conjurer did not finish")
             return
+        if got == "turn_end":
+            pipe.store.note(rec, "The Conjurer ended its turn without signals/generate.done; checking what it wrote")
         bump_version(rec)
         pipe.store.note(rec, "App files written", stage="check")
         await check(build_id)
@@ -144,7 +146,10 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
         sig = f"signals/fix-{rnd}.done"
         pipe._clear(build_id, sig)
         pipe.dispatch(build_id, messages.fix(rnd, errors, pipe.paths(rec)))
-        got = await pipe.wait_for(build_id, sig)
+        # The signal only says "I'm done"; the checker decides pass or fail. If the Conjurer ends its
+        # turn without the signal (for example it says it cannot fix an environment problem), check
+        # again instead of waiting the whole stage timeout. Each round still counts toward the limit.
+        got = await pipe.wait_for(build_id, sig, turn_end=True)
         rec = pipe.store.get(build_id)
         if rec["status"] == "cancelled":
             return
@@ -152,6 +157,8 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
             pipe.store.note(rec, "The Conjurer did not finish fixing in time", status="failed",
                             failure="The Conjurer did not finish")
             return
+        if got == "turn_end":
+            pipe.store.note(rec, f"The Conjurer ended fix round {rnd} without {sig}; checking again")
         pipe.store.note(rec, f"Fix round {rnd} done", stage="check")
         await check(build_id)
 

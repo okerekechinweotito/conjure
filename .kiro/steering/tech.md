@@ -16,5 +16,5 @@ description: Languages, runtimes and the exact build and test commands
 - Self check: `python3 -m validator .` must report zero errors.
 - `kirocrew app install|enable|uninstall` are refused from agent shells and app backends; never script them in tests.
 - Gateway calls from the backend pass the app token as `?token=`, never an `Authorization` header (`backend/gateway.py`). Chat routes also need `permissions.sessionApproval: true` in `app.json`.
-- App backends run with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`; find `kirocrew` with `backend/crew_cli.find_binary()`.
+- App backends run with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`; find `kirocrew` with `backend/crew_cli.find_binary()`, and run `npm`/`node` build steps through `backend/smoke.run()`, whose `tool_path()` adds Homebrew, nvm, Volta and similar folders.
 - Never mint or read dashboard tokens (`kirocrew token`) in scripts or tests; that is a credential.

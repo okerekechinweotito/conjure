@@ -19,6 +19,16 @@ def paths_block(paths):
     return "\n".join(f"- {k}: `{v}`" for k, v in paths.items())
 
 
+def follow(skill, paths):
+    """Name the stage's skill and, when the skills path is known, the files to read if it is not loaded."""
+    line = f"Follow the `{skill}` skill exactly."
+    root = paths.get("skills")
+    if root:
+        line += (f" If it is not already loaded, read `{root}/{skill}/SKILL.md` and "
+                 f"`{root}/conjure-app-rules/SKILL.md` with fs_read before anything else.")
+    return line
+
+
 def plan(build, paths, ingredients_table):
     change = []
     if build.get("kind") == "change":
@@ -28,7 +38,7 @@ def plan(build, paths, ingredients_table):
             "and set `bump` to patch (fixes), minor (new features) or major (breaking agent or MCP tool changes)."
         ]
     return "\n\n".join([
-        "Conjure build request. Follow the `conjure-plan` skill exactly.",
+        "Conjure build request. " + follow("conjure-plan", paths),
         "Stage: **Divine** (plan). Do not write any app files yet.",
         *change,
         "Paths you need:\n" + paths_block(paths),
@@ -67,7 +77,7 @@ def schema_errors(errors):
 
 def generate(build, paths):
     return "\n\n".join([
-        "Plan approved. Stage: **Brew**. Follow the `conjure-generate` skill exactly.",
+        "Plan approved. Stage: **Brew**. " + follow("conjure-generate", paths),
         "Paths you need:\n" + paths_block(paths),
         "The scaffold and templates are already in the app source dir. Write every file the plan needs there, "
         "then create `signals/generate.done` in the build dir as the very last step.",
@@ -77,7 +87,7 @@ def generate(build, paths):
 
 def change(build, paths):
     return "\n\n".join([
-        "Change plan approved. Stage: **Brew** (change). Follow the `conjure-generate` skill for an existing app.",
+        "Change plan approved. Stage: **Brew** (change). " + follow("conjure-generate", paths) + " Treat it as a change to an existing app.",
         "Paths you need:\n" + paths_block(paths),
         "Change only the files listed in the plan's filesToChange, then create `signals/generate.done` in the build dir last.",
         data_block("approved change plan", build.get("plan", {})),
@@ -86,8 +96,10 @@ def change(build, paths):
 
 def fix(round_no, findings, paths):
     return "\n\n".join([
-        f"Stage: **Exorcise**, fix round {round_no} of 3. Follow the `conjure-fix` skill exactly.",
+        f"Stage: **Exorcise**, fix round {round_no} of 3. " + follow("conjure-fix", paths),
         "Paths you need:\n" + paths_block(paths),
-        f"Fix only the error findings below, never by weakening a check. Then create `signals/fix-{round_no}.done` last.",
+        f"Fix only the error findings below, never by weakening a check. Then create `signals/fix-{round_no}.done` last. "
+        "If a finding is not something a file change can fix (a missing tool on this machine, for example), say so "
+        "in one line and still create the signal: Conjure's checker runs again either way.",
         data_block("error findings", findings),
     ])

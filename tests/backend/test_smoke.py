@@ -128,3 +128,20 @@ def test_ui_build_uses_runner_and_checks_bundles(tmp_path):
     (app / "ui" / "dist" / "index.mjs").write_text("x")
     assert smoke.ui_build(app, runner=fake) == []
     assert smoke.ui_build(app, runner=lambda a, c, t: (1, "ENOTFOUND registry"))[0]["message"].startswith("npm install failed")
+
+
+def test_tool_path_finds_node_outside_the_backend_path(tmp_path):
+    # Crew gives app backends PATH=/usr/bin:/bin:/usr/sbin:/sbin, so npm from nvm or Homebrew is missing.
+    from backend import smoke
+
+    for v in ("v18.12.1", "v22.3.0", "v20.19.5"):
+        b = tmp_path / ".nvm" / "versions" / "node" / v / "bin"
+        b.mkdir(parents=True)
+        (b / "node").write_text("")
+    (tmp_path / ".volta" / "bin").mkdir(parents=True)
+    path = smoke.tool_path("/usr/bin:/bin", home=tmp_path).split(":")
+    assert path[:2] == ["/usr/bin", "/bin"]  # the given PATH stays first
+    nvm = [p for p in path if ".nvm" in p]
+    assert nvm[0].endswith("v22.3.0/bin") and nvm[-1].endswith("v18.12.1/bin")  # newest first
+    assert str(tmp_path / ".volta" / "bin") in path
+    assert str(tmp_path / ".bun" / "bin") not in path  # only folders that exist

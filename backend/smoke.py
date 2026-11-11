@@ -38,10 +38,47 @@ def _files(app, suffixes, skip=("node_modules", ".git", "__pycache__", ".venv", 
             yield p
 
 
+def _nvm_bins(home):
+    """Each nvm Node's bin dir, newest version first."""
+    root = home / ".nvm" / "versions" / "node"
+    try:
+        dirs = [d for d in root.iterdir() if (d / "bin" / "node").exists()]
+    except OSError:
+        return []
+
+    def key(d):
+        try:
+            return tuple(int(x) for x in d.name.lstrip("v").split("."))
+        except ValueError:
+            return (0,)
+
+    return [str(d / "bin") for d in sorted(dirs, key=key, reverse=True)]
+
+
+def tool_path(base=None, home=None):
+    """PATH for build steps. Crew starts app backends with PATH=/usr/bin:/bin:/usr/sbin:/sbin, so
+    npm and node (Homebrew, nvm, Volta, ...) are missing. Keep the given PATH first, then add the
+    usual install places that exist on this machine."""
+    home = Path(home) if home else Path.home()
+    parts = [p for p in (base if base is not None else os.environ.get("PATH", "")).split(os.pathsep) if p]
+    extra = ["/opt/homebrew/bin", "/usr/local/bin", str(home / ".volta" / "bin"), str(home / ".bun" / "bin"),
+             str(home / ".local" / "bin"), *_nvm_bins(home), str(home / ".local" / "share" / "fnm" / "aliases" / "default" / "bin")]
+    for d in extra:
+        if d not in parts and os.path.isdir(d):
+            parts.append(d)
+    return os.pathsep.join(parts)
+
+
+def tool_env(**extra):
+    return dict(os.environ, PATH=tool_path(), **extra)
+
+
 def run(argv, cwd, timeout):
     """Run a command with list arguments. Returns (code, output); code None on timeout."""
     try:
-        proc = subprocess.run(argv, cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+        env = tool_env()
+        exe = shutil.which(argv[0], path=env["PATH"]) or argv[0]
+        proc = subprocess.run([exe, *argv[1:]], cwd=str(cwd), capture_output=True, text=True, timeout=timeout, env=env)
         return proc.returncode, (proc.stdout + proc.stderr)[-3000:]
     except subprocess.TimeoutExpired:
         return None, f"timed out after {timeout}s"
@@ -139,8 +176,9 @@ def backend_smoke(app, wait_s=20):
     else:
         argv = [sys.executable, "-m", ep]
     port = _free_port()
-    env = dict(os.environ, PORT=str(port), KIROCREW_APP_NAME=m.get("name", "app"),
-               KIROCREW_PROXY_SECRET="conjure-smoke-secret", NODE_ENV="production")
+    env = tool_env(PORT=str(port), KIROCREW_APP_NAME=m.get("name", "app"),
+                   KIROCREW_PROXY_SECRET="conjure-smoke-secret", NODE_ENV="production")
+    argv = [shutil.which(argv[0], path=env["PATH"]) or argv[0], *argv[1:]]
     health = be.get("healthCheck") or "/health"
     try:
         proc = subprocess.Popen(argv, cwd=str(app), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -182,9 +220,11 @@ def mcp_smoke(app, planned_tools=None, timeout=30):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         ]
         stdin = "".join(json.dumps(x) + "\n" for x in msgs)
+        env = tool_env(**(entry.get("env") or {}))
+        argv = [shutil.which(argv[0], path=env["PATH"]) or argv[0], *argv[1:]]
         try:
             proc = subprocess.run(argv, cwd=str(app), input=stdin, capture_output=True, text=True, timeout=timeout,
-                                  env=dict(os.environ, **(entry.get("env") or {})))
+                                  env=env)
         except subprocess.TimeoutExpired:
             out.append(finding("RUN-MCP", f"mcpServers.{name}", f"no reply within {timeout}s after stdin closed"))
             continue
@@ -223,7 +263,8 @@ def shell_syntax(app, runner=run):
 
 def dependency_probe(app):
     cmds = (_manifest(app).get("dependencies") or {}).get("commands") or []
-    return [finding("RUN-DEP", "app.json", f"required command '{c}' is not on PATH") for c in cmds if not shutil.which(c)]
+    path = tool_path()
+    return [finding("RUN-DEP", "app.json", f"required command '{c}' is not on PATH") for c in cmds if not shutil.which(c, path=path)]
 
 
 def run_all(app, planned_tools=None, runner=run):
