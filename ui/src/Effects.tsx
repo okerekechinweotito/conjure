@@ -141,12 +141,12 @@ export function Candles({ level }: { level: EffectsLevel }) {
   )
 }
 
-// The three Conjure ghosts that stay on the page (requirement 18.11): at the bottom centre,
-// laid out like the original picture, and as a small trio at the right of the header.
+// The three Conjure ghosts that stay on the page (requirement 18.11): at the bottom left, behind
+// the panes, and as a small trio at the right of the header.
 export function StandingGhosts({ place }: { place: 'bottom' | 'header' }) {
   const level = useContext(EffectsContext)
   if (level === 'off') return null
-  const h = place === 'bottom' ? 52 : 34
+  const h = place === 'bottom' ? 44 : 34
   return (
     <div className="cj-ghosts-stand" data-place={place} aria-hidden="true" data-testid={`ghosts-${place}`}>
       <img src={plainGhost} alt="" height={h} data-i="0" />

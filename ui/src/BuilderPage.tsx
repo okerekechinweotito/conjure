@@ -226,6 +226,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       <style>{themeCss}</style>
       <Effects level={fxLevel} />
       <header className="cj-row cj-header">
+        <div className="cj-header-start">
         <h1>
           <span className="cj-ghost" data-running={builds.some((b) => b.status === 'running')} aria-hidden="true">
             <Ghost size={22} />
@@ -233,6 +234,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
           <ThemedLabel name="builder" />
           <Candles level={fxLevel} />
         </h1>
+        <EffectsSwitch level={fxLevel} onChange={setFxLevel} />
+        </div>
         <div className="cj-header-end">
         <StandingGhosts place="header" />
         {docs?.stale && (
@@ -245,7 +248,6 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
             </button>
           </div>
         )}
-        <EffectsSwitch level={fxLevel} onChange={setFxLevel} />
         </div>
       </header>
       <div className="cj-shell">

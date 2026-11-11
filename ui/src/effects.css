@@ -17,6 +17,9 @@
 .conjure button.cj-spook[aria-checked='true'] .cj-spook-track { background: var(--cj-accent); }
 .conjure button.cj-spook[aria-checked='true'] .cj-spook-knob { left: 14px; background: var(--cj-onAccent); }
 .conjure .cj-header-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Title on top, the Spook switch under it. */
+.conjure .cj-header-start { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.conjure .cj-header-start h1 { margin: 0; }
 
 /* Cobwebs in the top corners. */
 .conjure .cj-fx-web { position: absolute; top: 0; stroke: var(--cj-muted); stroke-width: 0.6; fill: none; opacity: 0.5; }
@@ -110,10 +113,10 @@
 .conjure .cj-fx-peek[data-i='0'] { left: 36px; }
 .conjure .cj-fx-peek-pair { display: flex; gap: 6px; left: 44%; animation-delay: 0.4s; }
 
-/* The three ghosts that stay: bottom centre (over the panes, like the original picture, with room
-   between them for the peeking pair) and a small trio at the right of the header. */
+/* The three ghosts that stay: bottom left, behind the panes (the panes sit above them), and a
+   small trio at the right of the header. */
 .conjure .cj-ghosts-stand { display: flex; align-items: flex-end; pointer-events: none; flex: none; }
-.conjure .cj-ghosts-stand[data-place='bottom'] { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 2; gap: 240px; }
+.conjure .cj-ghosts-stand[data-place='bottom'] { position: absolute; bottom: 0; left: 16px; z-index: 0; gap: 4px; }
 .conjure .cj-ghosts-stand[data-place='header'] { gap: 4px; }
 .conjure .cj-ghosts-pair { display: flex; gap: 6px; }
 .conjure .cj-ghosts-stand img { display: block; animation: cj-fx-bob 3s ease-in-out infinite; }
