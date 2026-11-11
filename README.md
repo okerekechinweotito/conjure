@@ -8,7 +8,7 @@ Crew apps come in many shapes, and each one appears in a different place. Dashbo
 
 Every app you build is yours to keep. Copy its full source to any folder on your computer, picked from a normal folder window, then edit it, push it to git or publish it.
 
-## What makes Conjure different
+## Why use Conjure
 
 Any AI can write an `app.json`. Most get Crew's rules wrong in quiet ways: a path outside the app, a missing bundle, a backend that skips the proxy check, an agent told to call an API it has no tool for. Conjure is built so that cannot ship. Three things do the work:
 
@@ -49,7 +49,7 @@ How the Pact is enforced:
 
 1. **Code decides, not the agent.** The Inquisitor and the live smoke tests grade every build. The Conjurer never marks its own work as passed.
 2. **Every rule cites its source.** Each rule names the docs file and section it comes from, so any result can be traced back to Crew's own words.
-3. **Fail means fix.** Error findings go back to the Conjurer, up to 3 rounds. An app that still fails is reported and **never installed**.
+3. **Fail means fix.** Error findings go back to the Conjurer for automatic repair. An app that still fails is reported and **never installed**.
 4. **Nothing is hidden.** The Omen lists every rule's result: fails first, then passes, then the rules that do not apply.
 5. **Conjure obeys it too.** `python3 -m validator .` runs the Pact on Conjure itself and must report zero errors.
 
@@ -86,8 +86,9 @@ Every new app starts from Crew's official `kirocrew app init` scaffold, then Con
 - Describe. Say what you want in a few sentences, or start from a Spellbook idea.
 - Build. The build agent starts from Crew's recommended directory structure and writes the app: a valid app.json, agents, skills and UI pages. It works from a local copy of the Crew docs, not from memory.
 - Check. A separate checker and live smoke tests decide pass or fail. The agent doesn't grade its own work.
-- Fix. Anything that fails goes back to the agent for repair, for up to three rounds. An app that still fails is reported, never installed.
+- Fix. Anything that fails goes back to the agent for automatic repair. An app that still fails is reported, never installed.
 - Install. You get a build report, then Conjure helps you install, change or remove the app.
+- Change. Even after a build is complete, you can change or add features to the app from the Crypt.
 
 **What's built in**
 

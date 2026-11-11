@@ -25,6 +25,27 @@ describe('BuilderPage', () => {
     expect(body.spellId).toBe('graveyard-shift')
   })
 
+  it('reopens the build you had open after you leave and come back', async () => {
+    const mem = new Map<string, string>([['conjure.openBuild', 'b-2']])
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) },
+    })
+    mockFetch({
+      ...BASE_ROUTES,
+      'GET /builds': {
+        builds: [
+          { id: 'b-1', appName: 'one', status: 'passed', updatedAt: 't' },
+          { id: 'b-2', appName: 'two', status: 'passed', updatedAt: 't' },
+        ],
+      },
+    })
+    let opened = ''
+    render(<BuilderPage renderBuild={(id) => { opened = id; return null }} />)
+    await waitFor(() => expect(opened).toBe('b-2'))
+    expect(mem.get('conjure.openBuild')).toBe('b-2')
+  })
+
   it('banished builds leave the Crypt', async () => {
     mockFetch({
       ...BASE_ROUTES,

@@ -31,6 +31,24 @@ export function partsSummary(sel: Selections, all: Ingredient[]): string {
 }
 
 const SEEN_KEY = 'conjure.seenPassed'
+export const OPEN_KEY = 'conjure.openBuild'
+
+export function readOpen(): string | null {
+  try {
+    return window.localStorage.getItem(OPEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+function writeOpen(id: string | null) {
+  try {
+    if (id) window.localStorage.setItem(OPEN_KEY, id)
+    else window.localStorage.removeItem(OPEN_KEY)
+  } catch {
+    // storage may be off; the selection lasts for this visit
+  }
+}
 
 function readSeen(): Record<string, string> {
   try {
@@ -90,6 +108,9 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
   const [added, setAdded] = useState<Record<string, string>>({})
   const [description, setDescription] = useState('')
   const [current, setCurrent] = useState<string | null>(null)
+  // Read before the save effect below runs, which writes the empty start value.
+  const savedOpen = useRef<string | null>(readOpen())
+  const restored = useRef(false)
   const [editParts, setEditParts] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
@@ -130,14 +151,25 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     api.get<{ ingredients: Ingredient[] }>('/ingredients').then((r) => setIngredients(r.ingredients ?? [])).catch(() => setError('Could not load the app parts.'))
     api.get<{ spells: Spell[] }>('/spells').then((r) => setSpells(r.spells ?? [])).catch(() => undefined)
     api.get<DocsStatus>('/docs/status').then(setDocs).catch(() => undefined)
-    // On first load, reopen a build that is still going.
+    // On first load, reopen the build you had open last time; else one that is still going.
     refreshBuilds()
       .then((list) => {
+        const last = savedOpen.current
+        const keep = last && list.some((b) => b.id === last) ? last : null
         const live = list.find((b) => b.status === 'running' || b.status === 'waiting_user')
-        if (live) setCurrent((c) => c ?? live.id)
+        const pickId = keep ?? live?.id ?? null
+        if (pickId) setCurrent((c) => c ?? pickId)
+        restored.current = true
+        writeOpen(pickId)
       })
       .catch(() => undefined)
+      .finally(() => { restored.current = true })
   }, [refreshBuilds])
+
+  // Remember the open build, so leaving Conjure and coming back keeps it selected.
+  useEffect(() => {
+    if (restored.current) writeOpen(current)
+  }, [current])
 
   // Undo a picked spell: empty box, Conjure picks the parts again.
   function unpick() {
