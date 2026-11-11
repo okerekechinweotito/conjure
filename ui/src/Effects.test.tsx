@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EFFECTS_KEY, Effects, EffectsContext, EffectsSwitch, MOOD_MS, MOODS, StandingGhosts, THUNDER, readLevel, type EffectsLevel } from './Effects'
+import { EFFECTS_KEY, Effects, EffectsContext, EffectsSwitch, MOOD_MS, MOODS, StandingGhosts, THUNDER, TIMING, readLevel, type EffectsLevel } from './Effects'
 
 function setReducedMotion(on: boolean) {
   window.matchMedia = ((q: string) => ({
@@ -61,9 +61,17 @@ describe('effects', () => {
     expect(screen.getByTestId('fx-flash')).toBeInTheDocument()
   })
 
-  it('thunder never strikes more often than every 6 seconds', () => {
-    expect(THUNDER.min).toBeGreaterThanOrEqual(6_000)
-    expect(THUNDER.max).toBeLessThanOrEqual(10_000)
+  it('thunder never strikes more often than every 4 seconds', () => {
+    expect(THUNDER.min).toBeGreaterThanOrEqual(4_000)
+    expect(THUNDER.max).toBeLessThanOrEqual(7_000)
+  })
+
+  it('every effect is first seen within 5 seconds and comes back within 10', () => {
+    expect(THUNDER.first).toBeLessThan(5_000)
+    for (const [first, , max] of Object.values(TIMING)) {
+      expect(first).toBeLessThan(5_000)
+      expect(max).toBeLessThanOrEqual(10_000)
+    }
   })
 
   it('the moon changes mood, including a face and an eclipse', () => {

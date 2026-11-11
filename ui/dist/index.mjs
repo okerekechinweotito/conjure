@@ -130,16 +130,16 @@ function Ne(n, t, c, i, r) {
     return f(t), () => clearTimeout(o);
   }, [n, t, c, i, r]), s;
 }
-const q = { first: 2e3, min: 6e3, max: 1e4, dur: 5e3 }, mn = {
-  eyes: [2e3, 3e3, 6e3, 5e3],
-  bats: [3e3, 4e3, 8e3, 6e3],
-  crow: [5e3, 6e3, 12e3, 9e3],
-  peek: [4e3, 6e3, 12e3, 4e3],
-  flock: [7e3, 7e3, 14e3, 9e3],
-  spider: [6e3, 8e3, 15e3, 8e3],
-  drifter: [8e3, 8e3, 16e3, 1e4],
-  witch: [1e4, 1e4, 18e3, 6e3]
-}, le = ["pale", "blood", "face", "eclipse", "sick", "face"], gn = 3e3;
+const q = { first: 1e3, min: 4e3, max: 7e3, dur: 4e3 }, mn = {
+  eyes: [500, 2e3, 4e3, 5e3],
+  bats: [1500, 2e3, 5e3, 6e3],
+  peek: [2e3, 3e3, 7e3, 4e3],
+  crow: [2500, 3e3, 7e3, 9e3],
+  spider: [3e3, 4e3, 9e3, 8e3],
+  flock: [3500, 4e3, 8e3, 9e3],
+  drifter: [4e3, 4e3, 9e3, 1e4],
+  witch: [4500, 5e3, 1e4, 6e3]
+}, le = ["pale", "blood", "face", "eclipse", "sick", "face"], gn = 2e3;
 function xn(n) {
   const [t, c] = h(0);
   return B(() => {
