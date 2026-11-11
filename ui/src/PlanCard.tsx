@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { Spinner } from './Spinner'
 import type { Plan } from './types'
 
 interface Props {
@@ -7,11 +8,13 @@ interface Props {
   onAskChanges: (text: string) => void
   nameClash?: { choices: string[] } | null
   busy?: boolean
+  // Which button started the call ('approve', 'rename', 'newVersion' or 'changes'): only it spins.
+  busyKey?: string | null
 }
 
 const LABEL_CLASS: Record<string, string> = { build: 'cj-ok', unchecked: 'cj-warn', 'not built': 'cj-error' }
 
-export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy }: Props) {
+export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy, busyKey = null }: Props) {
   const [changes, setChanges] = useState('')
   const [rename, setRename] = useState('')
   return (
@@ -102,24 +105,28 @@ export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy }: Pro
           <p className="cj-warn">An app named {plan.name} already exists. Pick a new name, or make a new version of it.</p>
           <div className="cj-row">
             <input type="text" aria-label="New app name" value={rename} onChange={(e) => setRename(e.target.value)} placeholder="new-app-name" />
-            <button className="cj-primary" disabled={!rename || busy} onClick={() => onApprove({ rename })}>
+            <button className="cj-primary cj-with-icon" disabled={!rename || busy} aria-busy={busyKey === 'rename'} onClick={() => onApprove({ rename })}>
+              {busyKey === 'rename' && <Spinner />}
               Use this name
             </button>
-            <button className="cj-secondary" disabled={busy} onClick={() => onApprove({ asNewVersion: true })}>
+            <button className="cj-secondary cj-with-icon" disabled={busy} aria-busy={busyKey === 'newVersion'} onClick={() => onApprove({ asNewVersion: true })}>
+              {busyKey === 'newVersion' && <Spinner />}
               Make a new version
             </button>
           </div>
         </div>
       ) : (
         <div className="cj-row">
-          <button className="cj-primary" disabled={busy} onClick={() => onApprove()}>
+          <button className="cj-primary cj-with-icon" disabled={busy} aria-busy={busyKey === 'approve'} onClick={() => onApprove()}>
+            {busyKey === 'approve' && <Spinner />}
             Approve plan
           </button>
         </div>
       )}
       <div className="cj-row">
         <input type="text" aria-label="Ask for plan changes" value={changes} onChange={(e) => setChanges(e.target.value)} placeholder="Ask for changes to the plan" />
-        <button className="cj-secondary cj-go" disabled={!changes.trim() || busy} onClick={() => { onAskChanges(changes); setChanges('') }}>
+        <button className="cj-secondary cj-go cj-with-icon" disabled={!changes.trim() || busy} aria-busy={busyKey === 'changes'} onClick={() => { onAskChanges(changes); setChanges('') }}>
+          {busyKey === 'changes' && <Spinner />}
           Ask for changes
         </button>
       </div>

@@ -5,6 +5,7 @@ import { Findings } from './Findings'
 import { InstallPanel } from './InstallPanel'
 import { PlanCard } from './PlanCard'
 import { ReportView } from './ReportView'
+import { Spinner } from './Spinner'
 import { StageTrack } from './StageTrack'
 import type { BuildView as View } from './types'
 
@@ -23,7 +24,8 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
   const [view, setView] = useState<(View & Extra) | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [clash, setClash] = useState<{ choices: string[] } | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busyKey, setBusyKey] = useState<string | null>(null)
+  const busy = busyKey !== null
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const load = useCallback(async () => {
@@ -50,8 +52,9 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
     }
   }, [load, pollMs, onChanged])
 
-  async function act(path: string, body: unknown = {}) {
-    setBusy(true)
+  // `key` names the button that started the call, so only that one shows the spinner.
+  async function act(path: string, body: unknown = {}, key: string = path) {
+    setBusyKey(key)
     setError(null)
     try {
       await api.post(path, body)
@@ -64,7 +67,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
       if (e instanceof ApiError && e.code === 'name_exists') setClash({ choices: (e.body.choices as string[]) ?? [] })
       else setError(e instanceof Error ? e.message : 'Something went wrong.')
     } finally {
-      setBusy(false)
+      setBusyKey(null)
     }
   }
 
@@ -82,12 +85,14 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
           <strong>{b.appName ?? 'New app'}</strong>
           <div className="cj-row">
             {(b.status === 'running' || b.status === 'waiting_user') && (
-              <button className="cj-secondary cj-cancel" disabled={busy} onClick={() => act(`/builds/${b.id}/cancel`)}>
+              <button className="cj-secondary cj-cancel cj-with-icon" disabled={busy} aria-busy={busyKey === 'cancel'} onClick={() => act(`/builds/${b.id}/cancel`, {}, 'cancel')}>
+                {busyKey === 'cancel' && <Spinner />}
                 Cancel build
               </button>
             )}
             {b.status === 'failed' && (b.failure ?? '').includes('did not finish') && (
-              <button className="cj-secondary" disabled={busy} onClick={() => act(`/builds/${b.id}/retry`)}>
+              <button className="cj-secondary cj-with-icon" disabled={busy} aria-busy={busyKey === 'retry'} onClick={() => act(`/builds/${b.id}/retry`, {}, 'retry')}>
+                {busyKey === 'retry' && <Spinner />}
                 Try again
               </button>
             )}
@@ -106,9 +111,10 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
         <PlanCard
           plan={b.plan}
           busy={busy}
+          busyKey={busyKey}
           nameClash={clash}
-          onApprove={(opts) => act(`/builds/${b.id}/approve`, opts ?? {})}
-          onAskChanges={(text) => act(`/builds/${b.id}/messages`, { text })}
+          onApprove={(opts) => act(`/builds/${b.id}/approve`, opts ?? {}, opts?.rename ? 'rename' : opts?.asNewVersion ? 'newVersion' : 'approve')}
+          onAskChanges={(text) => act(`/builds/${b.id}/messages`, { text }, 'changes')}
         />
       )}
       {planning && b.planErrors && b.planErrors.length > 0 && (

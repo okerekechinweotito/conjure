@@ -7,6 +7,7 @@ import { Candles, Effects, EffectsContext, EffectsSwitch, StandingGhosts, useEff
 import { Ingredients } from './Ingredients'
 import { ModelPicker } from './ModelPicker'
 import { withNeeds } from './needs'
+import { Spinner } from './Spinner'
 import { StarterIdeas } from './StarterIdeas'
 import { ThemedLabel } from './ThemedLabel'
 import { cssVars, resolveMode } from './tokens'
@@ -244,7 +245,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
             <span>
               <ThemedLabel name="docs" /> are over {docs.staleDays} days old.
             </span>
-            <button className="cj-secondary" onClick={syncDocs} disabled={syncing}>
+            <button className="cj-secondary cj-with-icon" onClick={syncDocs} disabled={syncing} aria-busy={syncing}>
+              {syncing && <Spinner />}
               {syncing ? 'Syncing…' : 'Sync docs'}
             </button>
           </div>

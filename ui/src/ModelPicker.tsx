@@ -81,6 +81,7 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
         aria-label="Model"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-busy={busy}
         disabled={busy}
         onClick={() => { setOpen((o) => !o); setActive(Math.max(0, shown.findIndex((m) => m.id === value))) }}
       >

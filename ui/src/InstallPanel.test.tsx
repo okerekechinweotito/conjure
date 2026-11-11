@@ -10,3 +10,21 @@ describe('permissionText', () => {
     expect(permissionText({})).toBe('None')
   })
 })
+
+
+describe('InstallPanel', () => {
+  it('shows a spinner on Yes, install it while Crew installs', async () => {
+    const { render, screen, fireEvent, waitFor, within } = await import('@testing-library/react')
+    const { vi } = await import('vitest')
+    const { InstallPanel } = await import('./InstallPanel')
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)))
+    const build = { id: 'b-1', appName: 'night-watch', status: 'passed', stage: 'report', sourcePath: '/x/night-watch' } as never
+    render(<InstallPanel build={build} permissions={{}} onChanged={() => undefined} />)
+    const yes = screen.getByRole('button', { name: 'Yes, install it' })
+    fireEvent.click(yes)
+    await waitFor(() => expect(within(yes).getByTestId('spinner')).toBeInTheDocument())
+    expect(yes).toBeDisabled()
+    expect(yes).toHaveAttribute('aria-busy', 'true')
+    expect(within(screen.getByRole('button', { name: 'Not now' })).queryByTestId('spinner')).toBeNull()
+  })
+})

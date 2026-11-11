@@ -3,6 +3,7 @@ import { MessageSquare } from 'lucide-react'
 import { ChatEmbed, useNavigate } from '@kirocrew/app-sdk'
 import { api } from './api'
 import { ModelPicker } from './ModelPicker'
+import { Spinner } from './Spinner'
 
 interface Message {
   role?: string
@@ -123,7 +124,8 @@ function Fallback({ buildId, version, canReply, askBox, onReply }: { buildId: st
       {canReply && (
         <div className="cj-row">
           <input type="text" aria-label="Reply" value={text} onChange={(e) => setText(e.target.value)} placeholder="Answer the questions" />
-          <button className="cj-secondary" onClick={send} disabled={!text.trim() || sending}>
+          <button className="cj-secondary cj-with-icon" onClick={send} disabled={!text.trim() || sending} aria-busy={sending}>
+            {sending && <Spinner />}
             Send
           </button>
         </div>

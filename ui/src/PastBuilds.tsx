@@ -193,8 +193,8 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           </h3>
           <p className="cj-note">Pick a folder. The app gets its own folder inside it.</p>
           <div className="cj-folders">
-            <button className="cj-primary cj-small cj-with-icon" disabled={picking} onClick={chooseFolder}>
-              <FolderOpen size={14} aria-hidden="true" /> {picking ? 'Waiting for you…' : 'Choose folder…'}
+            <button className="cj-primary cj-small cj-with-icon" disabled={picking} aria-busy={picking} onClick={chooseFolder}>
+              {picking ? <Spinner /> : <FolderOpen size={14} aria-hidden="true" />} {picking ? 'Waiting for you…' : 'Choose folder…'}
             </button>
             {presets.map((p) => (
               <button key={p.path} className="cj-chip" aria-pressed={text === p.path} onClick={() => setText(p.path)}>
@@ -217,7 +217,8 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
               Copy
             </button>
             {suggestion && (
-              <button className="cj-secondary cj-small cj-go" onClick={() => submit(suggestion)}>
+              <button className="cj-secondary cj-small cj-go cj-with-icon" disabled={working} aria-busy={working} onClick={() => submit(suggestion)}>
+                {working && <Spinner />}
                 Copy to {suggestion.split('/').pop()} instead
               </button>
             )}

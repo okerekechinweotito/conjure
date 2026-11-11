@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { WandSparkles } from 'lucide-react'
 import { STAGES } from './names'
+import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
 
 interface Props {
@@ -34,8 +35,8 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
         </p>
       )}
       <div className="cj-row" style={{ justifyContent: 'flex-end' }}>
-        <button className="cj-primary cj-with-icon" onClick={onPlan} disabled={disabled}>
-          <WandSparkles size={16} aria-hidden="true" />
+        <button className="cj-primary cj-with-icon" onClick={onPlan} disabled={disabled} aria-busy={disabled}>
+          {disabled ? <Spinner size={16} /> : <WandSparkles size={16} aria-hidden="true" />}
           <ThemedLabel themed={plan.themed} plain={plan.plain} />
         </button>
       </div>

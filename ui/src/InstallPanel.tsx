@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
 import { STAGES } from './names'
+import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
 import type { Build } from './types'
 
@@ -37,20 +38,21 @@ export function permissionText(v: unknown): string {
 // cannot do it, this shows the source path, a button to the App Store, and the commands.
 export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props) {
   const navigate = useNavigate()
-  const [asked, setAsked] = useState(false)
   const [declined, setDeclined] = useState(false)
   const [clash, setClash] = useState(false)
   const [handOff, setHandOff] = useState<HandOff | null>(null)
   const [error, setError] = useState<{ text: string; commands?: string[] } | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busyKey, setBusyKey] = useState<string | null>(null)
+  const busy = busyKey !== null
   const [copied, setCopied] = useState(false)
 
   if (build.status === 'failed' || build.status === 'cancelled') return null
   const installed = build.status === 'installed'
   const commands = [`kirocrew app install ${build.sourcePath}`, `kirocrew app enable ${build.appName}`, `kirocrew app dev ${build.appName}`]
 
-  async function run(path: string, body: unknown = {}) {
-    setBusy(true)
+  // `key` names the button that started the call, so only that one shows the spinner.
+  async function run(path: string, body: unknown = {}, key: string = path) {
+    setBusyKey(key)
     setError(null)
     try {
       const r = await api.post<{ handOff?: HandOff }>(path, body)
@@ -62,7 +64,7 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
       else if (e instanceof ApiError) setError({ text: e.message, commands: e.body.commands as string[] | undefined })
       else setError({ text: 'Something went wrong.' })
     } finally {
-      setBusy(false)
+      setBusyKey(null)
     }
   }
 
@@ -125,7 +127,8 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
                 Copy path and open the App Store
               </button>
             )}
-            <button className="cj-secondary cj-small cj-go" disabled={busy} onClick={() => run(`/builds/${build.id}/${handOff.verb}/confirm`)}>
+            <button className="cj-secondary cj-small cj-go cj-with-icon" disabled={busy} aria-busy={busyKey === 'done'} onClick={() => run(`/builds/${build.id}/${handOff.verb}/confirm`, {}, 'done')}>
+              {busyKey === 'done' && <Spinner />}
               Done
             </button>
           </div>
@@ -151,7 +154,8 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
             <dd className="cj-warn">An app with this name is already installed</dd>
           </dl>
           <div className="cj-actions">
-            <button className="cj-primary cj-small" disabled={busy} onClick={() => run(`/builds/${build.id}/install`, { replaceExisting: true })}>
+            <button className="cj-primary cj-small cj-with-icon" disabled={busy} aria-busy={busyKey === 'replace'} onClick={() => run(`/builds/${build.id}/install`, { replaceExisting: true }, 'replace')}>
+              {busyKey === 'replace' && <Spinner />}
               Yes, replace it
             </button>
             <button className="cj-secondary cj-small" onClick={() => { setClash(false); setDeclined(true) }}>
@@ -182,7 +186,8 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
             )}
           </dl>
           <div className="cj-actions">
-            <button className="cj-primary cj-small" disabled={busy || asked} onClick={() => { setAsked(true); run(`/builds/${build.id}/install`) }}>
+            <button className="cj-primary cj-small cj-with-icon" disabled={busy} aria-busy={busyKey === 'install'} onClick={() => run(`/builds/${build.id}/install`, {}, 'install')}>
+              {busyKey === 'install' && <Spinner />}
               Yes, install it
             </button>
             <button className="cj-secondary cj-small" onClick={() => setDeclined(true)}>
