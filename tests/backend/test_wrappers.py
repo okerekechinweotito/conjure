@@ -52,6 +52,19 @@ def test_list_parsing(tmp_path):
     cli = CrewCli(tmp_path)
     assert cli.installed(out, "my-app") == "enabled"
     assert cli.installed(out, "other") is None
+    assert cli.installed_version(out, "my-app") == "0.1.0"
+    assert cli.installed_version("my-app enabled\n", "my-app") is None
+
+
+def test_update_args_are_checked(tmp_path):
+    cli = CrewCli(tmp_path / "apps")
+    (tmp_path / "apps").mkdir()
+    args = cli.build_args("update", "my-app", tmp_path / "apps" / "my-app")
+    assert args[:4] == ["app", "update", "my-app", "--source"] and args[-1].endswith("/apps/my-app")
+    with pytest.raises(CliError):
+        cli.build_args("update", "my-app", tmp_path / "elsewhere")
+    with pytest.raises(CliError):
+        cli.build_args("update", "Bad;rm", tmp_path / "apps" / "x")
 
 
 async def test_fake_gateway_records_and_replies():

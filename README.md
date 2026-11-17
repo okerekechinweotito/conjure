@@ -183,12 +183,13 @@ Describe the app in a few sentences, and Conjure:
 - Builds every app part the Crew docs define: skills, agents, SOPs, scheduled jobs, Command Bar rows, dashboard pages, side-panel tabs, session controls, file-menu actions, Python or Node backends, in-gateway hooks, MCP servers, lifecycle scripts, settings forms, required commands and store art.
 - Self-managed apps, client installs and native launchers sit in the Locked Cupboard: Conjure writes and checks their files, but their programs run outside Crew, so the report marks them "unchecked" and lists what to test by hand.
 - The Spellbook holds three ideas. Picking one fills the form; it never starts a build.
-  - **Cobweb Sweeper**: finds stale git branches and asks before deleting them (agent, Command Bar row, settings).
-  - **Whisper Vault**: your reusable prompts in a sidebar page; one click starts a chat, and agents can save or look up prompts (dashboard page, Python backend, MCP server). A Skeleton Crew showcase.
-  - **Graveyard Shift**: a weekday 7:00 digest of what ran overnight (agent, scheduled job, Command Bar row). A Skeleton Crew showcase.
+  - **Cobweb Sweeper**: finds stale git branches and asks before deleting them (agent, Command Bar row, settings). Shown first.
+  - **Haunted Ports**: a sidebar page showing which program holds each local port, read-only, and agents can ask for a free port (dashboard page, Python backend, MCP server). A Skeleton Crew showcase.
+  - **Broken Vows**: finds promises your agents made in chat ("I'll add tests later") and never kept, on demand and every Friday (agent, scheduled job, Command Bar row). A Skeleton Crew showcase.
 - The page is haunted: cobwebs, a graveyard and a dead tree, candles and fog, and a moon that turns blood red, sickly green, into a grinning face and into an eclipse, with a witch and crows flying past it. Everything shows within 5 seconds of opening the page. Thunder and heavy rain strike every 4 to 7 seconds. Bats, crows, a spider, blinking eyes, a witch and a drifting ghost come back every few seconds, and Conjure's three ghosts (plain, stitched, skeleton) show in the lightning, peek from the bottom edge, and stay at the bottom left and at the right of the header. The **Spook** switch under the page title turns it all on (the default) or off. Effects never block a click, flashes cut on and off with no fade, and only the still effects show when your system asks for reduced motion.
 - Every app targets every OS Crew runs on; there is no OS choice.
 - From the Crypt: change a built app (the plan bumps the version), copy its source to a folder of your own (to edit it, push it to git or publish it), Banish it, or delete a cancelled build.
+- A changed app that is already installed is updated in place, the same as **Sync** in Apps → Library. Conjure never uninstalls it first. When Crew wants you, the owner, to do it, Conjure shows one step: open the Library and press **Sync**. **Done** then waits until Crew lists the new version.
 
 ## Install
 

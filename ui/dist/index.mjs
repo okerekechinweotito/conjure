@@ -63,7 +63,7 @@ function z(n) {
   ] });
 }
 function En({ value: n, onChange: t, onPlan: c, disabled: i, error: r, children: l }) {
-  const d = W[0];
+  const u = W[0];
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack cj-fixed", "aria-labelledby": "cj-description", children: [
     /* @__PURE__ */ e("label", { htmlFor: "cj-description-text", id: "cj-description", children: /* @__PURE__ */ e(z, { name: "description", as: "h2" }) }),
     /* @__PURE__ */ e(
@@ -80,7 +80,7 @@ function En({ value: n, onChange: t, onPlan: c, disabled: i, error: r, children:
     r && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: r }),
     /* @__PURE__ */ e("div", { className: "cj-row", style: { justifyContent: "flex-end" }, children: /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", onClick: c, disabled: i, "aria-busy": i, children: [
       i ? /* @__PURE__ */ e(E, { size: 16 }) : /* @__PURE__ */ e(on, { size: 16, "aria-hidden": "true" }),
-      /* @__PURE__ */ e(z, { themed: d.themed, plain: d.plain })
+      /* @__PURE__ */ e(z, { themed: u.themed, plain: u.plain })
     ] }) })
   ] });
 }
@@ -106,29 +106,29 @@ const Ze = tn("off");
 function Un() {
   const n = "(prefers-reduced-motion: reduce)", t = () => typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia(n).matches, [c, i] = f(t);
   return U(() => {
-    var d;
+    var u;
     if (typeof window > "u" || typeof window.matchMedia != "function") return;
     const r = window.matchMedia(n), l = () => i(r.matches);
-    return (d = r.addEventListener) == null || d.call(r, "change", l), () => {
+    return (u = r.addEventListener) == null || u.call(r, "change", l), () => {
       var o;
       return (o = r.removeEventListener) == null ? void 0 : o.call(r, "change", l);
     };
   }, []), c;
 }
 function Ve(n, t, c, i, r) {
-  const [l, d] = f(!1);
+  const [l, u] = f(!1);
   return U(() => {
     if (!n) {
-      d(!1);
+      u(!1);
       return;
     }
     let o;
-    const j = (p) => {
+    const j = (d) => {
       o = setTimeout(() => {
-        d(!0), o = setTimeout(() => {
-          d(!1), j(c + Math.random() * (i - c));
+        u(!0), o = setTimeout(() => {
+          u(!1), j(c + Math.random() * (i - c));
         }, r);
-      }, p);
+      }, d);
     };
     return j(t), () => clearTimeout(o);
   }, [n, t, c, i, r]), l;
@@ -194,19 +194,19 @@ function we({ place: n }) {
 function ve({ side: n }) {
   const t = [0, 15, 30, 45, 60, 75, 90].map((r) => r * Math.PI / 180), c = (r, l) => [r * Math.cos(l), r * Math.sin(l)], i = [16, 32, 50, 70, 92].map((r) => {
     let l = "";
-    return t.forEach((d, o) => {
-      const [j, p] = c(r, d);
-      if (o === 0) l += `M${j.toFixed(1)} ${p.toFixed(1)}`;
+    return t.forEach((u, o) => {
+      const [j, d] = c(r, u);
+      if (o === 0) l += `M${j.toFixed(1)} ${d.toFixed(1)}`;
       else {
-        const [h, g] = c(r * 0.86, (d + t[o - 1]) / 2);
-        l += ` Q${h.toFixed(1)} ${g.toFixed(1)} ${j.toFixed(1)} ${p.toFixed(1)}`;
+        const [h, g] = c(r * 0.86, (u + t[o - 1]) / 2);
+        l += ` Q${h.toFixed(1)} ${g.toFixed(1)} ${j.toFixed(1)} ${d.toFixed(1)}`;
       }
     }), l;
   });
   return /* @__PURE__ */ a("svg", { className: "cj-fx-web", "data-side": n, width: "130", height: "130", viewBox: "0 0 100 100", children: [
     t.map((r, l) => {
-      const [d, o] = c(110, r);
-      return /* @__PURE__ */ e("line", { x1: "0", y1: "0", x2: d, y2: o }, l);
+      const [u, o] = c(110, r);
+      return /* @__PURE__ */ e("line", { x1: "0", y1: "0", x2: u, y2: o }, l);
     }),
     i.map((r, l) => /* @__PURE__ */ e("path", { d: r }, l))
   ] });
@@ -346,7 +346,7 @@ function R(n, t) {
   return Ve(n, c, i, r, l);
 }
 function nt({ level: n }) {
-  const t = Un(), c = n === "on" && !t, i = Ve(c, $.first, $.min, $.max, $.dur), r = R(c, "bats"), l = R(c, "eyes"), d = R(c, "peek"), o = R(c, "spider"), j = R(c, "crow"), p = R(c, "flock"), h = R(c, "drifter"), g = R(c, "witch"), y = Yn(c);
+  const t = Un(), c = n === "on" && !t, i = Ve(c, $.first, $.min, $.max, $.dur), r = R(c, "bats"), l = R(c, "eyes"), u = R(c, "peek"), o = R(c, "spider"), j = R(c, "crow"), d = R(c, "flock"), h = R(c, "drifter"), g = R(c, "witch"), y = Yn(c);
   return /* @__PURE__ */ a(D, { children: [
     /* @__PURE__ */ e("style", { children: zn }),
     n === "on" && /* @__PURE__ */ a("div", { className: "cj-fx", "data-testid": "fx", "data-reduced": t, "aria-hidden": "true", children: [
@@ -358,11 +358,11 @@ function nt({ level: n }) {
       /* @__PURE__ */ e(Wn, {}),
       i && /* @__PURE__ */ e(Hn, {}),
       r && /* @__PURE__ */ e(Vn, {}),
-      p && /* @__PURE__ */ e(Tn, {}),
+      d && /* @__PURE__ */ e(Tn, {}),
       l && /* @__PURE__ */ e(Kn, {}),
       o && /* @__PURE__ */ e(Qn, {}),
       h && /* @__PURE__ */ e("img", { className: "cj-fx-drifter", src: te, alt: "", height: 36 }),
-      d && /* @__PURE__ */ e($n, {})
+      u && /* @__PURE__ */ e($n, {})
     ] })
   ] });
 }
@@ -392,18 +392,18 @@ function at({ items: n, selected: t, onToggle: c }) {
   ] });
 }
 function Le(n, t) {
-  var l, d;
+  var l, u;
   const c = Object.fromEntries(t.map((o) => [o.id, o])), i = [...new Set(n)], r = {};
   for (let o = 0; o < i.length; o++)
     for (const j of ((l = c[i[o]]) == null ? void 0 : l.needs) ?? [])
-      i.includes(j) || (i.push(j), r[j] = `${c[i[o]].label} needs a ${((d = c[j]) == null ? void 0 : d.label.toLowerCase()) ?? j}`);
+      i.includes(j) || (i.push(j), r[j] = `${c[i[o]].label} needs a ${((u = c[j]) == null ? void 0 : u.label.toLowerCase()) ?? j}`);
   return { ids: i, added: r };
 }
 function ct({ all: n, value: t, onChange: c, added: i }) {
   const r = n.filter((o) => o.level === "full"), l = n.filter((o) => o.level === "unchecked");
-  function d(o) {
-    const j = t.ingredients.includes(o) ? t.ingredients.filter((h) => h !== o) : [...t.ingredients, o], p = Le(j, n);
-    c({ ...t, ingredients: p.ids, letConjureDecide: !1 }, p.added);
+  function u(o) {
+    const j = t.ingredients.includes(o) ? t.ingredients.filter((h) => h !== o) : [...t.ingredients, o], d = Le(j, n);
+    c({ ...t, ingredients: d.ids, letConjureDecide: !1 }, d.added);
   }
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack cj-scrollbox", "aria-labelledby": "cj-ingredients", children: [
     /* @__PURE__ */ e("h2", { id: "cj-ingredients", children: /* @__PURE__ */ e(z, { name: "ingredients" }) }),
@@ -436,7 +436,7 @@ function ct({ all: n, value: t, onChange: c, added: i }) {
       "Let Conjure decide which parts the app needs"
     ] }),
     /* @__PURE__ */ e("div", { className: "cj-stack", role: "group", "aria-label": "App parts", children: r.map((o) => /* @__PURE__ */ a("label", { className: "cj-row", children: [
-      /* @__PURE__ */ e("input", { type: "checkbox", checked: t.ingredients.includes(o.id), onChange: () => d(o.id) }),
+      /* @__PURE__ */ e("input", { type: "checkbox", checked: t.ingredients.includes(o.id), onChange: () => u(o.id) }),
       /* @__PURE__ */ e("strong", { children: o.label }),
       /* @__PURE__ */ e("span", { className: "cj-muted", children: o.explain }),
       i[o.id] && /* @__PURE__ */ a("span", { className: "cj-ok", children: [
@@ -444,12 +444,12 @@ function ct({ all: n, value: t, onChange: c, added: i }) {
         i[o.id]
       ] })
     ] }, o.id)) }),
-    /* @__PURE__ */ e(at, { items: l, selected: t.ingredients, onToggle: d })
+    /* @__PURE__ */ e(at, { items: l, selected: t.ingredients, onToggle: u })
   ] });
 }
 function Ke({ buildId: n, current: t }) {
   var M;
-  const [c, i] = f([]), [r, l] = f(t ?? ""), [d, o] = f(null), [j, p] = f(!1), [h, g] = f(!1), [y, v] = f(""), [w, u] = f(0), x = Z(null);
+  const [c, i] = f([]), [r, l] = f(t ?? ""), [u, o] = f(null), [j, d] = f(!1), [h, g] = f(!1), [y, v] = f(""), [w, p] = f(0), x = Z(null);
   U(() => {
     k.get("/models").then((s) => {
       i(s.models ?? []), l((m) => m || t || s.default || "");
@@ -468,17 +468,17 @@ function Ke({ buildId: n, current: t }) {
   async function I(s) {
     if (g(!1), v(""), s === r) return;
     const m = r;
-    l(s), p(!0), o(null);
+    l(s), d(!0), o(null);
     try {
       n ? await k.post(`/builds/${n}/model`, { model: s }) : await k.post("/settings/model", { model: s });
     } catch (S) {
       l(m), o(S instanceof Error ? S.message : "Crew did not switch the model.");
     } finally {
-      p(!1);
+      d(!1);
     }
   }
   function N(s) {
-    s.key === "Escape" ? g(!1) : s.key === "ArrowDown" ? (s.preventDefault(), u((m) => Math.min(m + 1, C.length - 1))) : s.key === "ArrowUp" ? (s.preventDefault(), u((m) => Math.max(m - 1, 0))) : s.key === "Enter" && C[w] && (s.preventDefault(), I(C[w].id));
+    s.key === "Escape" ? g(!1) : s.key === "ArrowDown" ? (s.preventDefault(), p((m) => Math.min(m + 1, C.length - 1))) : s.key === "ArrowUp" ? (s.preventDefault(), p((m) => Math.max(m - 1, 0))) : s.key === "Enter" && C[w] && (s.preventDefault(), I(C[w].id));
   }
   if (c.length === 0) return null;
   const B = ((M = c.find((s) => s.id === r)) == null ? void 0 : M.name) ?? (r || "Crew default");
@@ -494,7 +494,7 @@ function Ke({ buildId: n, current: t }) {
         "aria-busy": j,
         disabled: j,
         onClick: () => {
-          g((s) => !s), u(Math.max(0, C.findIndex((s) => s.id === r)));
+          g((s) => !s), p(Math.max(0, C.findIndex((s) => s.id === r)));
         },
         children: [
           j ? /* @__PURE__ */ e("span", { className: "cj-spin", "aria-hidden": "true", children: /* @__PURE__ */ e(_, { size: 13 }) }) : /* @__PURE__ */ e(sn, { size: 13, "aria-hidden": "true" }),
@@ -513,7 +513,7 @@ function Ke({ buildId: n, current: t }) {
           placeholder: "Type to filter",
           value: y,
           onChange: (s) => {
-            v(s.target.value), u(0);
+            v(s.target.value), p(0);
           }
         }
       ),
@@ -525,7 +525,7 @@ function Ke({ buildId: n, current: t }) {
             "aria-selected": s.id === r,
             "data-active": m === w,
             className: "cj-model-row",
-            onMouseEnter: () => u(m),
+            onMouseEnter: () => p(m),
             onClick: () => I(s.id),
             children: [
               /* @__PURE__ */ e("span", { className: "cj-model-check", children: s.id === r && /* @__PURE__ */ e(dn, { size: 13, "aria-hidden": "true" }) }),
@@ -541,7 +541,7 @@ function Ke({ buildId: n, current: t }) {
       ] }),
       /* @__PURE__ */ e("div", { className: "cj-model-foot", children: "Saved for new builds too" })
     ] }),
-    d && /* @__PURE__ */ e("span", { className: "cj-error cj-small", children: d })
+    u && /* @__PURE__ */ e("span", { className: "cj-error cj-small", children: u })
   ] });
 }
 const Q = { rail: [160, 340], chat: [360, 760], mainMin: 420, gap: 12 }, P = { rail: 211, chat: 540 }, Oe = "conjure.panes", Ne = 16, Ae = (n, [t, c]) => Math.min(c, Math.max(t, Math.round(n)));
@@ -574,32 +574,32 @@ function st() {
     if (!o) return;
     const j = () => r(o.clientWidth);
     j();
-    const p = typeof ResizeObserver < "u" ? new ResizeObserver(j) : null;
-    return p == null || p.observe(o), window.addEventListener("resize", j), () => {
-      p == null || p.disconnect(), window.removeEventListener("resize", j);
+    const d = typeof ResizeObserver < "u" ? new ResizeObserver(j) : null;
+    return d == null || d.observe(o), window.addEventListener("resize", j), () => {
+      d == null || d.disconnect(), window.removeEventListener("resize", j);
     };
   }, []);
-  const l = rt(t, i), d = se((o, j = !0) => {
+  const l = rt(t, i), u = se((o, j = !0) => {
     c(o), j && ot(o);
   }, []);
-  return { shell: n, fit: l, want: t, total: i, set: d };
+  return { shell: n, fit: l, want: t, total: i, set: u };
 }
 function Ce({ side: n, value: t, onChange: c, onReset: i }) {
-  const [r, l] = f(!1), d = Z({ x: 0, v: 0 }), [o, j] = Q[n], p = n === "rail" ? 1 : -1, h = n === "rail" ? "Resize the builds list" : "Resize the chat";
-  function g(u) {
+  const [r, l] = f(!1), u = Z({ x: 0, v: 0 }), [o, j] = Q[n], d = n === "rail" ? 1 : -1, h = n === "rail" ? "Resize the builds list" : "Resize the chat";
+  function g(p) {
     var x, C;
-    u.preventDefault(), d.current = { x: u.clientX, v: t }, l(!0), (C = (x = u.currentTarget).setPointerCapture) == null || C.call(x, u.pointerId), document.body.style.userSelect = "none";
+    p.preventDefault(), u.current = { x: p.clientX, v: t }, l(!0), (C = (x = p.currentTarget).setPointerCapture) == null || C.call(x, p.pointerId), document.body.style.userSelect = "none";
   }
-  function y(u) {
-    r && c(d.current.v + p * (u.clientX - d.current.x), !1);
+  function y(p) {
+    r && c(u.current.v + d * (p.clientX - u.current.x), !1);
   }
-  function v(u) {
+  function v(p) {
     var x, C;
-    r && (l(!1), (C = (x = u.currentTarget).releasePointerCapture) == null || C.call(x, u.pointerId), document.body.style.userSelect = "", c(d.current.v + p * (u.clientX - d.current.x), !0));
+    r && (l(!1), (C = (x = p.currentTarget).releasePointerCapture) == null || C.call(x, p.pointerId), document.body.style.userSelect = "", c(u.current.v + d * (p.clientX - u.current.x), !0));
   }
-  function w(u) {
-    const x = u.key === "ArrowRight" ? Ne : u.key === "ArrowLeft" ? -Ne : 0;
-    x ? (u.preventDefault(), c(t + p * x, !0)) : u.key === "Home" ? (u.preventDefault(), c(o, !0)) : u.key === "End" && (u.preventDefault(), c(j, !0));
+  function w(p) {
+    const x = p.key === "ArrowRight" ? Ne : p.key === "ArrowLeft" ? -Ne : 0;
+    x ? (p.preventDefault(), c(t + d * x, !0)) : p.key === "Home" ? (p.preventDefault(), c(o, !0)) : p.key === "End" && (p.preventDefault(), c(j, !0));
   }
   return /* @__PURE__ */ e(
     "div",
@@ -745,7 +745,7 @@ function xt() {
 }
 function bt({ renderBuild: n, renderCrypt: t }) {
   var me, ge;
-  const c = Te((me = An()) == null ? void 0 : me.mode), i = xt(), r = st(), l = (ge = Cn) == null ? void 0 : ge(), [d, o] = f([]), [j, p] = f([]), [h, g] = f(null), [y, v] = f(null), [w, u] = f([]), [x, C] = f(ce), [I, N] = f({}), [B, M] = f(""), [s, m] = f(null), S = Z(ht()), T = Z(!1), [Y, pe] = f(!1), [Je, L] = f(null), [X, je] = f(!1), [Pe, he] = f(!1), [G, We] = Mn(), [H, Xe] = f(() => ft());
+  const c = Te((me = An()) == null ? void 0 : me.mode), i = xt(), r = st(), l = (ge = Cn) == null ? void 0 : ge(), [u, o] = f([]), [j, d] = f([]), [h, g] = f(null), [y, v] = f(null), [w, p] = f([]), [x, C] = f(ce), [I, N] = f({}), [B, M] = f(""), [s, m] = f(null), S = Z(ht()), T = Z(!1), [Y, pe] = f(!1), [Je, L] = f(null), [X, je] = f(!1), [Pe, he] = f(!1), [G, We] = Mn(), [H, Xe] = f(() => ft());
   U(() => {
     const b = w.find((A) => A.id === s);
     if (b && b.status === "passed" && H[b.id] !== b.updatedAt) {
@@ -762,10 +762,10 @@ function bt({ renderBuild: n, renderCrypt: t }) {
   }, [fe, l]);
   const q = se(async () => {
     const A = ((await k.get("/builds")).builds ?? []).filter((V) => V.status !== "removed");
-    return u(A), m((V) => V && !A.some((J) => J.id === V) ? null : V), A;
+    return p(A), m((V) => V && !A.some((J) => J.id === V) ? null : V), A;
   }, []);
   U(() => {
-    k.get("/ingredients").then((b) => o(b.ingredients ?? [])).catch(() => L("Could not load the app parts.")), k.get("/spells").then((b) => p(b.spells ?? [])).catch(() => {
+    k.get("/ingredients").then((b) => o(b.ingredients ?? [])).catch(() => L("Could not load the app parts.")), k.get("/spells").then((b) => d(b.spells ?? [])).catch(() => {
     }), k.get("/docs/status").then(v).catch(() => {
     }), q().then((b) => {
       const A = S.current, V = A && b.some((K) => K.id === A) ? A : null, J = b.find((K) => K.status === "running" || K.status === "waiting_user"), ae = V ?? (J == null ? void 0 : J.id) ?? null;
@@ -788,7 +788,7 @@ function bt({ renderBuild: n, renderCrypt: t }) {
       Ge();
       return;
     }
-    const A = Le(b.ingredients, d);
+    const A = Le(b.ingredients, u);
     M(b.description), C({ ...ce, letConjureDecide: !1, ingredients: A.ids, backendRuntime: b.options.backendRuntime ?? "python" }), N(A.added), g(b.id), L(null);
   }
   async function _e() {
@@ -820,7 +820,7 @@ function bt({ renderBuild: n, renderCrypt: t }) {
         /* @__PURE__ */ a("span", { children: [
           /* @__PURE__ */ e(z, { name: "ingredients" }),
           ": ",
-          /* @__PURE__ */ e("strong", { children: jt(x, d) })
+          /* @__PURE__ */ e("strong", { children: jt(x, u) })
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-link cj-plain-link", "aria-expanded": Y, onClick: () => pe((b) => !b), children: Y ? "Hide parts" : "Edit parts" })
       ] }),
@@ -829,7 +829,7 @@ function bt({ renderBuild: n, renderCrypt: t }) {
     Y && /* @__PURE__ */ e(
       ct,
       {
-        all: d,
+        all: u,
         value: x,
         added: I,
         onChange: (b, A) => {
@@ -927,8 +927,8 @@ function bt({ renderBuild: n, renderCrypt: t }) {
 async function yt() {
   throw new Error("The Conjurer is busy with this stage.");
 }
-function wt({ buildId: n, slotKey: t, canReply: c, questions: i, onReply: r, version: l, model: d, busy: o = !1 }) {
-  const j = le(), p = c && i && i.length > 0, h = /* @__PURE__ */ e("p", { className: "cj-muted cj-small cj-busy-note", role: "status", children: "The Conjurer is busy with this stage. You can send messages again when it stops, or press Cancel build." }), g = p ? /* @__PURE__ */ e("div", { className: "cj-questions", role: "group", "aria-label": "Questions", children: i.map((y, v) => /* @__PURE__ */ a("div", { className: "cj-question", children: [
+function wt({ buildId: n, slotKey: t, canReply: c, questions: i, onReply: r, version: l, model: u, busy: o = !1 }) {
+  const j = le(), d = c && i && i.length > 0, h = /* @__PURE__ */ e("p", { className: "cj-muted cj-small cj-busy-note", role: "status", children: "The Conjurer is busy with this stage. You can send messages again when it stops, or press Cancel build." }), g = d ? /* @__PURE__ */ e("div", { className: "cj-questions", role: "group", "aria-label": "Questions", children: i.map((y, v) => /* @__PURE__ */ a("div", { className: "cj-question", children: [
     /* @__PURE__ */ e("strong", { children: y.question }),
     /* @__PURE__ */ a("button", { className: "cj-chip", onClick: () => r(y.recommended), title: "Send the recommended answer", children: [
       "Use recommended: ",
@@ -955,13 +955,13 @@ function wt({ buildId: n, slotKey: t, canReply: c, questions: i, onReply: r, ver
         onSend: o ? yt : c ? (y) => r(y) : void 0
       }
     ) }) : /* @__PURE__ */ e(vt, { buildId: n, version: l, canReply: c, askBox: g, onReply: r }),
-    /* @__PURE__ */ e(Ke, { buildId: n, current: d })
+    /* @__PURE__ */ e(Ke, { buildId: n, current: u })
   ] });
 }
 function vt({ buildId: n, version: t, canReply: c, askBox: i, onReply: r }) {
-  const [l, d] = f([]), [o, j] = f(""), [p, h] = f(!1), g = Z(null);
+  const [l, u] = f([]), [o, j] = f(""), [d, h] = f(!1), g = Z(null);
   U(() => {
-    k.get(`/builds/${n}/messages?limit=30`).then((v) => d(v.messages ?? [])).catch(() => d([]));
+    k.get(`/builds/${n}/messages?limit=30`).then((v) => u(v.messages ?? [])).catch(() => u([]));
   }, [n, t]), U(() => {
     g.current && (g.current.scrollTop = g.current.scrollHeight);
   }, [l]);
@@ -978,8 +978,8 @@ function vt({ buildId: n, version: t, canReply: c, askBox: i, onReply: r }) {
     i,
     c && /* @__PURE__ */ a("div", { className: "cj-row", children: [
       /* @__PURE__ */ e("input", { type: "text", "aria-label": "Reply", value: o, onChange: (v) => j(v.target.value), placeholder: "Answer the questions" }),
-      /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", onClick: y, disabled: !o.trim() || p, "aria-busy": p, children: [
-        p && /* @__PURE__ */ e(E, {}),
+      /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", onClick: y, disabled: !o.trim() || d, "aria-busy": d, children: [
+        d && /* @__PURE__ */ e(E, {}),
         "Send"
       ] })
     ] })
@@ -1021,22 +1021,22 @@ function Ct(n) {
   return Array.isArray(n) ? n.length ? n.join(", ") : "None" : n === !0 ? "Yes" : n === !1 ? "No" : n && typeof n == "object" ? Object.keys(n).length ? JSON.stringify(n) : "None" : String(n);
 }
 function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
-  const r = le(), [l, d] = f(!1), [o, j] = f(!1), [p, h] = f(() => Ee(n)), g = Ee(n);
+  const r = le(), [l, u] = f(!1), [o, j] = f(!1), [d, h] = f(() => Ee(n)), g = Ee(n);
   U(() => {
     g && h((m) => m ?? g);
   }, [g]);
-  const [y, v] = f(null), [w, u] = f(null), x = w !== null, [C, I] = f(!1);
+  const [y, v] = f(null), [w, p] = f(null), x = w !== null, [C, I] = f(!1);
   if (n.status === "failed" || n.status === "cancelled") return null;
   const N = n.status === "installed", B = [`kirocrew app install ${n.sourcePath}`, `kirocrew app enable ${n.appName}`, `kirocrew app dev ${n.appName}`];
   async function M(m, S = {}, T = m) {
-    u(T), v(null);
+    p(T), v(null);
     try {
       const Y = await k.post(m, S);
       h(Y.handOff ?? null), j(!1), i();
     } catch (Y) {
       Y instanceof F && Y.code === "name_clash" ? j(!0) : Y instanceof F ? v({ text: Y.message, commands: Y.body.commands }) : v({ text: "Something went wrong." });
     } finally {
-      u(null);
+      p(null);
     }
   }
   async function s(m) {
@@ -1052,25 +1052,25 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
     N ? /* @__PURE__ */ a("div", { className: "cj-row", children: [
       /* @__PURE__ */ e("span", { className: "cj-ok", children: "Installed and enabled." }),
       c && /* @__PURE__ */ e("button", { className: "cj-primary", onClick: () => r(c), children: "Open app" })
-    ] }) : p ? /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
-      /* @__PURE__ */ e("p", { className: "cj-note", children: p.enableOnly ? `${n.appName} is installed. Crew asks you, the owner, to trust a new app before it runs. Do this, then press Done:` : `Only you, the owner, can ${p.verb} apps in Crew. Do this, then press Done:` }),
-      /* @__PURE__ */ e("ol", { className: "cj-steps", children: p.steps.map((m, S) => /* @__PURE__ */ e("li", { children: m }, S)) }),
-      !p.enableOnly && /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
+    ] }) : d ? /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
+      /* @__PURE__ */ e("p", { className: "cj-note", children: d.sync ? `${n.appName} changed. Crew asks you, the owner, to Sync it in the Library. No uninstall is needed. Do this, then press Done:` : d.enableOnly ? `${n.appName} is installed. Crew asks you, the owner, to trust a new app before it runs. Do this, then press Done:` : `Only you, the owner, can ${d.verb} apps in Crew. Do this, then press Done:` }),
+      /* @__PURE__ */ e("ol", { className: "cj-steps", children: d.steps.map((m, S) => /* @__PURE__ */ e("li", { children: m }, S)) }),
+      !d.enableOnly && !d.sync && /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
         /* @__PURE__ */ e("dt", { children: "Path" }),
-        /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: p.sourcePath }) })
+        /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: d.sourcePath }) })
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
-        p.enableOnly ? /* @__PURE__ */ e("button", { className: "cj-primary cj-small", onClick: () => r(p.appStoreRoute), children: "Open Apps → Library" }) : /* @__PURE__ */ e(
+        d.enableOnly || d.sync ? /* @__PURE__ */ e("button", { className: "cj-primary cj-small", onClick: () => r(d.appStoreRoute), children: "Open Apps → Library" }) : /* @__PURE__ */ e(
           "button",
           {
             className: "cj-primary cj-small",
             onClick: async () => {
-              await s(p.sourcePath), r(p.appStoreRoute);
+              await s(d.sourcePath), r(d.appStoreRoute);
             },
             children: "Copy path and open the App Store"
           }
         ),
-        /* @__PURE__ */ a("button", { className: "cj-secondary cj-small cj-go cj-with-icon", disabled: x, "aria-busy": w === "done", onClick: () => M(`/builds/${n.id}/${p.verb}/confirm`, {}, "done"), children: [
+        /* @__PURE__ */ a("button", { className: "cj-secondary cj-small cj-go cj-with-icon", disabled: x, "aria-busy": w === "done", onClick: () => M(`/builds/${n.id}/${d.verb}/confirm`, {}, "done"), children: [
           w === "done" && /* @__PURE__ */ e(E, {}),
           "Done"
         ] })
@@ -1078,9 +1078,9 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
       C && /* @__PURE__ */ e("p", { className: "cj-note cj-ok", children: "Path copied. Paste it in Sources → Install from a local directory." }),
       /* @__PURE__ */ a("details", { children: [
         /* @__PURE__ */ e("summary", { className: "cj-small", children: "Or use a terminal on the Crew host" }),
-        /* @__PURE__ */ e("pre", { className: "cj-cmds", children: p.commands.join(`
+        /* @__PURE__ */ e("pre", { className: "cj-cmds", children: d.commands.join(`
 `) }),
-        p.policyNote && /* @__PURE__ */ e("p", { className: "cj-note cj-warn", children: Se(p.policyNote) })
+        d.policyNote && /* @__PURE__ */ e("p", { className: "cj-note cj-warn", children: Se(d.policyNote) })
       ] })
     ] }) : l ? /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
       /* @__PURE__ */ e("p", { className: "cj-note", children: "No problem. To install it later, run:" }),
@@ -1100,7 +1100,7 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
           "Yes, replace it"
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => {
-          j(!1), d(!0);
+          j(!1), u(!0);
         }, children: "No, keep the installed one" })
       ] })
     ] }) : /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
@@ -1121,7 +1121,7 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
           w === "install" && /* @__PURE__ */ e(E, {}),
           "Yes, install it"
         ] }),
-        /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => d(!0), children: "Not now" })
+        /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => u(!0), children: "Not now" })
       ] })
     ] }),
     y && /* @__PURE__ */ a("div", { role: "alert", className: "cj-error cj-stack cj-tight", children: [
@@ -1133,7 +1133,7 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
 }
 const Et = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
 function zt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, busyKey: l = null }) {
-  const [d, o] = f(""), [j, p] = f("");
+  const [u, o] = f(""), [j, d] = f("");
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Build plan", children: [
     /* @__PURE__ */ a("h3", { children: [
       n.displayName,
@@ -1205,7 +1205,7 @@ function zt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, bus
         " already exists. Pick a new name, or make a new version of it."
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-row", children: [
-        /* @__PURE__ */ e("input", { type: "text", "aria-label": "New app name", value: j, onChange: (h) => p(h.target.value), placeholder: "new-app-name" }),
+        /* @__PURE__ */ e("input", { type: "text", "aria-label": "New app name", value: j, onChange: (h) => d(h.target.value), placeholder: "new-app-name" }),
         /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", disabled: !j || r, "aria-busy": l === "rename", onClick: () => t({ rename: j }), children: [
           l === "rename" && /* @__PURE__ */ e(E, {}),
           "Use this name"
@@ -1220,9 +1220,9 @@ function zt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, bus
       "Approve plan"
     ] }) }),
     /* @__PURE__ */ a("div", { className: "cj-row", children: [
-      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Ask for plan changes", value: d, onChange: (h) => o(h.target.value), placeholder: "Ask for changes to the plan" }),
-      /* @__PURE__ */ a("button", { className: "cj-secondary cj-go cj-with-icon", disabled: !d.trim() || r, "aria-busy": l === "changes", onClick: () => {
-        c(d), o("");
+      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Ask for plan changes", value: u, onChange: (h) => o(h.target.value), placeholder: "Ask for changes to the plan" }),
+      /* @__PURE__ */ a("button", { className: "cj-secondary cj-go cj-with-icon", disabled: !u.trim() || r, "aria-busy": l === "changes", onClick: () => {
+        c(u), o("");
       }, children: [
         l === "changes" && /* @__PURE__ */ e(E, {}),
         "Ask for changes"
@@ -1251,7 +1251,7 @@ function Ue({ r: n }) {
   ] });
 }
 function Ut({ rows: n }) {
-  const [t, c] = f(!1), i = n.filter((o) => o.result !== "not applicable").sort((o, j) => (Me[o.result] ?? 5) - (Me[j.result] ?? 5)), r = n.filter((o) => o.result === "not applicable"), l = i.filter((o) => o.result === "pass").length, d = t ? i : i.slice(0, O);
+  const [t, c] = f(!1), i = n.filter((o) => o.result !== "not applicable").sort((o, j) => (Me[o.result] ?? 5) - (Me[j.result] ?? 5)), r = n.filter((o) => o.result === "not applicable"), l = i.filter((o) => o.result === "pass").length, u = t ? i : i.slice(0, O);
   return /* @__PURE__ */ a("section", { className: "cj-stack cj-tight", "aria-label": "Checks against the Pact", children: [
     /* @__PURE__ */ a("strong", { children: [
       "Checks against ",
@@ -1262,7 +1262,7 @@ function Ut({ rows: n }) {
       i.length,
       " passed"
     ] }),
-    /* @__PURE__ */ e("ul", { className: "cj-rules", children: d.map((o) => /* @__PURE__ */ e(Ue, { r: o }, o.id)) }),
+    /* @__PURE__ */ e("ul", { className: "cj-rules", children: u.map((o) => /* @__PURE__ */ e(Ue, { r: o }, o.id)) }),
     i.length > O && /* @__PURE__ */ e("button", { className: "cj-link", onClick: () => c((o) => !o), children: t ? "Show less" : `View ${i.length - O} more` }),
     r.length > 0 && /* @__PURE__ */ a("details", { children: [
       /* @__PURE__ */ a("summary", { className: "cj-muted", children: [
@@ -1282,10 +1282,10 @@ function Bt({ section: n }) {
   const [t, c] = f(!1), i = n.split(`
 `), r = i.findIndex((j) => Ie.test(j));
   if (r < 0) return /* @__PURE__ */ e(re, { content: n });
-  const l = i.slice(r).filter((j) => Ie.test(j)), d = i.slice(0, r).join(`
+  const l = i.slice(r).filter((j) => Ie.test(j)), u = i.slice(0, r).join(`
 `), o = t ? l : l.slice(0, O);
   return /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
-    /* @__PURE__ */ e(re, { content: `${d}
+    /* @__PURE__ */ e(re, { content: `${u}
 
 ${o.join(`
 `)}` }),
@@ -1333,7 +1333,7 @@ function Dt({ build: n }) {
 }
 const Rt = 2e3;
 function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
-  const [i, r] = f(null), [l, d] = f(null), [o, j] = f(null), [p, h] = f(null), g = p !== null, y = Z(null), v = se(async () => {
+  const [i, r] = f(null), [l, u] = f(null), [o, j] = f(null), [d, h] = f(null), g = d !== null, y = Z(null), v = se(async () => {
     const N = await k.get(`/builds/${n}`);
     return r(N), N;
   }, [n]);
@@ -1344,7 +1344,7 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
         const M = await v();
         N && M.build.status === "running" ? y.current = setTimeout(B, c) : N && t();
       } catch {
-        N && d("Could not load this build.");
+        N && u("Could not load this build.");
       }
     }
     return B(), () => {
@@ -1352,7 +1352,7 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
     };
   }, [v, c, t]);
   async function w(N, B = {}, M = N) {
-    h(M), d(null);
+    h(M), u(null);
     try {
       await k.post(N, B), j(null), (await v()).build.status === "running" && (y.current = setTimeout(function m() {
         v().then((S) => {
@@ -1360,54 +1360,54 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
         });
       }, c));
     } catch (s) {
-      s instanceof F && s.code === "name_exists" ? j({ choices: s.body.choices ?? [] }) : d(s instanceof Error ? s.message : "Something went wrong.");
+      s instanceof F && s.code === "name_exists" ? j({ choices: s.body.choices ?? [] }) : u(s instanceof Error ? s.message : "Something went wrong.");
     } finally {
       h(null);
     }
   }
   if (!i) return /* @__PURE__ */ e("section", { className: "cj-main cj-panel", children: l ?? "Loading the build…" });
-  const u = i.build, x = u.stage === "plan" && u.status === "waiting_user", C = (u.status === "passed" || u.status === "installed") && u.stage !== "plan", I = u.status === "running" && !i.findings;
+  const p = i.build, x = p.stage === "plan" && p.status === "waiting_user", C = (p.status === "passed" || p.status === "installed") && p.stage !== "plan", I = p.status === "running" && !i.findings;
   return /* @__PURE__ */ a(D, { children: [
     /* @__PURE__ */ a("div", { className: "cj-main cj-stack", "aria-label": "Current build", children: [
       /* @__PURE__ */ a("div", { className: "cj-panel cj-stack cj-fixed", children: [
         /* @__PURE__ */ a("div", { className: "cj-row", style: { justifyContent: "space-between" }, children: [
-          /* @__PURE__ */ e("strong", { children: u.appName ?? "New app" }),
+          /* @__PURE__ */ e("strong", { children: p.appName ?? "New app" }),
           /* @__PURE__ */ a("div", { className: "cj-row", children: [
-            (u.status === "running" || u.status === "waiting_user") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-cancel cj-with-icon", disabled: g, "aria-busy": p === "cancel", onClick: () => w(`/builds/${u.id}/cancel`, {}, "cancel"), children: [
-              p === "cancel" && /* @__PURE__ */ e(E, {}),
+            (p.status === "running" || p.status === "waiting_user") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-cancel cj-with-icon", disabled: g, "aria-busy": d === "cancel", onClick: () => w(`/builds/${p.id}/cancel`, {}, "cancel"), children: [
+              d === "cancel" && /* @__PURE__ */ e(E, {}),
               "Cancel build"
             ] }),
-            u.status === "failed" && (u.failure ?? "").includes("did not finish") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", disabled: g, "aria-busy": p === "retry", onClick: () => w(`/builds/${u.id}/retry`, {}, "retry"), children: [
-              p === "retry" && /* @__PURE__ */ e(E, {}),
+            p.status === "failed" && (p.failure ?? "").includes("did not finish") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", disabled: g, "aria-busy": d === "retry", onClick: () => w(`/builds/${p.id}/retry`, {}, "retry"), children: [
+              d === "retry" && /* @__PURE__ */ e(E, {}),
               "Try again"
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ e(Dt, { build: u }),
-        u.failure && /* @__PURE__ */ a("p", { className: "cj-error", children: [
+        /* @__PURE__ */ e(Dt, { build: p }),
+        p.failure && /* @__PURE__ */ a("p", { className: "cj-error", children: [
           "Stopped: ",
-          u.failure
+          p.failure
         ] }),
-        u.status === "cancelled" && /* @__PURE__ */ e("p", { className: "cj-muted", children: "Cancelled. Files were kept; nothing was installed." }),
+        p.status === "cancelled" && /* @__PURE__ */ e("p", { className: "cj-muted", children: "Cancelled. Files were kept; nothing was installed." }),
         l && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: l })
       ] }),
-      x && u.plan && /* @__PURE__ */ e(
+      x && p.plan && /* @__PURE__ */ e(
         zt,
         {
-          plan: u.plan,
+          plan: p.plan,
           busy: g,
-          busyKey: p,
+          busyKey: d,
           nameClash: o,
-          onApprove: (N) => w(`/builds/${u.id}/approve`, N ?? {}, N != null && N.rename ? "rename" : N != null && N.asNewVersion ? "newVersion" : "approve"),
-          onAskChanges: (N) => w(`/builds/${u.id}/messages`, { text: N }, "changes")
+          onApprove: (N) => w(`/builds/${p.id}/approve`, N ?? {}, N != null && N.rename ? "rename" : N != null && N.asNewVersion ? "newVersion" : "approve"),
+          onAskChanges: (N) => w(`/builds/${p.id}/messages`, { text: N }, "changes")
         }
       ),
-      x && u.planErrors && u.planErrors.length > 0 && /* @__PURE__ */ a("section", { className: "cj-panel cj-error", children: [
+      x && p.planErrors && p.planErrors.length > 0 && /* @__PURE__ */ a("section", { className: "cj-panel cj-error", children: [
         "The plan did not match the schema: ",
-        u.planErrors.join("; ")
+        p.planErrors.join("; ")
       ] }),
       I && /* @__PURE__ */ e("p", { className: "cj-panel cj-muted", children: "Working on it. The chat on the right shows each step." }),
-      C && /* @__PURE__ */ e(kt, { build: u, permissions: i.permissions ?? {}, pageRoute: i.pageRoute, onChanged: () => {
+      C && /* @__PURE__ */ e(kt, { build: p, permissions: i.permissions ?? {}, pageRoute: i.pageRoute, onChanged: () => {
         v(), t();
       } }),
       i.findings && !x && (!C || i.findings.findings.length > 0) && /* @__PURE__ */ e(Nt, { findings: i.findings.findings, round: i.findings.round }),
@@ -1416,24 +1416,24 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
     /* @__PURE__ */ e(
       wt,
       {
-        buildId: u.id,
-        slotKey: u.slotKey,
-        version: u.updatedAt,
+        buildId: p.id,
+        slotKey: p.slotKey,
+        version: p.updatedAt,
         canReply: x,
-        questions: u.questions,
-        model: u.model,
-        busy: u.status === "running",
-        onReply: (N) => w(`/builds/${u.id}/messages`, { text: N })
+        questions: p.questions,
+        model: p.model,
+        busy: p.status === "running",
+        onReply: (N) => w(`/builds/${p.id}/messages`, { text: N })
       }
     )
   ] });
 }
 function Vt({ build: n, installed: t, onClose: c, onDone: i }) {
-  const r = le(), [l, d] = f(!1), [o, j] = f(!1), [p, h] = f(null), [g, y] = f(null);
-  async function v(w, u = {}) {
+  const r = le(), [l, u] = f(!1), [o, j] = f(!1), [d, h] = f(null), [g, y] = f(null);
+  async function v(w, p = {}) {
     j(!0), y(null);
     try {
-      const x = await k.post(w, u);
+      const x = await k.post(w, p);
       x.handOff ? h(x.handOff) : i();
     } catch (x) {
       y(x instanceof F ? { text: x.message, commands: x.body.commands } : { text: "Something went wrong." });
@@ -1446,10 +1446,10 @@ function Vt({ build: n, installed: t, onClose: c, onDone: i }) {
       /* @__PURE__ */ e(z, { name: "uninstall" }),
       /* @__PURE__ */ e("span", { className: "cj-dialog-app", children: n.appName })
     ] }),
-    p ? /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
+    d ? /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", children: [
       /* @__PURE__ */ e("p", { className: "cj-note", children: "Only you, the owner, can uninstall apps in Crew. Do this, then press Done:" }),
-      /* @__PURE__ */ e("ol", { className: "cj-steps", children: p.steps.map((w, u) => /* @__PURE__ */ e("li", { children: w }, u)) }),
-      /* @__PURE__ */ e("pre", { children: p.commands.join(`
+      /* @__PURE__ */ e("ol", { className: "cj-steps", children: d.steps.map((w, p) => /* @__PURE__ */ e("li", { children: w }, p)) }),
+      /* @__PURE__ */ e("pre", { children: d.commands.join(`
 `) }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => r("/apps/library"), children: "Open Apps → Library" }),
@@ -1466,7 +1466,7 @@ function Vt({ build: n, installed: t, onClose: c, onDone: i }) {
         l ? /* @__PURE__ */ e("dd", { className: "cj-warn", children: "Deleted. This cannot be undone." }) : /* @__PURE__ */ e("dd", { children: "Kept, with the build report" })
       ] }),
       /* @__PURE__ */ a("label", { className: "cj-row cj-small", children: [
-        /* @__PURE__ */ e("input", { type: "checkbox", checked: l, onChange: (w) => d(w.target.checked) }),
+        /* @__PURE__ */ e("input", { type: "checkbox", checked: l, onChange: (w) => u(w.target.checked) }),
         "Also delete the source"
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
@@ -1498,21 +1498,21 @@ function Fe(n, t) {
   return c.split("/").pop() === i ? c : `${c}/${i}`;
 }
 function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
-  const [r, l] = f(null), [d, o] = f(""), [j, p] = f(null), [h, g] = f([]), [y, v] = f(!1), [w, u] = f(null), [x, C] = f(!1);
+  const [r, l] = f(null), [u, o] = f(""), [j, d] = f(null), [h, g] = f([]), [y, v] = f(!1), [w, p] = f(null), [x, C] = f(!1);
   async function I(s) {
     if (r) {
-      p(null), u(null), C(!0);
+      d(null), p(null), C(!0);
       try {
         if (r.kind === "change") {
-          const m = await k.post(`/builds/${r.build.id}/change`, { description: d });
+          const m = await k.post(`/builds/${r.build.id}/change`, { description: u });
           t(m.build.id);
         } else if (r.kind === "copy") {
-          const m = await k.post(`/builds/${r.build.id}/copy`, { target: s ?? Fe(d, r.build) });
-          p(`Copied to ${m.copiedTo}`);
+          const m = await k.post(`/builds/${r.build.id}/copy`, { target: s ?? Fe(u, r.build) });
+          d(`Copied to ${m.copiedTo}`);
         }
         l(null), o(""), c();
       } catch (m) {
-        m instanceof F && m.code === "target_exists" && typeof m.body.suggestion == "string" && u(m.body.suggestion), p(m instanceof F ? m.message : "Something went wrong.");
+        m instanceof F && m.code === "target_exists" && typeof m.body.suggestion == "string" && p(m.body.suggestion), d(m instanceof F ? m.message : "Something went wrong.");
       } finally {
         C(!1);
       }
@@ -1523,25 +1523,25 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
     });
   }, [r, h.length]);
   async function N() {
-    v(!0), p(null);
+    v(!0), d(null);
     try {
       let s = await k.post("/folders/pick");
       for (let m = 0; s.pending && m < Lt; m++)
         await new Promise((S) => setTimeout(S, Kt)), s = await k.get("/folders/pick");
-      s.path ? o(s.path) : s.unsupported && p("This computer has no folder dialog Conjure can open. Pick a place below or type a path.");
+      s.path ? o(s.path) : s.unsupported && d("This computer has no folder dialog Conjure can open. Pick a place below or type a path.");
     } catch (s) {
-      p(s instanceof F ? s.message : "Could not open the folder dialog.");
+      d(s instanceof F ? s.message : "Could not open the folder dialog.");
     } finally {
       v(!1);
     }
   }
   async function B() {
     if (r) {
-      p(null), C(!0);
+      d(null), C(!0);
       try {
         await k.post(`/builds/${r.build.id}/delete`), l(null), c();
       } catch (s) {
-        p(s instanceof F ? s.message : "Something went wrong.");
+        d(s instanceof F ? s.message : "Something went wrong.");
       } finally {
         C(!1);
       }
@@ -1604,15 +1604,15 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
           " ",
           y ? "Waiting for you…" : "Choose folder…"
         ] }),
-        h.map((s) => /* @__PURE__ */ e("button", { className: "cj-chip", "aria-pressed": d === s.path, onClick: () => o(s.path), children: s.label }, s.path))
+        h.map((s) => /* @__PURE__ */ e("button", { className: "cj-chip", "aria-pressed": u === s.path, onClick: () => o(s.path), children: s.label }, s.path))
       ] }),
-      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Folder to copy to", placeholder: "Or type a folder path", value: d, onChange: (s) => o(s.target.value) }),
-      d.trim() && /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
+      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Folder to copy to", placeholder: "Or type a folder path", value: u, onChange: (s) => o(s.target.value) }),
+      u.trim() && /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
         /* @__PURE__ */ e("dt", { children: "To" }),
-        /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: Fe(d, r.build) }) })
+        /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: Fe(u, r.build) }) })
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
-        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !d.trim() || x, "aria-busy": x, onClick: () => I(), children: [
+        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !u.trim() || x, "aria-busy": x, onClick: () => I(), children: [
           x && /* @__PURE__ */ e(E, {}),
           "Copy"
         ] }),
@@ -1631,9 +1631,9 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
         /* @__PURE__ */ e("span", { className: "cj-dialog-app", children: r.build.appName })
       ] }),
       /* @__PURE__ */ e("p", { className: "cj-note", children: "Say what should change. You see a new plan before anything is written." }),
-      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Describe the change", placeholder: "What should change?", value: d, onChange: (s) => o(s.target.value) }),
+      /* @__PURE__ */ e("input", { type: "text", "aria-label": "Describe the change", placeholder: "What should change?", value: u, onChange: (s) => o(s.target.value) }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
-        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !d.trim() || x, "aria-busy": x, onClick: () => I(), children: [
+        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !u.trim() || x, "aria-busy": x, onClick: () => I(), children: [
           x && /* @__PURE__ */ e(E, {}),
           "Plan the change"
         ] }),

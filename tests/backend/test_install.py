@@ -1,8 +1,10 @@
 """Install (task 16) and uninstall (task 18) with a scripted Crew CLI."""
 
+import json
 from pathlib import Path
 
 from agent_sim import settle
+from test_change import change_script
 from test_generate_loop import GENERATED, plan_and_approve, scaffold, setup
 
 OWNER = "gateway refused: The gateway could not verify this process as the local owner."
@@ -21,13 +23,14 @@ class Crew:
 
     def __init__(self, owner_only=False, enable_fails=False, preinstalled=None, needs_trust=False):
         self.apps = dict(preinstalled or {})
+        self.versions = {}
         self.owner_only = owner_only
         self.enable_fails = enable_fails
         self.needs_trust = needs_trust
 
     def script(self):
         def lst(argv):
-            rows = "".join(f"{n:20} 0.1.0 {s:9} X\n" for n, s in self.apps.items())
+            rows = "".join(f"{n:20} {self.versions.get(n, '0.1.0')} {s:9} X\n" for n, s in self.apps.items())
             return 0, "NAME VERSION STATUS DISPLAY\n" + rows, ""
 
         def guarded(fn):
@@ -37,6 +40,11 @@ class Crew:
 
         def install(argv):
             self.apps[Path(argv[3]).name] = "disabled"
+            self.versions[Path(argv[3]).name] = json.loads((Path(argv[3]) / "app.json").read_text())["version"]
+            return 0, "", ""
+
+        def update(argv):
+            self.versions[argv[3]] = json.loads((Path(argv[5]) / "app.json").read_text())["version"]
             return 0, "", ""
 
         def enable(argv):
@@ -51,7 +59,8 @@ class Crew:
             self.apps.pop(argv[3], None)
             return 0, "", ""
 
-        return {"init": scaffold, "list": lst, "install": guarded(install), "enable": guarded(enable), "uninstall": guarded(uninstall)}
+        return {"init": scaffold, "list": lst, "install": guarded(install), "enable": guarded(enable),
+                "uninstall": guarded(uninstall), "update": guarded(update)}
 
 
 async def passed(make_client, tmp_path, crew):
@@ -218,3 +227,49 @@ def test_short_error_drops_crew_noise():
     msg = short_error(TRUST)
     assert msg.startswith("gateway refused: blocked by execution policy")
     assert "Cannot restrict" not in msg and "WARNING" not in msg
+
+
+async def installed_then_changed(make_client, tmp_path, crew):
+    """Build and install an app, then change it from the Crypt; return the passed change build."""
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, change_script("patch"), cli_script=crew.script())
+    bid, _ = await plan_and_approve(c)
+    await settle(c, bid, until=("passed", "failed"))
+    assert (await c.post(f"/api/builds/{bid}/install")).status == 200
+    r = await c.post(f"/api/builds/{bid}/change", {"description": "Add a weekend digest"})
+    ch = (await r.json())["build"]["id"]
+    await settle(c, ch)
+    await c.post(f"/api/builds/{ch}/approve")
+    view = await settle(c, ch, until=("passed", "failed"))
+    assert view["build"]["status"] == "passed"
+    return c, cli, ch
+
+
+async def test_changed_app_is_updated_in_place_not_reinstalled(make_client, tmp_path):
+    # Requirement 11.10: like Library → Sync, never uninstall first.
+    crew = Crew()
+    c, cli, ch = await installed_then_changed(make_client, tmp_path, crew)
+    before = len(cli.calls)
+    r = await c.post(f"/api/builds/{ch}/install")
+    body = await r.json()
+    assert r.status == 200 and body["build"]["status"] == "installed"
+    verbs = [x[1] for x in cli.calls[before:]]
+    assert "update" in verbs and "uninstall" not in verbs and "install" not in verbs
+    assert crew.versions["night-watch"] == "0.1.1" and crew.apps["night-watch"] == "enabled"
+
+
+async def test_refused_update_shows_the_sync_step_and_done_waits_for_the_new_version(make_client, tmp_path):
+    crew = Crew()
+    c, cli, ch = await installed_then_changed(make_client, tmp_path, crew)
+    crew.owner_only = True
+    r = await c.post(f"/api/builds/{ch}/install")
+    hand = (await r.json())["handOff"]
+    assert hand["sync"] and hand["appStoreRoute"] == "/apps/library"
+    assert any("Sync" in s for s in hand["steps"])
+    assert hand["commands"][0].startswith("kirocrew app update night-watch --source ")
+    assert crew.apps["night-watch"] == "enabled"  # nothing was uninstalled
+    # The app is still enabled at the old version, so Done must not pass yet.
+    r = await c.post(f"/api/builds/{ch}/install/confirm")
+    assert r.status == 409 and (await r.json())["code"] == "not_updated"
+    crew.versions["night-watch"] = "0.1.1"  # the owner pressed Sync
+    r = await c.post(f"/api/builds/{ch}/install/confirm")
+    assert r.status == 200 and (await r.json())["build"]["status"] == "installed"

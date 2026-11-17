@@ -47,4 +47,22 @@ describe('saved hand-off', () => {
     expect(screen.getByRole('button', { name: 'Open Apps → Library' })).toBeInTheDocument()
     expect(screen.getByText('agent.apps_allow_third_party').tagName).toBe('CODE')
   })
+
+  it('a changed app asks for Sync in the Library, not a reinstall', async () => {
+    const { render, screen } = await import('@testing-library/react')
+    const { InstallPanel } = await import('./InstallPanel')
+    const build = {
+      id: 'b-2', appName: 'night-watch', status: 'passed', stage: 'report', kind: 'change', sourcePath: '/x/night-watch',
+      handOff: {
+        mode: 'manual', verb: 'install', sync: true, sourcePath: '/x/night-watch', appStoreRoute: '/apps/library',
+        steps: ['Open Apps → Library and find night-watch.', 'Press Sync on it.'],
+        commands: ['kirocrew app update night-watch --source /x/night-watch'],
+      },
+    } as never
+    render(<InstallPanel build={build} permissions={{}} onChanged={() => undefined} />)
+    expect(screen.getByText(/Sync it in the Library/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open Apps → Library' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy path and open the App Store' })).toBeNull()
+    expect(screen.queryByText('Path')).toBeNull()
+  })
 })

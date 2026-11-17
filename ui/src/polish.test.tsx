@@ -15,7 +15,7 @@ describe('Kitchen polish', () => {
   it('clicking a picked spell again, or clearing its text, undoes it', async () => {
     mockFetch(BASE_ROUTES)
     render(<BuilderPage />)
-    const chip = await screen.findByText('Graveyard Shift')
+    const chip = await screen.findByText('Broken Vows')
     fireEvent.click(chip)
     expect(screen.getByRole('textbox')).not.toHaveValue('')
     fireEvent.click(chip)

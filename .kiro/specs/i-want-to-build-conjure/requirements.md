@@ -206,6 +206,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 7. WHEN the user says no THE SYSTEM SHALL show copy-paste commands for install, enable and dev mode.
 8. THE SYSTEM SHALL NOT disable, uninstall or modify any installed app other than the one being built, except through Banish (requirement 17).
 9. WHEN install works but Crew refuses to enable the app until the owner trusts it, THE SYSTEM SHALL keep the app installed, show the trust-and-enable step with a button to Apps → Library, and confirm with Done. Error messages SHALL show Crew's refusal line, not its warnings and log lines. Any owner hand-off SHALL be saved on the build, so leaving the page to enable the app and coming back shows the same steps, and the terminal commands SHALL say that Crew refuses `kirocrew app enable` for an untrusted app and name `agent.apps_allow_third_party`.
+10. WHEN a change build (requirement 12) passes and its app is already installed THE SYSTEM SHALL update the installed app in place with `kirocrew app update <name> --source <source>`, the same as the Sync button in Apps → Library, and SHALL NOT uninstall it first. WHEN Crew refuses because only the owner may do this, ONE button SHALL open Apps → Library with the step "press Sync", and Done SHALL confirm only once `kirocrew app list` shows the app at the build's new version.
 ### 12. Change a generated app
 
 **User story:** As a user, I want to ask for changes after the first build, so that I can refine the app without starting over.
@@ -283,13 +284,13 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 ### 16. Spellbook
 
-Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar prompt vault, and the morning digest.
+Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar prompt vault, and the morning digest. On 2026-11-17 the owner replaced the vault and the digest with two simpler ideas, a page showing which program holds each local port and a chat promise tracker, and asked for branch cleanup to show first.
 
 **User story:** As a new user, I want ready-made app ideas, so that I can start a build in one click and see what Conjure can do.
 
 **Acceptance criteria:**
 
-1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells: `cobweb-sweeper`, `whisper-vault` and `graveyard-shift`.
+1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `cobweb-sweeper`, `haunted-ports` and `broken-vows`. Each spell's `order` field sets its place.
 2. EACH spell SHALL have a name, a one-line summary, a full description, and a set of ingredients.
 3. (Dropped with the cut to three spells: the spells no longer need to cover every Full ingredient.)
 4. WHEN the user picks a spell THE SYSTEM SHALL fill the incantation box and ingredients with the spell's values, and SHALL NOT start a build until the user clicks Plan.
@@ -356,7 +357,7 @@ The Skeleton Crew category asks for one lean code template shown through two dis
 
 **Acceptance criteria:**
 
-1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `graveyard-shift` (agent, cron, Command Bar row) and `whisper-vault` (UI page, Python backend, MCP server).
+1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `broken-vows` (agent, cron, Command Bar row) and `haunted-ports` (UI page, Python backend, MCP server).
 2. THIS spec SHALL NOT build the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.
 4. THE `.kiro/` directory SHALL be at the repo root and SHALL NOT be listed in `.gitignore`.

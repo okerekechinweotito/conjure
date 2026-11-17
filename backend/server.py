@@ -46,7 +46,8 @@ async def list_spells(request):
             spells.append(json.loads(p.read_text()))
         except ValueError:
             continue
-    spells.sort(key=lambda s: (not s.get("showcase"), s.get("name", "")))
+    # Each spell's "order" sets its place (requirement 16.1); showcase, then name, break ties.
+    spells.sort(key=lambda s: (s.get("order", 99), not s.get("showcase"), s.get("name", "")))
     return web.json_response({"spells": spells})
 
 

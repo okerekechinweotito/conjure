@@ -14,6 +14,7 @@ interface HandOff {
   steps: string[]
   commands: string[]
   enableOnly?: boolean // installed already; only the owner's trust-and-enable step is left
+  sync?: boolean // a changed app that is installed; only the owner's Sync in Apps → Library is left
   policyNote?: string // why `kirocrew app enable` is refused from a terminal, and the setting that lifts it
 }
 
@@ -114,16 +115,18 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
       ) : handOff ? (
         <div className="cj-stack cj-tight">
           <p className="cj-note">
-            {handOff.enableOnly
-              ? `${build.appName} is installed. Crew asks you, the owner, to trust a new app before it runs. Do this, then press Done:`
-              : `Only you, the owner, can ${handOff.verb} apps in Crew. Do this, then press Done:`}
+            {handOff.sync
+              ? `${build.appName} changed. Crew asks you, the owner, to Sync it in the Library. No uninstall is needed. Do this, then press Done:`
+              : handOff.enableOnly
+                ? `${build.appName} is installed. Crew asks you, the owner, to trust a new app before it runs. Do this, then press Done:`
+                : `Only you, the owner, can ${handOff.verb} apps in Crew. Do this, then press Done:`}
           </p>
           <ol className="cj-steps">
             {handOff.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ol>
-          {!handOff.enableOnly && (
+          {!handOff.enableOnly && !handOff.sync && (
             <dl className="cj-facts">
               <dt>Path</dt>
               <dd>
@@ -132,7 +135,7 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
             </dl>
           )}
           <div className="cj-actions">
-            {handOff.enableOnly ? (
+            {handOff.enableOnly || handOff.sync ? (
               <button className="cj-primary cj-small" onClick={() => navigate(handOff.appStoreRoute)}>
                 Open Apps → Library
               </button>

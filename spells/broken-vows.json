@@ -1,0 +1,18 @@
+{
+  "id": "broken-vows",
+  "order": 3,
+  "name": "Broken Vows",
+  "summary": "Promises your agents made in chat and never kept",
+  "description": "Build me a Kiro Crew app called Broken Vows. Its agent searches my chat sessions from the last 7 days for promises an agent made but did not keep, such as \"I'll add tests later\", \"we can fix that in a follow-up\" or \"I'll leave that for later\". It lists each promise with the chat it came from, and marks it kept when a later turn in that chat did the work. A Cmd+K command runs it on demand, and every Friday at 16:00 it runs on its own.",
+  "ingredients": [
+    "agent",
+    "skill",
+    "command",
+    "cron"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "lifecycle": "gateway"
+  },
+  "showcase": true
+}

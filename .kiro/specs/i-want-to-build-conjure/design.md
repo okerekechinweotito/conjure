@@ -283,7 +283,7 @@ The backend waits for the Conjurer through `chat_done` events, with a 15-minute 
 
 **Live updates.** The UI polls `GET /builds/<id>` every 2 seconds while a build is open and not finished. Polling is simpler than pushing custom events from a backend process and is enough for stage-level progress.
 
-**Crew CLI wrapper** (`crew_cli.py`). One function, `run(verb, *args)`, with an allow-list: `app init`, `app install`, `app enable`, `app info`, `app list`, `app uninstall`, `app dev`. Arguments are passed as a list (no shell), app names are checked against the kebab-case regex, paths must be inside `data/apps`. Timeouts: init 60 s, install 300 s, others 60 s. Every call is recorded in the build history.
+**Crew CLI wrapper** (`crew_cli.py`). One function, `run(verb, *args)`, with an allow-list: `app init`, `app install`, `app enable`, `app info`, `app list`, `app uninstall`, `app dev`, `app update` (a changed app, in place, like Library → Sync). Arguments are passed as a list (no shell), app names are checked against the kebab-case regex, paths must be inside `data/apps`. Timeouts: init 60 s, install and update 300 s, others 60 s. Every call is recorded in the build history.
 
 **Gateway wrapper** (`gateway.py`). Uses `CrewClient(app_name="conjure")`: `create_slot(name, agent="conjurer")`, `send_message`, `get_slot_history`, and a WebSocket subscription for `chat_done` / `chat_error` keyed by slot id.
 

@@ -1,5 +1,6 @@
 {
   "id": "cobweb-sweeper",
+  "order": 1,
   "name": "Cobweb Sweeper",
   "summary": "Find and clean up stale git branches in a repo you choose",
   "description": "Build me a Kiro Crew app that cleans up old git branches. In settings I enter a repository path. A Cmd+K command lists branches that are merged or have no commits in 90 days, and an agent suggests which to delete. It asks me before deleting anything. Install checks that git is installed.",

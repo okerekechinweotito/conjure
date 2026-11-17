@@ -13,8 +13,9 @@ import subprocess
 from pathlib import Path
 
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-TIMEOUTS = {"init": 60, "install": 300, "enable": 60, "info": 60, "list": 60, "uninstall": 120, "dev": 60}
+TIMEOUTS = {"init": 60, "install": 300, "enable": 60, "info": 60, "list": 60, "uninstall": 120, "dev": 60, "update": 300}
 INIT_FLAGS = {"--ui", "--backend", "--cron"}
+VERSION = re.compile(r"^v?\d+\.\d+\.\d+$")
 OWNER_REFUSAL = re.compile(r"could not verify this process as the local owner|local owner", re.I)
 # Crew blocks an untrusted third-party app from running until the owner trusts it in the dashboard.
 TRUST_REFUSAL = re.compile(r"third-party app execution is disabled|apps_trusted|trust this app", re.I)
@@ -89,6 +90,9 @@ class CrewCli:
             return ["app", "dev", self._name(args[0])]
         if verb == "install":
             return ["app", "install", self._path(args[0])]
+        if verb == "update":
+            # In place, like the Sync button in Apps → Library; the source must be one Conjure built.
+            return ["app", "update", self._name(args[0]), "--source", self._path(args[1])]
         if verb == "init":
             name, out_dir, flags = args[0], args[1], list(args[2] if len(args) > 2 else [])
             bad = [f for f in flags if f not in INIT_FLAGS]
@@ -132,4 +136,12 @@ class CrewCli:
             cols = line.split()
             if cols and cols[0] == name:
                 return cols[2] if len(cols) > 2 else "installed"
+        return None
+
+    def installed_version(self, list_output, name):
+        """The VERSION column of ``kirocrew app list`` for ``name``, or None when it is missing."""
+        for line in list_output.splitlines():
+            cols = line.split()
+            if len(cols) > 1 and cols[0] == name and VERSION.match(cols[1]):
+                return cols[1]
         return None

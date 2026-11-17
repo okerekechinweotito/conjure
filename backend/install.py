@@ -6,6 +6,9 @@ the CLI is refused ("owner_required"). Each action therefore:
   2. on owner_required, returns a manual hand-off (source path, App Store route,
      exact commands) and waits for the user to say "done";
   3. confirms the outcome with ``kirocrew app list`` before recording it.
+
+A changed app that is already installed is updated in place (``kirocrew app update``, the
+Library's Sync button), never uninstalled first.
 """
 
 import shutil
@@ -64,7 +67,9 @@ def wire(pipe):
         if state and not replace_existing and not own_reinstall:
             raise PipelineError(f"An app named {name} is already installed.", 409, "name_clash",
                                 installedStatus=state, permissions=declared_permissions(rec))
-        if state and (replace_existing or own_reinstall):
+        if state and own_reinstall:
+            return await _update(build_id)
+        if state and replace_existing:
             gone = await cli.run("uninstall", name)
             if not gone.ok:
                 return _hand_off(rec, "install", gone)
@@ -96,6 +101,26 @@ def wire(pipe):
                                 502, "enable_failed", commands=manual(rec, [], "install")["commands"])
         return await _confirm_installed(build_id)
 
+    async def _update(build_id):
+        """A changed app that is already installed: update it in place, like Library → Sync (requirement 11.10)."""
+        rec = pipe.store.get(build_id)
+        name, src = rec["appName"], rec["sourcePath"]
+        res = await cli.run("update", name, src)
+        if res.ok:
+            return await _confirm_installed(build_id)
+        if res.get("reason") not in ("owner_required", "trust_required"):
+            why = short_error(res.get("stderr") or res.get("stdout")) or res.get("reason")
+            raise PipelineError(f"kirocrew app update failed: {why}", 502, "update_failed",
+                                commands=[cli.manual_commands("update", name, src)])
+        hand = dict(manual(rec, [
+            f"Open Apps → Library and find {name}.",
+            "Press Sync on it. Crew reloads the app from its folder; no uninstall is needed.",
+            "Come back and press Done.",
+        ], "install"), sync=True, appStoreRoute=LIBRARY_ROUTE, commands=[cli.manual_commands("update", name, src)])
+        pipe.store.note(rec, "Crew needs the owner to Sync the changed app; showing the step", awaiting="install",
+                        handOff=hand)
+        return {"build": pipe.store.get(build_id), "handOff": hand}
+
     def _hand_off(rec, verb, res):
         rec = pipe.store.get(rec["id"])
         if res.get("reason") != "owner_required":
@@ -119,6 +144,13 @@ def wire(pipe):
         if state != "enabled":
             raise PipelineError(f"{rec['appName']} is not listed as enabled yet (status: {state or 'not installed'}).",
                                 409, "not_enabled", commands=manual(rec, [], "install")["commands"])
+        if rec.get("kind") == "change":
+            # A changed app is enabled before and after Sync, so "enabled" alone proves nothing.
+            want = _manifest(rec).get("version")
+            have = cli.installed_version(res["stdout"], rec["appName"])
+            if want and have and have.lstrip("v") != want:
+                raise PipelineError(f"{rec['appName']} is still at {have}; this build is {want}. Press Sync in Apps → Library, then Done.",
+                                    409, "not_updated", commands=[cli.manual_commands("update", rec["appName"], rec["sourcePath"])])
         pipe.store.note(rec, "Installed and enabled", stage="install", status="installed", installed=True, awaiting=None,
                         handOff=None)
         return {"build": pipe.store.get(build_id), "pageRoute": page_route(rec)}
