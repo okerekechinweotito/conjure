@@ -46,6 +46,12 @@ class Gateway:
             await self._session.close()
 
     def _secret(self):
+        # Crew now keeps each app's secret where no sandbox can read it and hands it to the
+        # backend only as KIROCREW_PROXY_SECRET; the same secret is the X-App-Secret for the
+        # token exchange. Older Crew versions left it in <app>/.app_secret instead.
+        env = os.environ.get("KIROCREW_PROXY_SECRET", "").strip()
+        if env:
+            return env
         f = self.app_root / ".app_secret"
         return f.read_text().strip() if f.exists() else ""
 
@@ -54,8 +60,12 @@ class Gateway:
             return self._token
         if not self.origin:
             raise GatewayError("Crew gateway is not reachable: no KIROCREW_GATEWAY_ORIGIN", code="no_gateway")
+        secret = self._secret()
+        if not secret:
+            raise GatewayError("Crew gave Conjure no app secret (no KIROCREW_PROXY_SECRET). "
+                               "Turn Conjure off and on in Apps → Library, then try again.", code="no_secret")
         s = await self._http()
-        async with s.post(f"{self.origin}/api/apps/{self.app_name}/token", headers={"X-App-Secret": self._secret()}) as r:
+        async with s.post(f"{self.origin}/api/apps/{self.app_name}/token", headers={"X-App-Secret": secret}) as r:
             try:
                 data = json.loads(await r.text() or "{}")
             except ValueError:

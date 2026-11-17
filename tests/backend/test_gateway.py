@@ -1,8 +1,15 @@
 """The gateway wrapper sends the app token the way Crew reads it (spike finding)."""
 
 from aiohttp import web
+import pytest
 
 from backend.gateway import Gateway, GatewayError
+
+
+@pytest.fixture(autouse=True)
+def proxy_secret(monkeypatch):
+    # Crew hands every app backend its secret in this variable; tests that need another value override it.
+    monkeypatch.setenv("KIROCREW_PROXY_SECRET", "s3cret")
 
 
 seen_bodies = []
@@ -32,7 +39,8 @@ async def fake_crew(aiohttp_server, seen):
     return await aiohttp_server(app)
 
 
-async def test_token_goes_in_query_not_header(aiohttp_server, tmp_path):
+async def test_token_goes_in_query_not_header(aiohttp_server, tmp_path, monkeypatch):
+    monkeypatch.delenv("KIROCREW_PROXY_SECRET", raising=False)
     seen = []
     server = await fake_crew(aiohttp_server, seen)
     (tmp_path / ".app_secret").write_text("s3cret\n")
@@ -97,5 +105,28 @@ async def test_empty_and_streamed_replies_are_not_errors(aiohttp_server, tmp_pat
     try:
         assert await gw.send("s", "hi") == {}
         assert (await gw.history("s"))["text"].startswith("data: hello")
+    finally:
+        await gw.close()
+
+
+async def test_secret_comes_from_the_env_crew_hands_the_backend(aiohttp_server, tmp_path, monkeypatch):
+    # Crew no longer writes <app>/.app_secret; the backend gets the secret only as KIROCREW_PROXY_SECRET.
+    monkeypatch.setenv("KIROCREW_PROXY_SECRET", "from-env")
+    seen = []
+    server = await fake_crew(aiohttp_server, seen)
+    gw = Gateway(origin=str(server.make_url("")), app_root=tmp_path)
+    await gw.create_slot("conjure-b-2", "conjurer", "t")
+    await gw.close()
+    assert seen[0] == ("token", "from-env")
+
+
+async def test_no_secret_is_a_clear_error_not_an_empty_header(tmp_path, monkeypatch):
+    monkeypatch.delenv("KIROCREW_PROXY_SECRET", raising=False)
+    gw = Gateway(origin="http://127.0.0.1:9", app_root=tmp_path)
+    try:
+        await gw.token()
+        raise AssertionError("expected GatewayError")
+    except GatewayError as e:
+        assert e.code == "no_secret" and "KIROCREW_PROXY_SECRET" in str(e)
     finally:
         await gw.close()

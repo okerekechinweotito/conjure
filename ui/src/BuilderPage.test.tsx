@@ -11,7 +11,7 @@ describe('BuilderPage', () => {
   it('a spell fills the form, and plans on every OS with no Runs on choice', async () => {
     const calls = mockFetch({ ...BASE_ROUTES, 'POST /builds': { build: { id: 'b-1', status: 'running' } } })
     render(<BuilderPage />)
-    fireEvent.click(await screen.findByText('Broken Vows'))
+    fireEvent.click(await screen.findByText('Epitaph'))
     expect(screen.getByRole('textbox')).toHaveValue('Every weekday at 7:00, an agent writes a digest.')
     fireEvent.click(screen.getByRole('button', { name: 'Edit parts' }))
     expect(screen.queryByRole('checkbox', { name: 'Windows' })).toBeNull()
@@ -22,7 +22,7 @@ describe('BuilderPage', () => {
     const body = calls.find((c) => c.method === 'POST')!.body as { selections: { ingredients: string[]; os: string[] }; spellId: string }
     expect(body.selections.ingredients).toEqual(['agent'])
     expect(body.selections.os).toEqual(['macos', 'linux', 'windows'])
-    expect(body.spellId).toBe('broken-vows')
+    expect(body.spellId).toBe('epitaph')
   })
 
   it('reopens the build you had open after you leave and come back', async () => {

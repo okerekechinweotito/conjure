@@ -32,7 +32,7 @@ export const INGREDIENTS = [
 
 export const SPELLS = [
   {
-    id: 'broken-vows', name: 'Broken Vows', summary: 'Promises agents never kept', showcase: true,
+    id: 'epitaph', name: 'Epitaph', summary: 'Writes your commit message', showcase: true,
     description: 'Every weekday at 7:00, an agent writes a digest.', ingredients: ['agent', 'cron'],
     options: { backendRuntime: 'python', os: ['macos', 'linux'] },
   },

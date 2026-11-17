@@ -284,13 +284,13 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 
 ### 16. Spellbook
 
-Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar prompt vault, and the morning digest. On 2026-11-17 the owner replaced the vault and the digest with two simpler ideas, a page showing which program holds each local port and a chat promise tracker, and asked for branch cleanup to show first.
+Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sidebar prompt vault, and the morning digest. On 2026-11-17 the owner replaced the vault and the digest with two simpler ideas, a page showing which program holds each local port and a commit message writer, and asked for branch cleanup to show first.
 
 **User story:** As a new user, I want ready-made app ideas, so that I can start a build in one click and see what Conjure can do.
 
 **Acceptance criteria:**
 
-1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `cobweb-sweeper`, `haunted-ports` and `broken-vows`. Each spell's `order` field sets its place.
+1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `cobweb-sweeper`, `haunted-ports` and `epitaph`. Each spell's `order` field sets its place.
 2. EACH spell SHALL have a name, a one-line summary, a full description, and a set of ingredients.
 3. (Dropped with the cut to three spells: the spells no longer need to cover every Full ingredient.)
 4. WHEN the user picks a spell THE SYSTEM SHALL fill the incantation box and ingredients with the spell's values, and SHALL NOT start a build until the user clicks Plan.
@@ -357,7 +357,7 @@ The Skeleton Crew category asks for one lean code template shown through two dis
 
 **Acceptance criteria:**
 
-1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `broken-vows` (agent, cron, Command Bar row) and `haunted-ports` (UI page, Python backend, MCP server).
+1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `epitaph` (agent, skill, Command Bar row) and `haunted-ports` (UI page, Python backend, MCP server).
 2. THIS spec SHALL NOT build the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.
 4. THE `.kiro/` directory SHALL be at the repo root and SHALL NOT be listed in `.gitignore`.

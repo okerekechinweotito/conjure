@@ -1,0 +1,17 @@
+{
+  "id": "epitaph",
+  "order": 3,
+  "name": "Epitaph",
+  "summary": "A Cmd+K row that writes the commit message for your staged changes",
+  "description": "Build me a Kiro Crew app called Epitaph. A Cmd+K command opens a chat where its agent reads the staged changes in my project with git diff --cached and writes one commit message: a short subject line under 72 characters and a few lines of body. It only writes the message for me to copy; it never commits or changes files. If nothing is staged, it says so.",
+  "ingredients": [
+    "agent",
+    "skill",
+    "command"
+  ],
+  "options": {
+    "backendRuntime": "python",
+    "lifecycle": "gateway"
+  },
+  "showcase": true
+}
