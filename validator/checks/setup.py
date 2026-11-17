@@ -5,7 +5,7 @@ import re
 from ..pact import check
 
 SCRIPT_KEYS = ("onInstall", "onUninstall", "onUpdate", "onEnable", "onDisable")
-COMMAND = re.compile(r"^[A-Za-z0-9_.+-]+$")
+COMMAND = re.compile(r"^[A-Za-z0-9_.+-]+\Z")
 
 
 @check("SETUP-001", "SETUP-003")

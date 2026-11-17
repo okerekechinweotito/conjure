@@ -4,8 +4,8 @@ import re
 
 from ..pact import check
 
-KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+SEMVER = re.compile(r"^\d+\.\d+\.\d+\Z")
 REQUIRED = ("name", "version", "displayName", "description")
 
 

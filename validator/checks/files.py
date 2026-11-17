@@ -1,7 +1,7 @@
 """DOC-*, SEC-*: README, secrets and placeholders.
 
-A file may opt out of one rule with a line containing ``inquisitor-ignore: <RULE>``
-(used by the files that define these very patterns).
+A file may opt out of SEC-002 with a line containing ``inquisitor-ignore: SEC-002``. Only the
+validator's own pattern files may opt out of SEC-001: a generated app cannot hide a key that way.
 """
 
 import re
@@ -14,8 +14,10 @@ SECTIONS = ("what it does", "install", "use", "permissions")
 SECRET_PATTERNS = [
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"xox[baprs]-[0-9A-Za-z-]{10,}"),
-    re.compile(r"ghp_[A-Za-z0-9]{36}"),
-    re.compile(r"\bsk-[A-Za-z0-9]{32,}"),
+    re.compile(r"gh[pousr]_[A-Za-z0-9]{36}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{40,}"),
+    re.compile(r"\bsk-(?:[A-Za-z0-9]+-)*[A-Za-z0-9_-]{32,}"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}"),
     re.compile("-----BEGIN " + r"(RSA |EC |OPENSSH |DSA )?" + "PRIVATE KEY-----"),
 ]
 # Markers are matched in capitals only ("todo" as a word, such as a stage state, is fine).
@@ -44,9 +46,23 @@ def readme(ctx):
             yield "DOC-002", "README.md", f"README.md has no '{s.capitalize()}' section"
 
 
+SECRET_OPT_OUT = ("validator/checks/files.py",)  # where the patterns themselves are written
+
+
+def _all_text(ctx):
+    """Every non-binary file under the size cap, whatever its suffix (a key can sit in .env or .pem)."""
+    for rel in ctx.files():
+        if rel.endswith("hook-runs.jsonl") or rel.startswith("docs/crew/"):
+            continue
+        text = ctx.read(rel)
+        if text is None or "\x00" in text or (rel in SECRET_OPT_OUT and "inquisitor-ignore: SEC-001" in text):
+            continue
+        yield rel, text
+
+
 @check("SEC-001")
 def secrets(ctx):
-    for rel, text in _scannable(ctx, "SEC-001"):
+    for rel, text in _all_text(ctx):
         for pat in SECRET_PATTERNS:
             if pat.search(text):
                 yield "SEC-001", rel, "file contains what looks like a secret or private key"

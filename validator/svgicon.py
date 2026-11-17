@@ -26,6 +26,9 @@ NAMED = {"white": (255, 255, 255), "black": (0, 0, 0)}
 MIN_SHAPES = 3
 MIN_CONTRAST = 3.0
 MAX_BYTES = 64_000
+MAX_DEPTH = 12  # nested <g> levels; an icon needs two or three
+MAX_COORD = 1000.0  # coordinates past this are nonsense on a 24-unit canvas (and overflow the arc maths)
+SVG_NS = "http://www.w3.org/2000/svg"
 CURVE_STEPS = 16
 _NUM = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 _TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
@@ -40,7 +43,8 @@ def _local(tag):
 
 
 def _attr_name(name):
-    return name.rsplit("}", 1)[-1]
+    """The plain attribute name; a namespaced one (``{ns}d``) keeps its namespace so it never passes as ``d``."""
+    return name
 
 
 def color(value, current=(0, 0, 0)):
@@ -69,7 +73,10 @@ def _num(value, default=0.0):
     m = _NUM.fullmatch(value.strip().replace("px", ""))
     if not m:
         raise ValueError(f"'{value}' is not a number")
-    return float(m.group(0))
+    v = float(m.group(0))
+    if abs(v) > MAX_COORD:
+        raise ValueError(f"'{value}' is far too large for a 24-unit icon")
+    return v
 
 
 def _opacity(value):
@@ -93,14 +100,14 @@ def load(text):
         root = ET.fromstring(text)
     except ET.ParseError as exc:
         raise IconError(f"{ICON_SOURCE} is not valid XML: {exc}")
-    if _local(root.tag) != "svg":
-        raise IconError(f"{ICON_SOURCE} must start with an <svg> element")
+    if _local(root.tag) != "svg" or root.tag not in ("svg", "{%s}svg" % SVG_NS):
+        raise IconError(f"{ICON_SOURCE} must start with an <svg> element in the SVG namespace")
     problems = []
     vb = re.split(r"[\s,]+", (root.get("viewBox") or "").strip())
     try:
-        if [float(x) for x in vb] != [0.0, 0.0, 24.0, 24.0]:
+        if [float(_NUM.fullmatch(x).group(0)) for x in vb] != [0.0, 0.0, 24.0, 24.0]:
             raise ValueError
-    except ValueError:
+    except (ValueError, AttributeError):
         problems.append('the <svg> needs viewBox="0 0 24 24"')
     shapes = []
     seen_bad = set()
@@ -110,7 +117,13 @@ def load(text):
             seen_bad.add(msg)
             problems.append(msg)
 
-    def walk(el, inherited):
+    def walk(el, inherited, depth=0):
+        if depth > MAX_DEPTH:
+            bad(f"groups are nested more than {MAX_DEPTH} deep")
+            return
+        if isinstance(el.tag, str) and el.tag.startswith("{") and not el.tag.startswith("{%s}" % SVG_NS):
+            bad(f"<{_local(el.tag)}> from another namespace is not allowed")
+            return
         tag = _local(el.tag)
         if tag in IGNORED:
             return
@@ -134,7 +147,7 @@ def load(text):
                 bad(f"attribute '{name}' is not allowed (no transform, style, class or links)")
         if tag in CONTAINERS:
             for child in el:
-                walk(child, style)
+                walk(child, style, depth + 1)
             return
         try:
             current = color(style.get("color", "black"))
@@ -149,7 +162,7 @@ def load(text):
                 "width": width, "evenodd": style.get("fill-rule", "nonzero").strip() == "evenodd",
             }
             shape["outlines"] = outlines(shape)
-        except ValueError as exc:
+        except (ValueError, ArithmeticError) as exc:
             bad(f"<{tag}>: {exc}")
             return
         shapes.append(shape)
@@ -202,8 +215,10 @@ def problems(text):
     colours = [tile["fill"]] + [c for s in glyph for c in (s["fill"], s["stroke"]) if c is not None]
     if all(_grey(c) for c in colours):
         out.append("the icon is only grey, black or white; give the tile or the picture a real colour")
-    clear = sum(1 for s in glyph if any(c is not None and contrast(c, tile["fill"]) >= MIN_CONTRAST
-                                        for c in (s["stroke"], s["fill"])))
+    if tile["fill_alpha"] < 0.9:
+        out.append("the tile must be solid (no opacity), so the icon looks the same on every background")
+    clear = sum(1 for s in glyph if any(c is not None and a >= 0.5 and contrast(c, tile["fill"]) >= MIN_CONTRAST
+                                        for c, a in ((s["stroke"], s["stroke_alpha"]), (s["fill"], s["fill_alpha"]))))
     if glyph and clear < min(MIN_SHAPES, len(glyph)):
         out.append(f"only {clear} shape(s) stand out from the tile; use a colour with {MIN_CONTRAST:g}:1 contrast")
     if glyph and all(not s["outlines"] for s in glyph):
@@ -227,7 +242,9 @@ def _ellipse(cx, cy, rx, ry, steps=48):
 
 
 def _points(value):
-    nums = [float(n) for n in _NUM.findall(value or "")]
+    if re.sub(r"[\s,]", "", value or "") != "".join(_NUM.findall(value or "")):
+        raise ValueError("points has characters that are not numbers")
+    nums = [_num(n) for n in _NUM.findall(value or "")]
     if len(nums) % 2:
         raise ValueError("points needs x,y pairs")
     return list(zip(nums[0::2], nums[1::2]))
@@ -295,11 +312,45 @@ def _arc(x1, y1, rx, ry, phi_deg, large, sweep, x2, y2):
     return out
 
 
+def _tokens(d):
+    """Split path data into commands and numbers. After an arc command the two flags are single
+    0/1 characters that may touch the next number (``a2 2 0 012 2`` is valid, minified SVG)."""
+    out = []
+    i, n = 0, len(d)
+    cmd, argn = None, 0
+    while i < n:
+        ch = d[i]
+        if ch in " \t\r\n,":
+            i += 1
+            continue
+        if ch.isalpha():
+            if ch not in "MmLlHhVvCcSsQqTtAaZz":
+                raise ValueError("path data has characters that are not commands or numbers")
+            out.append(ch)
+            cmd, argn = ch, 0
+            i += 1
+            continue
+        if cmd in ("A", "a") and argn % 7 in (3, 4):
+            if ch not in "01":
+                raise ValueError("arc flags must be 0 or 1")
+            out.append(ch)
+            argn += 1
+            i += 1
+            continue
+        m = _NUM.match(d, i)
+        if not m:
+            raise ValueError("path data has characters that are not commands or numbers")
+        if abs(float(m.group(0))) > MAX_COORD:
+            raise ValueError(f"'{m.group(0)}' is far too large for a 24-unit icon")
+        out.append(m.group(0))
+        argn += 1
+        i = m.end()
+    return out
+
+
 def _path(d):
     """SVG path data -> list of (points, closed) subpaths."""
-    tokens = _TOKEN.findall(d or "")
-    if re.sub(r"[\s,]", "", d or "") != "".join(tokens):
-        raise ValueError("path data has characters that are not commands or numbers")
+    tokens = _tokens(d or "")
     subs = []
     pts = []
     x = y = sx = sy = 0.0
@@ -324,6 +375,8 @@ def _path(d):
     while i < len(tokens):
         t = tokens[i]
         if t.isalpha():
+            if cmd is None and t not in "Mm":
+                raise ValueError("path data must start with M")
             cmd = t
             i += 1
             if cmd in "Zz":
@@ -331,8 +384,10 @@ def _path(d):
                 x, y = sx, sy
                 last_c = last_q = None
                 continue
-        elif cmd is None or cmd in "Zz":
+        elif cmd is None:
             raise ValueError("path data must start with M")
+        elif cmd in "Zz":
+            raise ValueError("a number follows Z without a command")
         rel = cmd.islower()
         c = cmd.upper()
         ox, oy = (x, y) if rel else (0.0, 0.0)
@@ -393,6 +448,8 @@ def _path(d):
             x, y = px, py
         elif c == "A":
             rx, ry, rot, large, sweep, px, py = nums(7)
+            if large not in (0.0, 1.0) or sweep not in (0.0, 1.0):
+                raise ValueError("arc flags must be 0 or 1")
             px, py = ox + px, oy + py
             pts.extend(_arc(x, y, rx, ry, rot, bool(large), bool(sweep), px, py))
             x, y = px, py

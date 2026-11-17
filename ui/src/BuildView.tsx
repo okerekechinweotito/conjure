@@ -27,51 +27,69 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const busy = busyKey !== null
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const load = useCallback(async () => {
-    const v = await api.get<View & Extra>(`/builds/${buildId}`)
-    setView(v)
-    return v
-  }, [buildId])
-
+  const [loadError, setLoadError] = useState<string | null>(null)
+  // The parent passes a new onChanged on every render; read it from a ref so it never restarts polling.
+  const onChangedRef = useRef(onChanged)
   useEffect(() => {
-    let alive = true
-    async function tick() {
+    onChangedRef.current = onChanged
+  })
+  const alive = useRef(true)
+  const chain = useRef(0) // only the newest poll chain may schedule the next tick or set the view
+
+  const load = useCallback(async () => api.get<View & Extra>(`/builds/${buildId}`), [buildId])
+
+  // One poll chain at a time: a new call (after an action) replaces the old chain.
+  const poll = useCallback((): Promise<void> => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+    const mine = ++chain.current
+    const tick = async (): Promise<void> => {
       try {
         const v = await load()
-        if (alive && v.build.status === 'running') timer.current = setTimeout(tick, pollMs)
-        else if (alive) onChanged()
+        if (!alive.current || mine !== chain.current) return
+        setView(v)
+        setLoadError(null)
+        if (v.build.status === 'running') timer.current = setTimeout(tick, pollMs)
+        else onChangedRef.current()
       } catch {
-        if (alive) setError('Could not load this build.')
+        if (!alive.current || mine !== chain.current) return
+        // A blip must not freeze the view on "running": keep the last view and try again, slower.
+        setLoadError('Could not load this build. Trying again…')
+        timer.current = setTimeout(tick, pollMs * 2)
       }
     }
-    tick()
+    return tick()
+  }, [load, pollMs])
+
+  useEffect(() => {
+    alive.current = true
+    poll()
     return () => {
-      alive = false
+      alive.current = false
+      chain.current++
       if (timer.current) clearTimeout(timer.current)
     }
-  }, [load, pollMs, onChanged])
+  }, [poll])
 
   // `key` names the button that started the call, so only that one shows the spinner.
-  async function act(path: string, body: unknown = {}, key: string = path) {
+  async function act(path: string, body: unknown = {}, key: string = path): Promise<boolean> {
     setBusyKey(key)
     setError(null)
     try {
       await api.post(path, body)
       setClash(null)
-      const v = await load()
-      if (v.build.status === 'running') timer.current = setTimeout(function again() {
-        load().then((n) => { if (n.build.status === 'running') timer.current = setTimeout(again, pollMs); else onChanged() })
-      }, pollMs)
+      await poll() // also tells the Crypt when the build is no longer running (Cancel, Done, ...)
+      return true
     } catch (e) {
       if (e instanceof ApiError && e.code === 'name_exists') setClash({ choices: (e.body.choices as string[]) ?? [] })
       else setError(e instanceof Error ? e.message : 'Something went wrong.')
+      return false
     } finally {
-      setBusyKey(null)
+      if (alive.current) setBusyKey(null)
     }
   }
 
-  if (!view) return <section className="cj-main cj-panel">{error ?? 'Loading the build…'}</section>
+  if (!view) return <section className="cj-main cj-panel">{loadError ?? error ?? 'Loading the build…'}</section>
   const b = view.build
   const planning = b.stage === 'plan' && b.status === 'waiting_user'
   const finished = (b.status === 'passed' || b.status === 'installed') && b.stage !== 'plan'
@@ -101,9 +119,9 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
         <StageTrack build={b} />
         {b.failure && <p className="cj-error">Stopped: {b.failure}</p>}
         {b.status === 'cancelled' && <p className="cj-muted">Cancelled. Files were kept; nothing was installed.</p>}
-        {error && (
+        {(error ?? loadError) && (
           <p role="alert" className="cj-error">
-            {error}
+            {error ?? loadError}
           </p>
         )}
       </div>
@@ -124,7 +142,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
       )}
       {working && <p className="cj-panel cj-muted">Working on it. The chat on the right shows each step.</p>}
       {finished && (
-        <InstallPanel build={b} permissions={view.permissions ?? {}} pageRoute={view.pageRoute} onChanged={() => { load(); onChanged() }} />
+        <InstallPanel build={b} permissions={view.permissions ?? {}} pageRoute={view.pageRoute} onChanged={() => { poll(); onChanged() }} />
       )}
       {view.findings && !planning && (!finished || view.findings.findings.length > 0) && (
         <Findings findings={view.findings.findings} round={view.findings.round} />
@@ -139,7 +157,8 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
       questions={b.questions}
       model={b.model}
       busy={b.status === 'running'}
-      onReply={(text) => act(`/builds/${b.id}/messages`, { text })}
+      // Throwing keeps the typed text in the chat box when the send fails.
+      onReply={async (text) => { if (!(await act(`/builds/${b.id}/messages`, { text }))) throw new Error('The message was not sent.') }}
     />
     </>
   )

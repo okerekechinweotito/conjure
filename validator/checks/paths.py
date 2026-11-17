@@ -5,7 +5,7 @@ import re
 from ..context import EXCLUDED_DIRS
 from ..pact import check
 
-MODULE = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+$")
+MODULE = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+\Z")
 
 
 def declared_paths(ctx):
@@ -34,7 +34,7 @@ def declared_paths(ctx):
     be = m.get("backend")
     if isinstance(be, dict) and isinstance(be.get("entryPoint"), str) and be.get("entryPoint"):
         ep = be["entryPoint"]
-        if MODULE.match(ep) and not ep.endswith((".py", ".js", ".mjs", ".cjs")):
+        if MODULE.match(ep) and not ctx.exists(ep) and not ep.endswith((".py", ".js", ".mjs", ".cjs")):  # a dotted module
             yield "backend.entryPoint", ep.replace(".", "/") + ".py", ""
         else:
             yield "backend.entryPoint", ep, ""

@@ -5,7 +5,8 @@ import type { Plan } from './types'
 interface Props {
   plan: Plan
   onApprove: (opts?: { rename?: string; asNewVersion?: boolean }) => void
-  onAskChanges: (text: string) => void
+  // Resolves true when the request was sent; the typed text is kept until then.
+  onAskChanges: (text: string) => Promise<boolean> | void
   nameClash?: { choices: string[] } | null
   busy?: boolean
   // Which button started the call ('approve', 'rename', 'newVersion' or 'changes'): only it spins.
@@ -125,7 +126,7 @@ export function PlanCard({ plan, onApprove, onAskChanges, nameClash, busy, busyK
       )}
       <div className="cj-row">
         <input type="text" aria-label="Ask for plan changes" value={changes} onChange={(e) => setChanges(e.target.value)} placeholder="Ask for changes to the plan" />
-        <button className="cj-secondary cj-go cj-with-icon" disabled={!changes.trim() || busy} aria-busy={busyKey === 'changes'} onClick={() => { onAskChanges(changes); setChanges('') }}>
+        <button className="cj-secondary cj-go cj-with-icon" disabled={!changes.trim() || busy} aria-busy={busyKey === 'changes'} onClick={async () => { const sent = changes; if ((await onAskChanges(sent)) !== false) setChanges((c) => (c === sent ? '' : c)) }}>
           {busyKey === 'changes' && <Spinner />}
           Ask for changes
         </button>

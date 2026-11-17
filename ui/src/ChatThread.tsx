@@ -33,6 +33,19 @@ async function refuseWhileBusy(): Promise<void> {
 export function ChatThread({ buildId, slotKey, canReply, questions, onReply, version, model, busy = false }: Props) {
   const navigate = useNavigate()
   const pending = canReply && questions && questions.length > 0
+  const [sendingKey, setSendingKey] = useState<number | null>(null)
+  const [chipError, setChipError] = useState<string | null>(null)
+  async function sendRecommended(i: number, text: string) {
+    setSendingKey(i)
+    setChipError(null)
+    try {
+      await onReply(text)
+    } catch (e) {
+      setChipError(e instanceof Error ? e.message : 'Could not send the answer.')
+    } finally {
+      setSendingKey(null)
+    }
+  }
   const busyNote = (
     <p className="cj-muted cj-small cj-busy-note" role="status">
       The Conjurer is busy with this stage. You can send messages again when it stops, or press Cancel build.
@@ -44,11 +57,14 @@ export function ChatThread({ buildId, slotKey, canReply, questions, onReply, ver
       {questions!.map((q, i) => (
         <div key={i} className="cj-question">
           <strong>{q.question}</strong>
-          <button className="cj-chip" onClick={() => onReply(q.recommended)} title="Send the recommended answer">
+          <button className="cj-chip cj-with-icon" disabled={sendingKey !== null} aria-busy={sendingKey === i}
+            onClick={() => sendRecommended(i, q.recommended)} title="Send the recommended answer">
+            {sendingKey === i && <Spinner />}
             Use recommended: {q.recommended}
           </button>
         </div>
       ))}
+      {chipError && <p role="alert" className="cj-error cj-small">{chipError}</p>}
     </div>
   ) : null
 

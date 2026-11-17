@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
 import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
 import type { BuildEntry } from './types'
+import { useDialogKeys } from './useDialogKeys'
 
 interface HandOff {
   steps: string[]
@@ -24,6 +25,8 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
   const [busy, setBusy] = useState(false)
   const [handOff, setHandOff] = useState<HandOff | null>(null)
   const [error, setError] = useState<{ text: string; commands?: string[] } | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  useDialogKeys(box, true, onClose, !busy)
 
   async function run(path: string, body: unknown = {}) {
     setBusy(true)
@@ -40,7 +43,7 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="cj-uninstall-title" className="cj-panel cj-stack cj-dialog">
+    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="cj-uninstall-title" className="cj-panel cj-stack cj-dialog">
       <h3 id="cj-uninstall-title" className="cj-dialog-title">
         <ThemedLabel name="uninstall" />
         <span className="cj-dialog-app">{build.appName}</span>

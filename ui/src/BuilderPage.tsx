@@ -52,7 +52,9 @@ function writeOpen(id: string | null) {
 
 function readSeen(): Record<string, string> {
   try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') as Record<string, string>
+    const v: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}')
+    // A hand-edited or corrupt value ("null", "[]", "5") must not crash the page.
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, string>) : {}
   } catch {
     return {}
   }
@@ -162,7 +164,7 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
         restored.current = true
         writeOpen(pickId)
       })
-      .catch(() => undefined)
+      .catch(() => setError('Could not load your past builds. Reload the page to try again.'))
       .finally(() => { restored.current = true })
   }, [refreshBuilds])
 
@@ -206,7 +208,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId })
       setCurrent(r.build.id)
       setEditParts(false)
-      await refreshBuilds()
+      // The build has started; a failed list refresh must not read as "could not start".
+      refreshBuilds().catch(() => undefined)
     } catch (e) {
       if (e instanceof ApiError && e.code === 'busy') {
         const running = e.body.running as { appName?: string; id?: string } | undefined
@@ -224,6 +227,8 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
     try {
       await api.post('/docs/sync')
       setDocs(await api.get<DocsStatus>('/docs/status'))
+    } catch (e) {
+      setError(e instanceof Error ? `Could not sync the docs: ${e.message}` : 'Could not sync the docs.')
     } finally {
       setSyncing(false)
     }

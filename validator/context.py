@@ -27,8 +27,10 @@ class AppContext:
                     self.manifest = data
                 else:
                     self.manifest_error = "app.json is not a JSON object"
-            except (ValueError, UnicodeDecodeError) as exc:
+            except (ValueError, UnicodeDecodeError, RecursionError) as exc:
                 self.manifest_error = f"app.json is not valid JSON: {exc}"
+            except OSError as exc:
+                self.manifest_error = f"app.json cannot be read: {exc}"
         self._files = None
         self._text_cache = {}
 
@@ -79,7 +81,7 @@ class AppContext:
 
     def inside(self, rel):
         """True when ``rel`` is relative and resolves inside the app root."""
-        if not isinstance(rel, str) or not rel or os.path.isabs(rel) or rel.startswith("~"):
+        if not isinstance(rel, str) or not rel or os.path.isabs(rel) or rel.startswith("~") or "\\" in rel:
             return False
         try:
             (self.root / rel).resolve().relative_to(self.root)

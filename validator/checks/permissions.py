@@ -11,7 +11,7 @@ ROUTE_DEF = re.compile(
     r"add_(get|post|put|patch|delete|route)|router\.|app\.(get|post|put|patch|delete)\(|@routes?[.(]"
     r"|path\s*(==|!=|in\b)|\.startswith\(|ROUTES\[")
 # The head before /api/ must be a single origin placeholder such as {self.origin} or ${base}.
-ORIGIN_HEAD = re.compile(r"^\$?\{[^}]+\}$")
+ORIGIN_HEAD = re.compile(r"^\$?\{[^}]+\}\Z")
 UI_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs"}
 BOOL_FIELDS = ("storage", "cron", "network", "jobs")
 LIST_FIELDS = ("api", "events", "mcpTools")

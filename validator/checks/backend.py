@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 from ..pact import check
 
 TYPES = ("python", "asgi", "node", "exec", "")
-HOOK_FORMAT = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*:[A-Za-z_]\w*$")
+HOOK_FORMAT = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*:[A-Za-z_]\w*\Z")
 CODE_SUFFIXES = {".py", ".js", ".mjs", ".cjs", ".ts"}
 
 
@@ -15,7 +15,7 @@ def backend_sources(ctx):
     ep = (ctx.get("backend") or {}).get("entryPoint")
     if not isinstance(ep, str) or not ep:
         return []
-    if "/" not in ep and not ep.endswith(tuple(CODE_SUFFIXES)):
+    if "/" not in ep and not ctx.exists(ep) and not ep.endswith(tuple(CODE_SUFFIXES)):  # a dotted module
         ep = ep.replace(".", "/") + ".py"
     top = str(PurePosixPath(ep).parent)
     under = None if top in ("", ".") else top

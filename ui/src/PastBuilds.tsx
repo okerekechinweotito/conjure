@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy, FolderOpen, Pencil, Trash2, X } from 'lucide-react'
 import { ApiError, api } from './api'
 import { NAMES } from './names'
 import { Spinner } from './Spinner'
+import { useDialogKeys } from './useDialogKeys'
 import { ThemedLabel } from './ThemedLabel'
 import type { BuildEntry } from './types'
 import { UninstallDialog } from './UninstallDialog'
@@ -81,23 +82,39 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
     api.get<{ presets: Preset[] }>('/folders/presets').then((r) => setPresets(r.presets ?? [])).catch(() => undefined)
   }, [panel, presets.length])
 
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialogKeys(dialog, !!panel && panel.kind !== 'uninstall', () => setPanel(null), !working)
+
+  // A folder pick belongs to the Copy dialog that started it: closing it or opening another
+  // panel (or leaving the page) drops the answer instead of writing it into the wrong box.
+  const pickToken = useRef(0)
+  useEffect(() => {
+    pickToken.current++
+    setPicking(false)
+    return () => {
+      pickToken.current++
+    }
+  }, [panel])
+
   async function chooseFolder() {
+    const mine = ++pickToken.current
     setPicking(true)
     setMessage(null)
     try {
       // The dialog runs in the background (Crew ends backend requests after 30 s); poll for the answer.
       type Pick = { pending?: boolean; path?: string; cancelled?: boolean; unsupported?: boolean }
       let r = await api.post<Pick>('/folders/pick')
-      for (let i = 0; r.pending && i < PICK_POLLS; i++) {
+      for (let i = 0; r.pending && i < PICK_POLLS && mine === pickToken.current; i++) {
         await new Promise((ok) => setTimeout(ok, pickPollMs))
         r = await api.get<Pick>('/folders/pick')
       }
+      if (mine !== pickToken.current) return
       if (r.path) setText(r.path)
       else if (r.unsupported) setMessage('This computer has no folder dialog Conjure can open. Pick a place below or type a path.')
     } catch (e) {
-      setMessage(e instanceof ApiError ? e.message : 'Could not open the folder dialog.')
+      if (mine === pickToken.current) setMessage(e instanceof ApiError ? e.message : 'Could not open the folder dialog.')
     } finally {
-      setPicking(false)
+      if (mine === pickToken.current) setPicking(false)
     }
   }
 
@@ -163,7 +180,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         </ul>
       )}
       {panel?.kind === 'delete' && (
-        <div className="cj-stack cj-dialog" role="dialog" aria-label="Delete build">
+        <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Delete build">
           <h3 className="cj-dialog-title">
             Delete build
             <span className="cj-dialog-app">{panel.build.appName ?? panel.build.id}</span>
@@ -186,7 +203,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         </div>
       )}
       {panel?.kind === 'copy' && (
-        <div className="cj-stack cj-dialog" role="dialog" aria-label="Copy source">
+        <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Copy source">
           <h3 className="cj-dialog-title">
             Copy source
             <span className="cj-dialog-app">{panel.build.appName}</span>
@@ -229,7 +246,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         </div>
       )}
       {panel?.kind === 'change' && (
-        <div className="cj-stack cj-dialog" role="dialog" aria-label="Change this app">
+        <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Change this app">
           <h3 className="cj-dialog-title">
             Change this app
             <span className="cj-dialog-app">{panel.build.appName}</span>

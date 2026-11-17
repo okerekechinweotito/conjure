@@ -113,3 +113,33 @@ async def test_bad_query_and_selections_are_400(make_client, tmp_path):
     bid = (await r.json())["build"]["id"]
     r = await c.get(f"/api/builds/{bid}/messages?limit=abc")
     assert r.status == 400
+
+
+def test_validator_reports_wrong_types_instead_of_crashing(tmp_path):
+    from validator import validate
+
+    (tmp_path / "app.json").write_text(json.dumps({"name": "x", "agents": 5, "ui": "str", "permissions": "str",
+                                                    "backend": {"entryPoint": ["b"], "healthCheck": 5}}))
+    found = validate(tmp_path)
+    assert found and all(isinstance(f["path"], str) for f in found)
+
+
+def test_secret_scan_reads_dotenv_and_ignores_the_opt_out_line(tmp_path):
+    from validator import validate
+
+    (tmp_path / "app.json").write_text(json.dumps({"name": "x"}))
+    (tmp_path / ".env").write_text("KEY=AKIA" + "ABCDEFGHIJKLMNOP\n")
+    (tmp_path / "notes.md").write_text("inquisitor-ignore: SEC-001\nsk-proj-" + "a" * 40 + "\n")
+    paths = {f["path"] for f in validate(tmp_path) if f["rule"] == "SEC-001"}
+    assert paths == {".env", "notes.md"}
+
+
+def test_icon_parser_reads_minified_arcs_and_rejects_bad_ones():
+    from validator import svgicon
+
+    tile = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#B5462F"/>'
+    shapes = '<g fill="none" stroke="#FFF" stroke-width="2"><path d="M4 4a2 2 0 012 2"/><path d="M8 8h4"/><path d="M5 19 15 9"/></g></svg>'
+    assert svgicon.problems(tile + shapes) == []
+    assert svgicon.problems(tile + shapes.replace("M8 8h4", "L8 8h4"))
+    assert svgicon.problems(tile + shapes.replace("M8 8h4", "M0 0 A 1e200 1e200 0 0 1 1e200 5"))
+    assert svgicon.problems(tile + "<g>" * 50 + shapes.replace("</svg>", "</g>" * 50 + "</svg>"))
