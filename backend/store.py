@@ -109,3 +109,16 @@ class Store:
 
     def built_app_names(self):
         return {b["appName"] for b in self.index() if b.get("appName")}
+
+
+def latest_findings(build_dir, upto):
+    """The newest findings-<n>.json at or below round ``upto``, or None.
+
+    A fix round sets fixRound before its check writes findings-<round>.json, so a round that
+    timed out or was cancelled has no file of its own; show the round before it.
+    """
+    for n in range(int(upto or 0), -1, -1):
+        f = read_json(Path(build_dir) / f"findings-{n}.json")
+        if f is not None:
+            return f
+    return None

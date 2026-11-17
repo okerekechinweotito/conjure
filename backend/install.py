@@ -70,7 +70,12 @@ def wire(pipe):
         if rec.get("status") not in ("passed", "installed") or rec.get("stage") not in ("report", "install"):
             raise PipelineError("Only a build that passed its checks can be installed.", 409, "not_installable")
         name = rec["appName"]
+        if name == "conjure":
+            raise PipelineError("Conjure never installs over itself.", 403, "not_ours")
         state, res = await listed_status(name)
+        if state == "unknown":
+            raise PipelineError(f"Crew's record for {name} cannot be read, so Conjure cannot tell whether it is "
+                                "installed. Nothing was changed.", 409, "state_unknown")
         own_reinstall = rec.get("kind") == "change" and rec.get("installed")
         if state and not replace_existing and not own_reinstall:
             raise PipelineError(f"An app named {name} is already installed.", 409, "name_clash",
@@ -100,8 +105,15 @@ def wire(pipe):
                             awaiting="install", handOff=hand)
             return {"build": pipe.store.get(build_id), "handOff": hand}
         if not en.ok:
-            await cli.run("uninstall", name)  # never leave a half-installed app (NFR reliability 1)
+            back = await cli.run("uninstall", name)  # never leave a half-installed app (NFR reliability 1)
             why = short_error(en.get("stderr") or en.get("stdout")) or en.get("reason")
+            if not back.ok:
+                pipe.store.note(pipe.store.get(build_id), f"Enable failed and the rollback was refused: {why}")
+                if "owner_required" in (en.get("reason"), back.get("reason")):
+                    return _hand_off(rec, "install", {"reason": "owner_required"})
+                raise PipelineError(f"Enable failed, and {name} could not be rolled back, so it is still installed "
+                                    f"but off: {why}", 502, "enable_failed",
+                                    commands=[cli.manual_commands("uninstall", name)])
             pipe.store.note(pipe.store.get(build_id), f"Enable failed, install rolled back: {why}")
             if en.get("reason") == "owner_required":
                 return _hand_off(rec, "install", en)
@@ -156,9 +168,13 @@ def wire(pipe):
                                 409, "not_enabled", commands=manual(rec, [], "install")["commands"])
         if rec.get("kind") == "change":
             # A changed app is enabled before and after Sync, so "enabled" alone proves nothing.
-            want = _manifest(rec).get("version")
-            have = res.get("installedVersion")
-            if want and have and have.lstrip("v") != want:
+            want = str(_manifest(rec).get("version") or "").lstrip("v")
+            have = str(res.get("installedVersion") or "").lstrip("v")
+            if want and not have:
+                raise PipelineError(f"Crew does not show which version of {rec['appName']} is installed, so Conjure cannot "
+                                    f"confirm {want} landed. Press Sync in Apps → Library, then Done.", 409, "not_updated",
+                                    commands=[cli.manual_commands("update", rec["appName"], rec["sourcePath"])])
+            if want and have != want:
                 raise PipelineError(f"{rec['appName']} is still at {have}; this build is {want}. Press Sync in Apps → Library, then Done.",
                                     409, "not_updated", commands=[cli.manual_commands("update", rec["appName"], rec["sourcePath"])])
         pipe.store.note(rec, "Installed and enabled", stage="install", status="installed", installed=True, awaiting=None,
@@ -196,7 +212,7 @@ def wire(pipe):
     async def _finish_uninstall(build_id, delete_source):
         rec = pipe.store.get(build_id)
         state, _ = await listed_status(rec["appName"])
-        if state:
+        if state:  # "unknown" included: never delete a source Conjure cannot prove is uninstalled
             raise PipelineError(f"{rec['appName']} is still installed; the source was kept.", 409, "still_installed",
                                 commands=[cli.manual_commands("uninstall", rec["appName"])])
         deleted = False
@@ -204,6 +220,11 @@ def wire(pipe):
             deleted = _delete_source(rec)
         pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="removed",
                         installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted, handOff=None)
+        for other in pipe.store.index():  # every build of this app now describes an app that is gone
+            if other["id"] != build_id and other.get("appName") == rec["appName"] and other.get("installed"):
+                pipe.store.note(pipe.store.get(other["id"]), f"{rec['appName']} was removed from another build",
+                                status="removed" if other.get("status") == "installed" else other.get("status"),
+                                installed=False, sourceDeleted=deleted or None)
         return {"build": pipe.store.get(build_id)}
 
     def _delete_source(rec):
@@ -214,11 +235,13 @@ def wire(pipe):
         real = target.resolve()
         if real.parent != apps_root or real.name != rec["appName"]:
             raise PipelineError("The source is outside Conjure's apps folder; nothing was deleted.", 409, "outside")
-        if real.exists():
-            report = real / "CONJURE_REPORT.md"
-            if report.exists():  # keep the report beside the build record
-                shutil.copy2(report, pipe.build_dir(rec["id"]) / "CONJURE_REPORT.md")
-            shutil.rmtree(real)
+        if not real.exists():
+            return False
+        report = real / "CONJURE_REPORT.md"
+        bdir = pipe.build_dir(rec["id"])
+        if report.exists() and bdir.is_dir():  # keep the report beside the build record
+            shutil.copy2(report, bdir / "CONJURE_REPORT.md")
+        shutil.rmtree(real)
         return True
 
     async def delete_build(build_id):
@@ -226,15 +249,7 @@ def wire(pipe):
         rec = pipe._get(build_id)
         if rec.get("status") != "cancelled":
             raise PipelineError("Only cancelled builds can be deleted.", 409, "not_cancelled")
-        name = rec.get("appName")
-        others = [b for b in pipe.store.index() if b["id"] != build_id and b.get("appName") == name]
-        if name and name != "conjure" and not others and rec.get("sourcePath"):
-            state, _ = await listed_status(name)
-            if not state:
-                try:
-                    _delete_source(rec)
-                except PipelineError:
-                    pass  # a source outside the apps folder is left alone
+        # Check the build folder first, so a refusal leaves everything (source included) as it was.
         builds_root = (pipe.store.data_dir / "builds").resolve()
         bdir = pipe.build_dir(build_id)
         if bdir.is_symlink():
@@ -242,6 +257,15 @@ def wire(pipe):
         real = bdir.resolve()
         if real.parent != builds_root or real.name != build_id:
             raise PipelineError("The build folder is outside Conjure's builds folder; nothing was deleted.", 409, "outside")
+        name = rec.get("appName")
+        others = [b for b in pipe.store.index() if b["id"] != build_id and b.get("appName") == name]
+        if name and name != "conjure" and not others and rec.get("sourcePath"):
+            state, _ = await listed_status(name)
+            if not state:  # None only: "unknown" keeps the source
+                try:
+                    _delete_source(rec)
+                except PipelineError:
+                    pass  # a source outside the apps folder is left alone
         pipe.store.forget(build_id)
         if real.exists():
             shutil.rmtree(real)

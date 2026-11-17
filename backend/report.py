@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from . import gitops, ingredients
-from .store import read_json
+from .store import latest_findings, read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -84,7 +84,16 @@ def checklist(results, ran):
 
 
 def _md_escape(s):
-    return str(s).replace("|", "\\|").replace("\n", " ")
+    """One line for a table cell or list item: no line breaks, and pipes cannot split the cell."""
+    return " ".join(str(s).split()).replace("|", "\\|")
+
+
+def _md_plain(s):
+    """Text from outside Conjure (an app's display name, an error) as one line with no markup."""
+    s = " ".join(str(s).split())
+    for ch in ("\\", "`", "*", "_", "[", "]", "<", ">", "|"):
+        s = s.replace(ch, "\\" + ch)
+    return s
 
 
 def render(build, plan, findings, rules, ran=True, version="0.1.0"):
@@ -94,11 +103,11 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
     contribs = plan.get("contributions", [])
     used = [c["ingredient"] for c in contribs if c.get("label") != "not built"]
     status = build.get("status")
-    lines = [f"# The Omen: {display} build report", ""]
+    lines = [f"# The Omen: {_md_plain(display)} build report", ""]
     lines += [f"- **App:** `{name}` version {version}", f"- **Result:** {status}",
               f"- **Build:** `{build['id']}`, fix rounds used: {build.get('fixRound', 0)} of 3", ""]
     if build.get("failure"):
-        lines += [f"> Stopped: {build['failure']}", ""]
+        lines += [f"> Stopped: {_md_plain(build['failure'])}", ""]
 
     results = rule_results(rules, findings, used, ran)
     # Install and publish only make sense for an app that passed its checks.
@@ -187,7 +196,7 @@ def render(build, plan, findings, rules, ran=True, version="0.1.0"):
 def text_for(pipe, rec):
     """Render the report for a build record from its current files (also used to show old builds in the new layout)."""
     bdir = pipe.build_dir(rec["id"])
-    f = read_json(bdir / f"findings-{rec.get('fixRound', 0)}.json")
+    f = latest_findings(bdir, rec.get("fixRound", 0))
     src = Path(rec["sourcePath"]) if rec.get("sourcePath") else None
     manifest = read_json(src / "app.json", {}) if src and (src / "app.json").exists() else {}
     version = manifest.get("version") or rec.get("version") or "0.1.0"

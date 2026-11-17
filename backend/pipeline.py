@@ -16,13 +16,14 @@ from pathlib import Path
 
 from . import docs, ingredients, messages
 from .schema_check import check_plan
-from .store import read_json, utc_now, write_json
+from .store import latest_findings, read_json, utc_now, write_json
 
 AGENT = "conjurer"
 SESSION_MODE = "trust"  # the build session's approval mode; Crew refuses "yolo" from apps
 logger = logging.getLogger("conjure.pipeline")
-KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 ACTIVE = {"running"}
+RESERVED_NAMES = {"conjure"}  # never build, replace or remove Conjure itself
 
 
 class PipelineError(Exception):
@@ -371,8 +372,7 @@ class Pipeline:
     def view(self, build_id):
         rec = self._get(build_id)
         bdir = self.build_dir(build_id)
-        n = rec.get("fixRound", 0)
-        findings = read_json(bdir / f"findings-{n}.json")
+        findings = latest_findings(bdir, rec.get("fixRound", 0))
         report = None
         if rec.get("sourcePath") and (Path(rec["sourcePath"]) / "CONJURE_REPORT.md").exists():
             report = (Path(rec["sourcePath"]) / "CONJURE_REPORT.md").read_text()
@@ -384,7 +384,7 @@ class Pipeline:
         pact = None
         if report is not None:
             # The page polls every 2 s; rebuild the report only when the build or its findings change.
-            key = (rec.get("updatedAt"), n, findings is not None and len(findings.get("findings", [])))
+            key = (rec.get("updatedAt"), (findings or {}).get("round"), findings is not None and len(findings.get("findings", [])))
             cache = getattr(self, "_report_cache", None)
             if cache is None:
                 cache = self._report_cache = {}
@@ -409,11 +409,20 @@ class Pipeline:
         rec = self._get(build_id)
         if rec["stage"] != "plan" or rec["status"] != "waiting_user" or not rec.get("plan"):
             raise PipelineError("There is no valid plan to approve yet.", 409, "no_plan")
+        running = self.busy()
+        if running and running["id"] != build_id:
+            raise PipelineError(f"The cauldron is busy building {running.get('appName') or running['id']}.",
+                                409, "busy", running=running)
         if rename:
-            if not KEBAB.match(rename):
+            if rec["kind"] == "change":
+                raise PipelineError("A change keeps the app's name; copy the source to start a new app.", 400, "bad_name")
+            if not isinstance(rename, str) or not KEBAB.match(rename):
                 raise PipelineError("A new name must be kebab-case.", 400, "bad_name")
             rec["plan"]["name"] = rename
         name = rec["plan"]["name"]
+        if name in RESERVED_NAMES:
+            raise PipelineError(f"{name} is a reserved name; pick another.", 409, "name_exists",
+                                choices=["Pick a new name"])
         if rec["kind"] == "new" and self.store.app_dir(name).exists() and not as_new_version:
             raise PipelineError(f"An app named {name} already exists.", 409, "name_exists",
                                 choices=["Pick a new name", "Make a new version of the existing app"])

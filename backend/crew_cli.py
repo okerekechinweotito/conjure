@@ -13,10 +13,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 TIMEOUTS = {"init": 60, "install": 300, "enable": 60, "info": 60, "list": 60, "uninstall": 120, "dev": 60, "update": 300}
 INIT_FLAGS = {"--ui", "--backend", "--cron"}
-VERSION = re.compile(r"^v?\d+\.\d+\.\d+$")
+VERSION = re.compile(r"^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?\Z")
 OWNER_REFUSAL = re.compile(r"could not verify this process as the local owner|local owner", re.I)
 # Crew blocks an untrusted third-party app from running until the owner trusts it in the dashboard.
 TRUST_REFUSAL = re.compile(r"third-party app execution is disabled|apps_trusted|trust this app", re.I)
@@ -144,16 +144,21 @@ class CrewCli:
         return None
 
     def installed_record(self, name):
-        """Crew's installed.json for ``name`` as (status, version), or (None, None).
+        """Crew's installed.json for ``name`` as (status, version), or (None, None) when it is absent.
+
+        A file that exists but cannot be read gives ("unknown", None): callers must not treat
+        that as "not installed" (it could delete the source of an installed app).
 
         Used only when ``kirocrew app list`` itself fails: from an app backend it can stop on a
         PermissionError under Crew's protected records, which must not read as "not installed".
         """
         f = self.crew_apps_dir / self._name(name) / "installed.json"
+        if not f.exists():
+            return None, None
         try:
             rec = json.loads(f.read_text())
         except (OSError, ValueError):
-            return None, None
+            return "unknown", None
         if not isinstance(rec, dict) or rec.get("name") != name:
             return None, None
         return ("enabled" if rec.get("enabled") else "disabled"), rec.get("version")

@@ -9,12 +9,13 @@ After at most 3 fix rounds the build passes or fails and moves to report.
 """
 
 import asyncio
+import re
 import shutil
 import sys
 from pathlib import Path
 
 from . import art, ingredients, messages, smoke, templating
-from .store import read_json, utc_now, write_json
+from .store import latest_findings, read_json, utc_now, write_json
 
 MAX_FIX_ROUNDS = 3
 # The scaffold's sample files, never copied into a generated app. inquisitor-ignore: SEC-002
@@ -107,8 +108,11 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         if rec.get("kind") != "change" or rec.get("bumpedTo"):
             return
         mf = Path(rec["sourcePath"]) / "app.json"
-        data = read_json(mf, {})
-        old = data.get("version", "0.1.0")
+        data = read_json(mf)
+        if not isinstance(data, dict):
+            pipe.store.note(rec, "app.json is missing or not valid JSON; the version was not bumped")
+            return  # MAN-* findings name the problem; never replace the manifest with a bare version
+        old = str(data.get("version") or "0.1.0")
         data["version"] = bump(old, (rec.get("plan") or {}).get("bump", "patch"))
         write_json(mf, data)
         rec["bumpedTo"] = data["version"]
@@ -171,13 +175,19 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
             from .pipeline import PipelineError
 
             raise PipelineError("Only a build that timed out waiting for the Conjurer can be retried.", 409, "not_retryable")
+        running = pipe.busy()
+        if running and running["id"] != build_id:
+            from .pipeline import PipelineError
+
+            raise PipelineError(f"The cauldron is busy building {running.get('appName') or running['id']}.",
+                                409, "busy", running=running)
         pipe.store.note(rec, "Retrying the current stage", status="running", failure=None, reportPath=None)
         if rec["stage"] == "plan":
             coro = pipe._plan(build_id, messages.plan(rec, pipe.paths(rec), ingredients.INGREDIENTS))
         elif rec["stage"] == "generate":
             coro = _resend_generate(build_id)
         elif rec["stage"] == "fix":
-            last = read_json(pipe.build_dir(build_id) / f"findings-{rec['fixRound'] - 1}.json", {"findings": []})
+            last = latest_findings(pipe.build_dir(build_id), rec["fixRound"] - 1) or {"findings": []}
             errs = [f for f in last["findings"] if f["severity"] == "error"]
             coro = fix(build_id, rec["fixRound"], errs)
         else:
@@ -189,8 +199,9 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         rec = pipe.store.get(build_id)
         if Path(rec["sourcePath"]).exists():
             msg = messages.generate(rec, pipe.paths(rec)) if rec["kind"] == "new" else messages.change(rec, pipe.paths(rec))
+            pipe._clear(build_id, "signals/generate.done")  # a late signal from the timed-out turn must not pass this one
             pipe.dispatch(build_id, msg)
-            got = await pipe.wait_for(build_id, "signals/generate.done")
+            got = await pipe.wait_for(build_id, "signals/generate.done", turn_end=True)
             rec = pipe.store.get(build_id)
             if got is None:
                 pipe.store.note(rec, "The Conjurer did not finish writing the app in time", status="failed",
@@ -246,10 +257,9 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
 
 
 def bump(version, kind):
-    try:
-        major, minor, patch = (int(x) for x in version.split("."))
-    except ValueError:
-        major, minor, patch = 0, 1, 0
+    """Next X.Y.Z. A pre-release or build suffix is dropped; an unreadable version starts at 0.1.0."""
+    core = re.match(r"v?(\d+)\.(\d+)\.(\d+)", str(version or ""))
+    major, minor, patch = (int(x) for x in core.groups()) if core else (0, 1, 0)
     if kind == "major":
         return f"{major + 1}.0.0"
     if kind == "minor":

