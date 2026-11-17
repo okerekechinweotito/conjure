@@ -1,14 +1,14 @@
-"""Draw Conjure's 512x512 line-ghost icons as transparent PNGs, stdlib only.
+"""Draw Conjure's 512x512 line-skull icons as transparent PNGs, stdlib only.
 
 Crew paints a third-party app's sidebar and Library icon as a plain image (only built-in apps
 get theme-tinted line glyphs), but it swaps in ``iconPathDark`` on dark themes. So Conjure ships
-one dark line ghost for light themes (``icon.png``) and one light line ghost for dark themes
-(``icon-dark.png``), both transparent so they sit on any background.
+one dark line skull for light themes (``icon.png``) and one light line skull for dark themes
+(``icon-dark.png``), both transparent so they sit on any background. A skull, not a ghost:
+Crew's built-in Crew Companion already uses a ghost.
 
 Usage: python3 scripts/make_icon.py [OUT_DIR]   (default ui/assets)
 """
 
-import math
 import struct
 import sys
 import zlib
@@ -19,29 +19,51 @@ SS = 2  # supersampling factor
 LIGHT_THEME_INK = (82, 82, 91)  # drawn on light themes; close to the sidebar's resting icon grey
 DARK_THEME_INK = (161, 161, 170)  # drawn on dark themes; close to the sidebar's resting icon grey
 
-LEFT, RIGHT, HEAD_Y, HEAD_R, HEM_Y, HEM_AMP = 106, 406, 210, 150, 410, 40
 STROKE = 36
-EYES = ((206, 214, 24), (306, 214, 24))
+# Round cranium over a rounded jaw block, like the 24-unit Skull glyph scaled by 22.
+HEAD_X, HEAD_Y, HEAD_R = 256, 234, 176
+JAW_LEFT, JAW_RIGHT, JAW_TOP, JAW_BOTTOM, JAW_CORNER = 146, 366, 234, 454, 22
+EYES = ((190, 245, 42), (322, 245, 42))
+NOSE = (256, 298, 340, 20)  # apex x, apex y, base y, half base width
+TEETH = ((219, 380, 420), (293, 380, 420))  # centre x, top y, bottom y
 
 
-def in_ghost(x, y, inset=0):
-    """A round head over a straight body with three scalloped bumps along the hem.
+def in_rounded_rect(x, y, left, right, top, bottom, corner):
+    if not (left <= x <= right and top <= y <= bottom):
+        return False
+    cx = min(max(x, left + corner), right - corner)
+    cy = min(max(y, top + corner), bottom - corner)
+    return (x - cx) ** 2 + (y - cy) ** 2 <= corner * corner
+
+
+def in_skull(x, y, inset=0):
+    """The cranium circle joined to the jaw block.
 
     ``inset`` shrinks every edge by that many pixels, so the outer shape minus the inset shape
     is an even outline.
     """
-    left, right = LEFT + inset, RIGHT - inset
-    if (x - 256) ** 2 + (y - HEAD_Y) ** 2 <= (HEAD_R - inset) ** 2:
+    if (x - HEAD_X) ** 2 + (y - HEAD_Y) ** 2 <= (HEAD_R - inset) ** 2:
         return True
-    if left <= x <= right:
-        bump = (right - left) / 3
-        hem = HEM_Y - inset + HEM_AMP * math.sin(math.pi * (((x - left) % bump) / bump))
-        return HEAD_Y <= y <= hem
+    corner = max(JAW_CORNER - inset, 0)
+    return in_rounded_rect(x, y, JAW_LEFT + inset, JAW_RIGHT - inset, JAW_TOP, JAW_BOTTOM - inset, corner)
+
+
+def in_face(x, y):
+    """Filled eyes, nose and the two tooth lines."""
+    for ex, ey, er in EYES:
+        if (x - ex) ** 2 + (y - ey) ** 2 <= er * er:
+            return True
+    nx, ny, nb, nw = NOSE
+    if ny <= y <= nb and abs(x - nx) <= nw * (y - ny) / (nb - ny):
+        return True
+    for tx, top, bottom in TEETH:
+        if top <= y <= bottom and abs(x - tx) <= STROKE / 2:
+            return True
     return False
 
 
 def coverage():
-    """Alpha (0-255) per pixel: the ghost's outline and two eyes, antialiased."""
+    """Alpha (0-255) per pixel: the skull's outline and face, antialiased."""
     n = SIZE * SS
     scale = 1 / SS
     hits = bytearray(n * n)  # strength 0-255 per subsample
@@ -50,13 +72,8 @@ def coverage():
         row = j * n
         for i in range(n):
             x = (i + 0.5) * scale
-            if in_ghost(x, y) and not in_ghost(x, y, STROKE):
+            if (in_skull(x, y) and not in_skull(x, y, STROKE)) or in_face(x, y):
                 hits[row + i] = 255
-    for ex, ey, er in EYES:
-        for j in range(int((ey - er) * SS), int((ey + er) * SS) + 1):
-            for i in range(int((ex - er) * SS), int((ex + er) * SS) + 1):
-                if ((i + 0.5) * scale - ex) ** 2 + ((j + 0.5) * scale - ey) ** 2 <= er * er:
-                    hits[j * n + i] = 255
     alpha = []
     for y in range(SIZE):
         row = []

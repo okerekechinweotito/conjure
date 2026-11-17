@@ -99,11 +99,11 @@ conjure/
   "skills": ["skills/conjure-plan", "skills/conjure-generate", "skills/conjure-fix", "skills/conjure-app-rules"],
   "ui": {
     "entry": "dist/index.mjs",
-    "pages": [{ "route": "/apps/conjure", "label": "Conjure", "icon": "Ghost" }]
+    "pages": [{ "route": "/apps/conjure", "label": "Conjure", "icon": "Skull" }]
   },
   "backend": { "entryPoint": "backend/server.py", "type": "python", "port": "auto", "healthCheck": "/health", "routes": "/api/apps/conjure" },
   "contributes": {
-    "commands": [{ "id": "new-app", "title": "New Conjure app", "subtitle": "Open Conjure", "icon": "Ghost", "keywords": ["conjure", "app", "build"], "prompt": "Open the Sorcerer's Kitchen at /apps/conjure so I can conjure a new Crew app." }]
+    "commands": [{ "id": "new-app", "title": "New Conjure app", "subtitle": "Open Conjure", "icon": "Skull", "keywords": ["conjure", "app", "build"], "prompt": "Open the Sorcerer's Kitchen at /apps/conjure so I can conjure a new Crew app." }]
   },
   "permissions": { "api": ["/api/apps/conjure"], "events": ["chat_done", "chat_error", "app_reload"], "storage": true, "network": true },
   "dependencies": { "commands": ["kirocrew", "git", "node", "npm", "python3"] },
@@ -407,7 +407,7 @@ Flat fills only; no `linear-gradient` or `radial-gradient` (a unit test greps th
 
 **Chat pane.** The right pane mounts the host's `ChatEmbed` (exported by `@kirocrew/app-sdk` at runtime, not in the public docs) on the build's slot `conjure-<build id>`. It reads `GET /api/chat/slots/<slot>` through the app's API client, which `permissions.api: ["/api/chat"]` already allows, and it brings streaming, tool approvals, `[OPTIONS]` chips and Stop. While the plan waits for the user, its `onSend` posts to Conjure's `/builds/<id>/messages` so the pipeline sees the answer; otherwise ChatEmbed sends directly. The questions file shows above the composer with "Use recommended" buttons. If the host has no `ChatEmbed`, `ChatThread` shows the last messages read-only.
 
-Art: the sidebar and Library show `iconPath` / `iconPathDark` as plain images (Crew's `glyphAllowed` gate lets only built-in apps use named line glyphs, and a manifest `iconPath` outranks `ui.pages[].icon`), so Conjure ships `icon.png` (dark ink) and `icon-dark.png` (light ink), both transparent line ghosts 512×512, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
+Art: the sidebar and Library show `iconPath` / `iconPathDark` as plain images (Crew's `glyphAllowed` gate lets only built-in apps use named line glyphs, and a manifest `iconPath` outranks `ui.pages[].icon`), so Conjure ships `icon.png` (dark ink) and `icon-dark.png` (light ink), both transparent line skulls 512×512 drawn by `scripts/make_icon.py`, `hero-light.svg` and `hero-dark.svg` 1200×675, same palette.
 
 ## 12. Kiro patterns in the repo
 
