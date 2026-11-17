@@ -3,7 +3,7 @@
 generate (Brew): scaffold with ``kirocrew app init`` into the build dir, copy it
   into the app source dir without the scaffold's sample files, lay down the
   templates, then ask the Conjurer to write the app and wait for generate.done.
-check (Taste): Inquisitor + Taste; write findings-<round>.json.
+check (Taste): render the icon (art.py), Inquisitor + Taste; write findings-<round>.json.
 fix (Exorcise): send error findings, wait for fix-<n>.done, check again.
 After at most 3 fix rounds the build passes or fails and moves to report.
 """
@@ -13,7 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import ingredients, messages, smoke, templating
+from . import art, ingredients, messages, smoke, templating
 from .store import read_json, utc_now, write_json
 
 MAX_FIX_ROUNDS = 3
@@ -52,9 +52,10 @@ def _copy_scaffold(scaffold, dest):
             shutil.copy2(p, target)
 
 
-def wire(pipe, smoke_fn=None, validate_fn=None):
+def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
     smoke_fn = smoke_fn or smoke.run_all
     validate_fn = validate_fn or _validate
+    art_fn = art_fn or art.render
 
     async def generate(build_id):
         rec = pipe.store.get(build_id)
@@ -117,7 +118,9 @@ def wire(pipe, smoke_fn=None, validate_fn=None):
     async def check(build_id):
         rec = pipe.store.get(build_id)
         src = rec["sourcePath"]
-        found = await asyncio.to_thread(validate_fn, src)
+        # Render the icon first, so the validator sees the PNG and heroes made from this round's source.
+        found = await asyncio.to_thread(art_fn, src, str(pipe.store.apps_dir))
+        found += await asyncio.to_thread(validate_fn, src)
         found += await asyncio.to_thread(smoke_fn, src, planned_tools(rec.get("plan")))
         found = sorted({(f["rule"], f["path"], f["message"]): f for f in found}.values(),
                        key=lambda f: (f["rule"], f["path"], f["message"]))

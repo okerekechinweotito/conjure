@@ -1,10 +1,9 @@
 {
-  "render": "string.Template.safe_substitute with: name, display_name, description, initials, tagline, what_it_does, how_to_use, permissions, source_path",
+  "render": "string.Template.safe_substitute with: name, display_name, description, initials, tagline, icon (left for backend/art.py), what_it_does, how_to_use, permissions, source_path",
   "files": [
     { "src": "README.md.tmpl", "dest": "README.md", "ingredients": ["*"], "render": true },
     { "src": "art/hero-light.svg", "dest": "assets/hero-light.svg", "ingredients": ["*"], "render": true },
     { "src": "art/hero-dark.svg", "dest": "assets/hero-dark.svg", "ingredients": ["*"], "render": true },
-    { "src": "art/icon.svg", "dest": "assets/icon.svg", "ingredients": ["*"], "render": true },
     { "src": "ui/vite.config.ts", "dest": "ui/vite.config.ts", "ingredients": ["ui-page", "panel-tab", "session-control"], "render": false },
     { "src": "backend/python/server.py", "dest": "backend/server.py", "ingredients": ["backend", "file-menu"], "runtime": "python", "render": true },
     { "src": "backend/node/server.mjs", "dest": "backend/server.mjs", "ingredients": ["backend", "file-menu"], "runtime": "node", "render": true },

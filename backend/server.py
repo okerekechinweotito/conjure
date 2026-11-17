@@ -71,7 +71,8 @@ def create_app(root=None, data_dir=None, secret=None, **services):
     cli = services.get("cli") or CrewCli(store.apps_dir, scaffold_root=store.builds_dir)
     pipe = Pipeline(root, store, gw, cli, poll_s=services.get("poll_s", 2.0),
                     stage_timeout_s=services.get("stage_timeout_s", 900))
-    stages.wire(pipe, smoke_fn=services.get("smoke_fn"), validate_fn=services.get("validate_fn"))
+    stages.wire(pipe, smoke_fn=services.get("smoke_fn"), validate_fn=services.get("validate_fn"),
+                art_fn=services.get("art_fn"))
     report.wire(pipe)
     install.wire(pipe)
     pipe.recover()  # a fresh process owns no running build; settle what the last one left behind

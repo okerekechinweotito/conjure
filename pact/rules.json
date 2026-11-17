@@ -505,6 +505,39 @@
       "auto": true
     },
     {
+      "id": "STORE-003",
+      "statement": "The icon is a square PNG of at least 256x256 with transparency",
+      "severity": "error",
+      "source": "docs/crew/apps/publishing.md#image-assets",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "STORE-004",
+      "statement": "The icon source assets/icon.svg follows the app icon format: a coloured tile and a picture of at least 3 shapes, no text",
+      "severity": "error",
+      "source": "docs/house-rules.md#app-icon",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "validator",
+      "auto": true
+    },
+    {
+      "id": "STORE-005",
+      "statement": "The icon source exists, renders to assets/icon.png, and differs from every other app Conjure built",
+      "severity": "error",
+      "source": "docs/house-rules.md#app-icon",
+      "appliesTo": [
+        "*"
+      ],
+      "checker": "run",
+      "auto": true
+    },
+    {
       "id": "PLAT-001",
       "statement": "platform.os values are macos, linux or windows and installMode is server or client",
       "severity": "error",

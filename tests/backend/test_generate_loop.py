@@ -38,7 +38,9 @@ async def setup(make_client, tmp_path, script, validate_results=((),), smoke_res
     cli = FakeCli(data / "apps", cli_script or {"init": scaffold})
     cli.scaffold_root = (data / "builds").resolve()
     v, t = counting(validate_results), counting(smoke_results)
-    c, app = await make_client(gateway=gw, cli=cli, poll_s=0.01, stage_timeout_s=timeout, validate_fn=v, smoke_fn=t)
+    # The icon renderer has its own tests (tests/backend/test_art.py); these tests drive the stage loop.
+    c, app = await make_client(gateway=gw, cli=cli, poll_s=0.01, stage_timeout_s=timeout, validate_fn=v, smoke_fn=t,
+                               art_fn=lambda src, apps_dir: [])
     return c, gw, sim, cli, v
 
 

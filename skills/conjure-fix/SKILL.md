@@ -14,6 +14,7 @@ You receive error findings (rule id, path, message) in a DATA block and the fix 
 2. Fix the cause in the app's own files. Never weaken a rule, never delete a check, never edit the Pact, the validator or Conjure's own files.
 3. If a finding is an environment problem (for example `RUN-UI` with "npm install failed", which is usually no network), do not change code for it. Leave a one-line note in `signals/fix-<n>.notes` saying so.
 4. Change nothing that no finding asks for.
+5. For an icon finding (`STORE-003`, `STORE-004`, `STORE-005`), redraw `assets/icon.svg` to the format in `docs/house-rules.md#app-icon` and keep `iconPath` at `assets/icon.png`. Never write `assets/icon.png` yourself; Conjure renders it.
 
 ## Signal
 

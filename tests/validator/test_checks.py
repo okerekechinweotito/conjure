@@ -2,6 +2,7 @@
 
 import copy
 import json
+import struct
 import sys
 from pathlib import Path
 
@@ -57,6 +58,20 @@ app.router.add_post("/api/f", health)
 web.run_app(app, host="127.0.0.1", port=int(os.environ["PORT"]))
 """
 
+GOOD_ICON = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+    '<rect width="24" height="24" rx="5.5" fill="#2F6FB5"/>'
+    '<g fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round">'
+    '<circle cx="12" cy="12" r="6"/><path d="M12 8v4l3 2"/><line x1="12" y1="3.5" x2="12" y2="5"/></g></svg>'
+)
+
+
+def png_bytes(width, height, colour_type=6):
+    """Just enough of a PNG for the header check: signature and IHDR."""
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, colour_type, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + ihdr + b"\0\0\0\0"
+
+
 VITE = """export default { build: { rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime', 'lucide-react', /^@kirocrew\\/app-sdk/] } } }"""
 
 FILES = {
@@ -72,7 +87,8 @@ FILES = {
     "backend/server.py": SERVER,
     "backend/hooks.py": "def on_startup(ctx):\n    return None\n",
     "mcp/server.py": "print('mcp')\n",
-    "assets/icon.png": "png",
+    "assets/icon.png": png_bytes(512, 512),
+    "assets/icon.svg": GOOD_ICON,
     "assets/hero.svg": "<svg/>",
     "assets/shot.png": "png",
 }
@@ -87,7 +103,10 @@ def build(tmp_path, manifest, files):
             continue
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(body)
+        if isinstance(body, bytes):
+            p.write_bytes(body)
+        else:
+            p.write_text(body)
     return root
 
 
@@ -168,6 +187,8 @@ CASES = [
     ("DEP-001", m(dependencies={"commands": ["rm -rf /"]})),
     ("STORE-001", m(screenshots=["assets/shot.png"] * 6)),
     ("STORE-002", m(heroImage="assets/missing.svg")),
+    ("STORE-003", f(assets__icon_DOT_png=png_bytes(64, 64))),
+    ("STORE-004", f(assets__icon_DOT_svg=GOOD_ICON.replace("<circle", '<text x="4" y="16">AB</text><circle'))),
     ("PLAT-001", m(platform={"os": ["beos"]})),
     ("LIFE-001", m(lifecycle="forever")),
     ("DOC-001", f(README_DOT_md=None)),

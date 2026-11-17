@@ -25,6 +25,7 @@ You receive a message with the build dir, the plan schema, the Old Scrolls (Crew
    - `notBuilt`: features from the request you will not build, each with a one-line `reason` and `docRef`.
    - `credentials`: any key or account the app needs. The user supplies it at run time through `setup.configSchema` (app settings) or the environment. Never ask for a secret value.
    - `suggestions`: simpler options, for example "a skill alone covers the lookup part".
+   - `icon`: `idea`, one line naming the picture that shows what this app does (for example "a broom sweeping cobwebs off a branch"), and `color`, the tile colour as `#RRGGBB`. Pick a real colour, not grey, and a picture no other app is likely to share. Never initials or letters.
 5. If the selections and the incantation disagree (for example the text asks for a dashboard but no `ui-page` is selected), ask which wins (step 3) instead of guessing.
 5a. When the user replies or asks for changes, Conjure removes `plan.json`. Always end that turn by writing a complete `plan.json` again (the same plan if nothing changes) or `signals/questions.json`. Never answer only in chat: the Approve button needs the file.
 6. For a **change** build, read the existing app source first, keep `name`, list every file in `filesToChange`, and set `bump` (`patch` fixes, `minor` features, `major` breaking agent or MCP tool changes).

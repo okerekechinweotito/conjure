@@ -9,9 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend import templating  # noqa: E402
+from backend import art, templating  # noqa: E402
 from validator import validate  # noqa: E402
 
+ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        '<rect width="24" height="24" rx="5.5" fill="#7A3FB0"/>'
+        '<g fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M6 18 18 6"/><path d="M14 6h4v4"/><circle cx="8" cy="8" r="2"/></g></svg>')
 ALL = ["skill", "agent", "ui-page", "backend", "mcp", "store-art"]
 
 
@@ -25,7 +29,7 @@ def assemble_app(tmp_path, runtime="python"):
         "name": "templ-app", "version": "0.1.0", "displayName": "Templ App",
         "description": "An app built from every template", "author": "conjure",
         "minKiroCrewVersion": "0.12.0", "tags": ["test"],
-        "iconPath": "assets/icon.svg", "heroImage": "assets/hero-light.svg", "heroImageDark": "assets/hero-dark.svg",
+        "iconPath": "assets/icon.png", "heroImage": "assets/hero-light.svg", "heroImageDark": "assets/hero-dark.svg",
         "ui": {"entry": "dist/index.mjs", "pages": [{"route": "/apps/templ-app", "label": "Templ", "icon": "Package"}]},
         "backend": {"entryPoint": entry, "type": runtime, "port": "auto", "healthCheck": "/health"},
         "mcpServers": {"templ-app": {"command": "python3", "args": ["mcp/server.py"]}},
@@ -34,6 +38,8 @@ def assemble_app(tmp_path, runtime="python"):
     (root / "app.json").write_text(json.dumps(manifest))
     (root / "ui" / "dist").mkdir(parents=True)
     (root / "ui" / "dist" / "index.mjs").write_text("export function mount(){}\n")
+    (root / "assets" / "icon.svg").write_text(ICON)  # the Conjurer draws this; art.py renders the PNG
+    assert art.render(root, tmp_path / "no-other-apps") == []
     return root, written
 
 

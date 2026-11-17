@@ -44,6 +44,7 @@ This file is both the Conjurer's skill and the repo's `app-rules` steering file 
 
 ## Always
 
+- Each app gets its own icon: draw `assets/icon.svg` (a coloured 24×24 tile with a picture of what the app does, no text) to the format in `docs/house-rules.md#app-icon`. Conjure renders it to `assets/icon.png`, which `iconPath` points at.
 - No secrets in files: read keys from app config (`setup.configSchema`) or the environment.
 - No placeholder words or scaffold leftovers (`sample-agent`, `sample-skill`). <!-- inquisitor-ignore: SEC-002 -->
 - `README.md` has the sections What it does, Install, Use, Permissions.

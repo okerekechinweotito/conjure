@@ -159,6 +159,9 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 5. THE generated app SHALL contain real, working code for every `build` and `unchecked` item in the plan, with no placeholder text, `TODO` markers or leftover sample files.
 6. THE generated app SHALL include a `README.md` stating what the app does, how to install and use it, and which permissions it declares and why.
 7. THE generated app SHALL include an icon and light and dark hero images at the paths declared in `app.json`.
+   a. THE icon SHALL be a picture of what the app does, drawn by the Conjurer as `assets/icon.svg`: a 24×24 coloured tile with a line drawing on it, never initials or a plain tile. The plan SHALL name the picture and the tile colour (`icon.idea`, `icon.color`).
+   b. THE SYSTEM SHALL render `assets/icon.svg` to `assets/icon.png` (512×512, what `iconPath` points at) on every check, and SHALL redraw the hero images with the same picture while they are still Conjure's template.
+   c. IF the icon source is missing, uses text, transforms or unsupported parts, has fewer than 3 drawn shapes, has a grey-only palette, has too little contrast, or matches another app Conjure built THEN the check SHALL fail with a finding, so the Conjurer redraws it in a fix round.
 8. THE generated app SHALL be a git repository with an initial commit once checks pass.
 9. THE SYSTEM SHALL write only inside the generated app source directory during generation.
 

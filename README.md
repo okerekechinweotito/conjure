@@ -20,7 +20,7 @@ Any AI can write an `app.json`. Most get Crew's rules wrong in quiet ways: a pat
 
 ### The Pact: the rulebook every app must pass
 
-The Pact is the heart of Conjure. It holds **58 rules**, and each one is a real Crew rule, taken from a named section of the Crew docs. Every rule is a concrete check, not advice: a required field, a naming format, a limit, a file that must exist, a server that must answer.
+The Pact is the heart of Conjure. It holds **61 rules**, and each one is a real Crew rule, taken from a named section of the Crew docs. Every rule is a concrete check, not advice: a required field, a naming format, a limit, a file that must exist, a server that must answer.
 
 | Area | Rules | Examples |
 |---|---|---|
@@ -37,7 +37,7 @@ The Pact is the heart of Conjure. It holds **58 rules**, and each one is a real 
 
 | Fact | Number |
 |---|---|
-| Rules | 58 |
+| Rules | 61 |
 | Checked by the Inquisitor (`validator/`) | 50 |
 | Checked by running the app | 7 |
 | Left for a person to judge | 1 |
@@ -79,7 +79,7 @@ Every new app starts from Crew's official `kirocrew app init` scaffold, then Con
 | `templates/backend/python/server.py`, `templates/backend/node/server.mjs` | `127.0.0.1` on `$PORT`, `/health`, and the proxy signature check |
 | `templates/mcp/server.py` | an MCP server with typed tools |
 | `templates/README.md.tmpl` | the four README sections Crew asks for |
-| `templates/art/` | icon and light/dark hero art |
+| `templates/art/` | light/dark hero art; each app draws its own `assets/icon.svg`, which `backend/art.py` renders to `icon.png` |
 
 ## Sources: every rule comes from Kiro
 
@@ -141,7 +141,7 @@ Six rules come from `docs/house-rules.md` instead of the Crew docs. Each fills a
 
 **What's built in**
 
-- Docs, not memory. A local copy of the manifest, SDK and publishing docs, plus the Pact: 58 rules from those docs, each a concrete check such as a required field, a naming format or a placement limit.
+- Docs, not memory. A local copy of the manifest, SDK and publishing docs, plus the Pact: 61 rules from those docs, each a concrete check such as a required field, a naming format or a placement limit.
 - The conventions. Manifest fields, agent definitions, SKILL.md front matter, crons, contributes.commands, panel tabs, session controls, setup lifecycle hooks and backend.hooks.
 - Crew-ready code. UI pages use @kirocrew/app-sdk with React and the SDK kept external. Backends verify the X-KiroCrew-Proxy signature and bind to 127.0.0.1.
 - Safe by design. The build agent has no shell and can only read and write files inside Conjure's own data folder.
@@ -158,7 +158,7 @@ Describe the app in a few sentences, and Conjure:
 
 1. **Divine** (plan): shows what it will build, what it will not build and why, and the permissions the app will declare. Nothing is written until you approve.
 2. **Brew** (generate): starts from the official `kirocrew app init` scaffold and Conjure's templates, then the Conjurer agent writes the app.
-3. **Taste** (check): the Inquisitor (`python3 -m validator`) checks the app against the Pact, 58 rules taken from the Crew docs, then the app is built and started for a moment.
+3. **Taste** (check): the Inquisitor (`python3 -m validator`) checks the app against the Pact, 61 rules taken from the Crew docs, then the app is built and started for a moment.
 4. **Exorcise** (fix): the agent fixes error findings, up to 3 rounds.
 5. **Omen** (report): writes `CONJURE_REPORT.md`. Install steps come first, then what was built and not built, the Pact results (failures first; the page shows 3 and folds the rest and the not-applicable rules), and a ready App Store registry entry with the publishing checklist. Items the Pact proved are ticked; the two only you can judge are left for you.
 6. **Summon** (install): asks once, then installs and enables the app, or hands you the exact steps when Crew needs you, the owner, to do it.
