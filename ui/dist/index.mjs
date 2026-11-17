@@ -1,5 +1,5 @@
 import { jsx as e, jsxs as a, Fragment as D } from "react/jsx-runtime";
-import { createContext as tn, useState as f, useContext as an, useEffect as U, useRef as Z, useMemo as cn, useCallback as se, useLayoutEffect as rn, Fragment as ne } from "react";
+import { createContext as tn, useState as f, useContext as an, useEffect as U, useRef as V, useMemo as cn, useCallback as se, useLayoutEffect as rn, Fragment as ne } from "react";
 import { LoaderCircle as _, WandSparkles as on, Cpu as sn, ChevronDown as ln, Check as dn, Ghost as De, Plus as un, MessageSquare as pn, CircleCheck as jn, CircleX as hn, TriangleAlert as fn, Pause as mn, Eye as gn, ChevronRight as xn, Pencil as bn, Copy as yn, X as wn, Trash2 as vn, FolderOpen as Nn } from "lucide-react";
 import { useTheme as An, useNavBadge as Cn, useNavigate as le, ChatEmbed as xe } from "@kirocrew/app-sdk";
 import { MarkdownRenderer as re } from "@kirocrew/app-sdk/ui";
@@ -449,7 +449,7 @@ function ct({ all: n, value: t, onChange: c, added: i }) {
 }
 function Ke({ buildId: n, current: t }) {
   var M;
-  const [c, i] = f([]), [r, l] = f(t ?? ""), [u, o] = f(null), [j, d] = f(!1), [h, g] = f(!1), [y, v] = f(""), [w, p] = f(0), x = Z(null);
+  const [c, i] = f([]), [r, l] = f(t ?? ""), [u, o] = f(null), [j, d] = f(!1), [h, g] = f(!1), [y, v] = f(""), [w, p] = f(0), x = V(null);
   U(() => {
     k.get("/models").then((s) => {
       i(s.models ?? []), l((m) => m || t || s.default || "");
@@ -544,16 +544,18 @@ function Ke({ buildId: n, current: t }) {
     u && /* @__PURE__ */ e("span", { className: "cj-error cj-small", children: u })
   ] });
 }
-const Q = { rail: [160, 340], chat: [360, 760], mainMin: 420, gap: 12 }, P = { rail: 211, chat: 540 }, Oe = "conjure.panes", Ne = 16, Ae = (n, [t, c]) => Math.min(c, Math.max(t, Math.round(n)));
-function rt(n, t) {
-  let c = Ae(n.rail, Q.rail), i = Ae(n.chat, Q.chat);
+const Z = { rail: [160, 340], chat: [360, 760], mainMin: 420, gap: 12 }, P = { rail: 176, chat: 0 }, rt = 420, it = 790, Oe = "conjure.panes.v2", Ne = 16, Ae = (n, [t, c]) => Math.min(c, Math.max(t, Math.round(n)));
+function ot(n, t) {
+  let c = Ae(n.rail, Z.rail);
+  const i = !(n.chat > 0);
+  let r = Ae(i ? t > 0 ? t - 2 * Z.gap - c - it : rt : n.chat, Z.chat);
   if (t > 0) {
-    const r = t - 2 * Q.gap - Q.mainMin;
-    c + i > r && (i = Math.max(Q.chat[0], r - c)), c + i > r && (c = Math.max(Q.rail[0], r - i));
+    const l = t - 2 * Z.gap - Z.mainMin;
+    c + r > l && (r = Math.max(Z.chat[0], l - c)), c + r > l && (c = Math.max(Z.rail[0], l - r));
   }
-  return { rail: c, chat: i };
+  return { rail: c, chat: r };
 }
-function it() {
+function st() {
   try {
     const n = JSON.parse(window.localStorage.getItem(Oe) || "null");
     return { rail: Number(n == null ? void 0 : n.rail) || P.rail, chat: Number(n == null ? void 0 : n.chat) || P.chat };
@@ -561,14 +563,14 @@ function it() {
     return { ...P };
   }
 }
-function ot(n) {
+function lt(n) {
   try {
     window.localStorage.setItem(Oe, JSON.stringify(n));
   } catch {
   }
 }
-function st() {
-  const n = Z(null), [t, c] = f(() => it()), [i, r] = f(0);
+function dt() {
+  const n = V(null), [t, c] = f(() => st()), [i, r] = f(0);
   U(() => {
     const o = n.current;
     if (!o) return;
@@ -579,13 +581,13 @@ function st() {
       d == null || d.disconnect(), window.removeEventListener("resize", j);
     };
   }, []);
-  const l = rt(t, i), u = se((o, j = !0) => {
-    c(o), j && ot(o);
+  const l = ot(t, i), u = se((o, j = !0) => {
+    c(o), j && lt(o);
   }, []);
   return { shell: n, fit: l, want: t, total: i, set: u };
 }
 function Ce({ side: n, value: t, onChange: c, onReset: i }) {
-  const [r, l] = f(!1), u = Z({ x: 0, v: 0 }), [o, j] = Q[n], d = n === "rail" ? 1 : -1, h = n === "rail" ? "Resize the builds list" : "Resize the chat";
+  const [r, l] = f(!1), u = V({ x: 0, v: 0 }), [o, j] = Z[n], d = n === "rail" ? 1 : -1, h = n === "rail" ? "Resize the builds list" : "Resize the chat";
   function g(p) {
     var x, C;
     p.preventDefault(), u.current = { x: p.clientX, v: t }, l(!0), (C = (x = p.currentTarget).setPointerCapture) == null || C.call(x, p.pointerId), document.body.style.userSelect = "none";
@@ -624,7 +626,7 @@ function Ce({ side: n, value: t, onChange: c, onReset: i }) {
     }
   );
 }
-function lt({ spells: n, onPick: t, picked: c }) {
+function ut({ spells: n, onPick: t, picked: c }) {
   return n.length === 0 ? null : /* @__PURE__ */ a("div", { className: "cj-stack cj-tight", "aria-labelledby": "cj-starters", children: [
     /* @__PURE__ */ e("span", { id: "cj-starters", className: "cj-small", children: /* @__PURE__ */ e(z, { name: "starters" }) }),
     /* @__PURE__ */ e("ul", { className: "cj-chips", children: n.map((i) => /* @__PURE__ */ e("li", { children: /* @__PURE__ */ e(
@@ -639,7 +641,7 @@ function lt({ spells: n, onPick: t, picked: c }) {
     ) }, i.id)) })
   ] });
 }
-const dt = {
+const pt = {
   dark: {
     bg: "#0F0D12",
     // night
@@ -684,18 +686,18 @@ function Te(n) {
   const t = typeof n == "string" ? n.toLowerCase() : "";
   return t === "light" || t.endsWith("-light") ? "light" : t === "dark" || t.endsWith("-dark") ? "dark" : (typeof document < "u" ? document.documentElement.dataset.mode : void 0) === "light" ? "light" : "dark";
 }
-function ut(n) {
-  return Object.fromEntries(Object.entries(dt[Te(n)]).map(([t, c]) => [`--cj-${t}`, c]));
+function jt(n) {
+  return Object.fromEntries(Object.entries(pt[Te(n)]).map(([t, c]) => [`--cj-${t}`, c]));
 }
-const pt = '.conjure{background:var(--cj-bg);color:var(--cj-text);height:100%;min-height:520px;font-family:inherit;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}.conjure .cj-header{justify-content:space-between;flex:none}.conjure .cj-header h1{margin:0;font-size:1.25em}.conjure .cj-shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--cj-rail, 211px) minmax(0,1fr) var(--cj-chat, 540px);position:relative;gap:12px}.conjure .cj-rail,.conjure .cj-main,.conjure .cj-chat{min-height:0;overflow-y:auto}.conjure .cj-chat{display:flex;flex-direction:column;gap:10px}.conjure .cj-messages{flex:1;min-height:0;overflow-y:auto;list-style:none;padding:0;margin:0}.conjure .cj-chat{padding:10px;overflow:hidden}.conjure .cj-embed{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.conjure .cj-embed>*{flex:1;min-height:0}.conjure .cj-questions{display:flex;flex-direction:column;gap:8px;padding:8px 4px}.conjure .cj-question{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.conjure .cj-bubble{border:1px solid var(--cj-border);border-radius:10px;padding:8px 10px;white-space:pre-wrap}.conjure .cj-bubble-user{align-self:flex-end;background:var(--cj-bg);color:var(--cj-muted)}.conjure button.cj-primary.cj-small{padding:5px 10px}@media (max-width: 900px){.conjure{height:auto}.conjure .cj-shell{grid-template-columns:1fr}.conjure .cj-rail,.conjure .cj-main,.conjure .cj-chat{overflow:visible}}.conjure .cj-small{font-size:.85em}.conjure .cj-tight{gap:6px}.conjure h2.cj-small{margin:4px 0 0}.conjure .cj-chips,.conjure .cj-builds{list-style:none;padding:0;margin:0;display:flex;gap:6px}.conjure .cj-chips{flex-wrap:wrap}.conjure .cj-builds{flex-direction:column}.conjure button.cj-chip{background:transparent;color:var(--cj-text);border:1px solid var(--cj-border);border-radius:999px;padding:4px 10px;font:inherit;font-size:.85em;cursor:pointer}.conjure button.cj-chip[aria-pressed=true]{border-color:var(--cj-ghost);color:var(--cj-ghost)}.conjure button.cj-build{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;color:var(--cj-text);border:1px solid transparent;border-radius:8px;padding:6px 8px;font:inherit;cursor:pointer}.conjure button.cj-build:hover{border-color:var(--cj-border)}.conjure button.cj-build[aria-current=true]{background:var(--cj-surface);border-color:var(--cj-border)}.conjure .cj-card{display:flex;align-items:center;gap:4px;border:1px solid var(--cj-border);border-radius:8px;padding-right:4px}.conjure .cj-card[data-selected=true]{background:var(--cj-surface);border-color:var(--cj-accentText)}.conjure .cj-card button.cj-build{flex:1;min-width:0;border:0;background:transparent}.conjure .cj-icons{display:flex;gap:2px;flex:none}.conjure button.cj-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;background:transparent;color:var(--cj-muted);border:1px solid transparent;border-radius:6px;cursor:pointer}.conjure button.cj-icon:hover{color:var(--cj-text);border-color:var(--cj-border)}.conjure button.cj-icon.cj-error{color:var(--cj-danger)}.conjure button.cj-link{background:none;border:0;padding:0;color:var(--cj-ghost);font:inherit;cursor:pointer;text-decoration:underline}.conjure button.cj-link.cj-error{color:var(--cj-danger)}.conjure button.cj-chip:focus-visible,.conjure button.cj-build:focus-visible,.conjure button.cj-link:focus-visible{outline:2px solid var(--cj-accent);outline-offset:2px}.conjure *{box-sizing:border-box}.conjure h1,.conjure h2,.conjure h3{color:var(--cj-text);margin:0 0 8px}.conjure .cj-label-plain{color:var(--cj-muted);font-weight:400;font-size:.85em}.conjure .cj-muted{color:var(--cj-muted)}.conjure .cj-panel{background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:12px;padding:16px}.conjure .cj-stack{display:flex;flex-direction:column;gap:12px}.conjure .cj-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.conjure button.cj-primary{background:var(--cj-accent);color:var(--cj-onAccent);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.conjure button.cj-primary:disabled{opacity:.6;cursor:not-allowed}.conjure button.cj-primary .cj-label-plain{color:var(--cj-onAccent)}.conjure button.cj-secondary{background:transparent;color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:8px 12px;cursor:pointer}.conjure button:focus-visible,.conjure input:focus-visible,.conjure textarea:focus-visible,.conjure summary:focus-visible{outline:2px solid var(--cj-accent);outline-offset:2px}.conjure textarea,.conjure input[type=text]{width:100%;background:var(--cj-bg);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:10px;font:inherit}.conjure textarea:focus,.conjure input[type=text]:focus{border-color:var(--cj-accent);outline:1px solid var(--cj-accent);outline-offset:0}.conjure .cj-tag{display:inline-block;border:1px solid var(--cj-bruise);color:var(--cj-bruise);border-radius:999px;padding:0 8px;font-size:.75em}.conjure .cj-warn{color:var(--cj-warn)}.conjure .cj-ok{color:var(--cj-ghost)}.conjure .cj-error{color:var(--cj-danger)}.conjure .cj-stages{display:flex;gap:2px;row-gap:6px;align-items:center;flex-wrap:wrap;flex:1 1 auto;min-width:0;list-style:none;padding:0;margin:0}.conjure .cj-stage{border:1px solid var(--cj-border);border-radius:8px;padding:3px 8px;font-size:.85em;white-space:nowrap;color:var(--cj-muted)}.conjure .cj-stage[data-state=done]{color:var(--cj-accentText);border-color:var(--cj-accentText)}.conjure .cj-stage[data-state=current]{color:var(--cj-onAccent);background:var(--cj-accent);border-color:var(--cj-accent);font-weight:700}.conjure .cj-stage[data-state=failed]{color:var(--cj-danger);border-color:var(--cj-danger)}.conjure .cj-arrow{display:inline-flex;list-style:none;color:var(--cj-muted)}.conjure .cj-stage[data-state=current] .cj-label-plain{color:var(--cj-onAccent)}.conjure .cj-arrow[data-state=reached],.conjure .cj-arrow[data-state=working]{color:var(--cj-accentText)}.conjure .cj-spin{display:inline-flex;transform-origin:50% 50%;animation:cj-spin 1s linear infinite}.conjure table{width:100%;border-collapse:collapse}.conjure th,.conjure td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cj-border)}.conjure .cj-with-icon{display:inline-flex;align-items:center;gap:8px}.conjure .cj-ghost{display:inline-flex;vertical-align:middle;color:var(--cj-ghost)}.conjure .cj-ghost[data-running=true]{animation:cj-float 1.4s ease-in-out infinite}@keyframes cj-float{0%,to{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes cj-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.conjure .cj-ghost[data-running=true],.conjure .cj-spin{animation:none}}.conjure .cj-pass{color:var(--cj-accentText)}.conjure .cj-rules{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.conjure .cj-rule{display:grid;grid-template-columns:18px 76px 1fr;gap:6px;align-items:start}.conjure .cj-rule>.cj-small{grid-column:3}.conjure button.cj-link.cj-plain-link{color:var(--cj-accent);text-decoration:none;font-weight:600}.conjure button.cj-link.cj-plain-link:hover{text-decoration:underline}.conjure button.cj-build strong{font-size:.85em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.conjure button.cj-icon{position:relative}.conjure button.cj-icon[data-tip]:hover:after,.conjure button.cj-icon[data-tip]:focus-visible:after{content:attr(data-tip);position:absolute;right:0;top:calc(100% + 4px);z-index:20;white-space:nowrap;font-size:11px;padding:3px 6px;border-radius:4px;background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);pointer-events:none;box-shadow:0 2px 6px #00000040}.conjure .cj-rail,.conjure .cj-main,.conjure .cj-chat,.conjure .cj-scrollbox{overscroll-behavior:contain}.conjure .cj-scrollbox{overflow-y:auto}.conjure .cj-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.conjure .cj-track{flex-wrap:nowrap;min-width:0}.conjure button.cj-cancel:hover,.conjure button.cj-cancel:focus-visible{border-color:var(--cj-danger);color:var(--cj-danger)}@media (min-width: 901px){.conjure .cj-main{display:flex;flex-direction:column;overflow:hidden}.conjure .cj-main>*{flex:0 1 auto;min-height:0;overflow-y:auto}.conjure .cj-main>.cj-fixed{flex:none;overflow:visible}}.conjure .cj-model{position:relative;display:flex;flex-direction:column;gap:4px;padding-top:4px}.conjure button.cj-model-trigger{display:inline-flex;align-items:center;gap:6px;height:28px;min-width:0;align-self:flex-start;background:transparent;border:0;padding:0 4px;border-radius:6px;color:var(--cj-muted);font:inherit;font-size:12px;cursor:pointer}.conjure button.cj-model-trigger:hover{color:var(--cj-text)}.conjure .cj-model-name{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.conjure .cj-model-chev{flex:none}.conjure .cj-model-menu{position:absolute;bottom:calc(100% + 4px);left:0;z-index:30;width:min(320px,100%);max-height:300px;display:flex;flex-direction:column;background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:12px;box-shadow:0 8px 24px #00000059;overflow:hidden}.conjure .cj-model-menu input[type=text]{margin:6px;width:calc(100% - 12px);padding:4px 8px;font-size:13px}.conjure .cj-model-list{list-style:none;margin:0;padding:4px;overflow-y:auto;flex:1;min-height:0}.conjure .cj-model-row{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;cursor:pointer}.conjure .cj-model-row[data-active=true]{background:var(--cj-bg)}.conjure .cj-model-check{width:14px;flex:none;color:var(--cj-accent);display:inline-flex}.conjure .cj-model-text{display:flex;flex-direction:column;min-width:0}.conjure .cj-model-title{font-size:13px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conjure .cj-model-row[aria-selected=true] .cj-model-title{color:var(--cj-accent)}.conjure .cj-model-id{font-size:11px;color:var(--cj-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conjure .cj-model-empty{padding:10px;font-size:12px;color:var(--cj-muted)}.conjure .cj-model-foot{padding:6px 12px;font-size:11px;color:var(--cj-muted);border-top:1px solid var(--cj-border)}.conjure button.cj-secondary.cj-go:hover,.conjure button.cj-secondary.cj-go:focus-visible{border-color:var(--cj-accent);color:var(--cj-accent)}.conjure button.cj-secondary.cj-go:disabled{cursor:not-allowed}.conjure .cj-report{display:flex;flex-direction:column;gap:20px;padding-top:10px}.conjure .cj-report-section+.cj-report-section{border-top:1px solid var(--cj-border);padding-top:16px}.conjure .cj-folders{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.conjure .cj-builds li:nth-last-child(-n+2) button.cj-icon[data-tip]:hover:after,.conjure .cj-builds li:nth-last-child(-n+2) button.cj-icon[data-tip]:focus-visible:after{top:auto;bottom:calc(100% + 4px)}.conjure .cj-busy-note{margin:0;padding:6px 4px}.conjure .cj-dialog{padding:12px;gap:10px}.conjure .cj-rail .cj-dialog:not(.cj-panel){border:1px solid var(--cj-border);border-radius:12px}.conjure .cj-dialog-title{display:flex;flex-direction:column;gap:2px;margin:0;font-size:1em}.conjure .cj-dialog-app{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;font-weight:600;overflow-wrap:anywhere;color:var(--cj-text)}.conjure .cj-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:.85em}.conjure .cj-facts dt{color:var(--cj-muted)}.conjure .cj-facts dd{margin:0;overflow-wrap:anywhere}.conjure .cj-facts code{font-size:.95em}.conjure .cj-note{margin:0;font-size:.85em;color:var(--cj-muted)}.conjure .cj-steps{margin:0;padding-left:18px;font-size:.9em;display:flex;flex-direction:column;gap:4px}.conjure .cj-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.conjure .cj-actions button{white-space:nowrap}.conjure .cj-dialog pre,.conjure pre.cj-cmds{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8em;padding:8px;border-radius:8px;background:var(--cj-bg);border:1px solid var(--cj-border)}.conjure details>summary.cj-small{cursor:pointer;color:var(--cj-muted)}.conjure button.cj-secondary.cj-small{padding:5px 10px}.conjure button.cj-danger-fill{background:var(--cj-dangerFill);color:var(--cj-onAccent);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.conjure button.cj-danger-fill.cj-small{padding:5px 10px}.conjure button.cj-danger-fill:disabled{opacity:.6;cursor:not-allowed}.conjure button.cj-danger-fill .cj-label-plain{color:var(--cj-onAccent)}.conjure button.cj-primary:hover:not(:disabled),.conjure button.cj-danger-fill:hover:not(:disabled){filter:brightness(1.15)}.conjure button.cj-primary:active:not(:disabled),.conjure button.cj-danger-fill:active:not(:disabled){filter:brightness(.92)}.conjure .cj-resize{position:absolute;top:0;bottom:0;width:12px;z-index:3;cursor:col-resize;touch-action:none;outline:none}.conjure .cj-resize[data-side=rail]{left:var(--cj-rail, 211px)}.conjure .cj-resize[data-side=chat]{right:var(--cj-chat, 540px)}.conjure .cj-resize:after{content:"";position:absolute;top:8px;bottom:8px;left:5px;width:2px;border-radius:2px;background:transparent}.conjure .cj-resize:hover:after,.conjure .cj-resize:focus-visible:after,.conjure .cj-resize[data-dragging=true]:after{background:#8e48ff}.conjure .cj-resize:after{transition:background-color 0s linear 0s}.conjure .cj-resize:hover:after{transition-delay:.4s}.conjure .cj-resize:focus-visible:after,.conjure .cj-resize[data-dragging=true]:after{transition-delay:0s}.conjure .cj-resize:focus:not(:focus-visible):after{background:transparent}@media (max-width: 900px){.conjure .cj-resize{display:none}}', ce = { ingredients: [], backendRuntime: "python", os: ["macos", "linux", "windows"], lifecycle: "gateway", letConjureDecide: !0 };
-function jt(n, t) {
+const ht = '.conjure{background:var(--cj-bg);color:var(--cj-text);height:100%;min-height:520px;font-family:inherit;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}.conjure .cj-header{justify-content:space-between;flex:none}.conjure .cj-header h1{margin:0;font-size:1.25em}.conjure .cj-shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--cj-rail, 176px) minmax(0,1fr) var(--cj-chat, 420px);position:relative;gap:12px}.conjure .cj-rail,.conjure .cj-main,.conjure .cj-chat{min-height:0;overflow-y:auto}.conjure .cj-chat{display:flex;flex-direction:column;gap:10px}.conjure .cj-messages{flex:1;min-height:0;overflow-y:auto;list-style:none;padding:0;margin:0}.conjure .cj-chat{padding:10px;overflow:hidden}.conjure .cj-embed{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.conjure .cj-embed>*{flex:1;min-height:0}.conjure .cj-questions{display:flex;flex-direction:column;gap:8px;padding:8px 4px}.conjure .cj-question{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.conjure .cj-bubble{border:1px solid var(--cj-border);border-radius:10px;padding:8px 10px;white-space:pre-wrap}.conjure .cj-bubble-user{align-self:flex-end;background:var(--cj-bg);color:var(--cj-muted)}.conjure button.cj-primary.cj-small{padding:5px 10px}@media (max-width: 900px){.conjure{height:auto}.conjure .cj-shell{grid-template-columns:1fr}.conjure .cj-rail,.conjure .cj-main,.conjure .cj-chat{overflow:visible}}.conjure .cj-small{font-size:.85em}.conjure .cj-tight{gap:6px}.conjure h2.cj-small{margin:4px 0 0}.conjure .cj-chips,.conjure .cj-builds{list-style:none;padding:0;margin:0;display:flex;gap:6px}.conjure .cj-chips{flex-wrap:wrap}.conjure .cj-builds{flex-direction:column}.conjure button.cj-chip{background:transparent;color:var(--cj-text);border:1px solid var(--cj-border);border-radius:999px;padding:4px 10px;font:inherit;font-size:.85em;cursor:pointer}.conjure button.cj-chip[aria-pressed=true]{border-color:var(--cj-ghost);color:var(--cj-ghost)}.conjure button.cj-build{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;color:var(--cj-text);border:1px solid transparent;border-radius:8px;padding:6px 8px;font:inherit;cursor:pointer}.conjure button.cj-build:hover{border-color:var(--cj-border)}.conjure button.cj-build[aria-current=true]{background:var(--cj-surface);border-color:var(--cj-border)}.conjure .cj-card{display:flex;align-items:center;gap:4px;border:1px solid var(--cj-border);border-radius:8px;padding-right:4px}.conjure .cj-card[data-selected=true]{background:var(--cj-surface);border-color:var(--cj-accentText)}.conjure .cj-card button.cj-build{flex:1;min-width:0;border:0;background:transparent}.conjure .cj-icons{display:flex;gap:2px;flex:none}.conjure button.cj-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;background:transparent;color:var(--cj-muted);border:1px solid transparent;border-radius:6px;cursor:pointer}.conjure button.cj-icon:hover{color:var(--cj-text);border-color:var(--cj-border)}.conjure button.cj-icon.cj-error{color:var(--cj-danger)}.conjure button.cj-link{background:none;border:0;padding:0;color:var(--cj-ghost);font:inherit;cursor:pointer;text-decoration:underline}.conjure button.cj-link.cj-error{color:var(--cj-danger)}.conjure button.cj-chip:focus-visible,.conjure button.cj-build:focus-visible,.conjure button.cj-link:focus-visible{outline:2px solid var(--cj-accent);outline-offset:2px}.conjure *{box-sizing:border-box}.conjure h1,.conjure h2,.conjure h3{color:var(--cj-text);margin:0 0 8px}.conjure .cj-label-plain{color:var(--cj-muted);font-weight:400;font-size:.85em}.conjure .cj-muted{color:var(--cj-muted)}.conjure .cj-panel{background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:12px;padding:16px}.conjure .cj-stack{display:flex;flex-direction:column;gap:12px}.conjure .cj-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.conjure button.cj-primary{background:var(--cj-accent);color:var(--cj-onAccent);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.conjure button.cj-primary:disabled{opacity:.6;cursor:not-allowed}.conjure button.cj-primary .cj-label-plain{color:var(--cj-onAccent)}.conjure button.cj-secondary{background:transparent;color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:8px 12px;cursor:pointer}.conjure button:focus-visible,.conjure input:focus-visible,.conjure textarea:focus-visible,.conjure summary:focus-visible{outline:2px solid var(--cj-accent);outline-offset:2px}.conjure textarea,.conjure input[type=text]{width:100%;background:var(--cj-bg);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:8px;padding:10px;font:inherit}.conjure textarea:focus,.conjure input[type=text]:focus{border-color:var(--cj-accent);outline:1px solid var(--cj-accent);outline-offset:0}.conjure .cj-tag{display:inline-block;border:1px solid var(--cj-bruise);color:var(--cj-bruise);border-radius:999px;padding:0 8px;font-size:.75em}.conjure .cj-warn{color:var(--cj-warn)}.conjure .cj-ok{color:var(--cj-ghost)}.conjure .cj-error{color:var(--cj-danger)}.conjure .cj-stages{display:flex;gap:2px;row-gap:6px;align-items:center;flex-wrap:wrap;flex:1 1 auto;min-width:0;list-style:none;padding:0;margin:0}.conjure .cj-stage{border:1px solid var(--cj-border);border-radius:8px;padding:3px 8px;font-size:.85em;white-space:nowrap;color:var(--cj-muted)}.conjure .cj-stage[data-state=done]{color:var(--cj-accentText);border-color:var(--cj-accentText)}.conjure .cj-stage[data-state=current]{color:var(--cj-onAccent);background:var(--cj-accent);border-color:var(--cj-accent);font-weight:700}.conjure .cj-stage[data-state=failed]{color:var(--cj-danger);border-color:var(--cj-danger)}.conjure .cj-arrow{display:inline-flex;list-style:none;color:var(--cj-muted)}.conjure .cj-stage[data-state=current] .cj-label-plain{color:var(--cj-onAccent)}.conjure .cj-arrow[data-state=reached],.conjure .cj-arrow[data-state=working]{color:var(--cj-accentText)}.conjure .cj-spin{display:inline-flex;transform-origin:50% 50%;animation:cj-spin 1s linear infinite}.conjure table{width:100%;border-collapse:collapse}.conjure th,.conjure td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cj-border)}.conjure .cj-with-icon{display:inline-flex;align-items:center;gap:8px}.conjure .cj-ghost{display:inline-flex;vertical-align:middle;color:var(--cj-ghost)}.conjure .cj-ghost[data-running=true]{animation:cj-float 1.4s ease-in-out infinite}@keyframes cj-float{0%,to{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes cj-spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.conjure .cj-ghost[data-running=true],.conjure .cj-spin{animation:none}}.conjure .cj-pass{color:var(--cj-accentText)}.conjure .cj-rules{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.conjure .cj-rule{display:grid;grid-template-columns:18px 76px 1fr;gap:6px;align-items:start}.conjure .cj-rule>.cj-small{grid-column:3}.conjure button.cj-link.cj-plain-link{color:var(--cj-accent);text-decoration:none;font-weight:600}.conjure button.cj-link.cj-plain-link:hover{text-decoration:underline}.conjure button.cj-build strong{font-size:.85em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.conjure button.cj-icon{position:relative}.conjure button.cj-icon[data-tip]:hover:after,.conjure button.cj-icon[data-tip]:focus-visible:after{content:attr(data-tip);position:absolute;right:0;top:calc(100% + 4px);z-index:20;white-space:nowrap;font-size:11px;padding:3px 6px;border-radius:4px;background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);pointer-events:none;box-shadow:0 2px 6px #00000040}.conjure .cj-rail,.conjure .cj-main,.conjure .cj-chat,.conjure .cj-scrollbox{overscroll-behavior:contain}.conjure .cj-scrollbox{overflow-y:auto}.conjure .cj-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.conjure .cj-track{flex-wrap:nowrap;min-width:0}.conjure button.cj-cancel:hover,.conjure button.cj-cancel:focus-visible{border-color:var(--cj-danger);color:var(--cj-danger)}@media (min-width: 901px){.conjure .cj-main{display:flex;flex-direction:column;overflow:hidden}.conjure .cj-main>*{flex:0 1 auto;min-height:0;overflow-y:auto}.conjure .cj-main>.cj-fixed{flex:none;overflow:visible}}.conjure .cj-model{position:relative;display:flex;flex-direction:column;gap:4px;padding-top:4px}.conjure button.cj-model-trigger{display:inline-flex;align-items:center;gap:6px;height:28px;min-width:0;align-self:flex-start;background:transparent;border:0;padding:0 4px;border-radius:6px;color:var(--cj-muted);font:inherit;font-size:12px;cursor:pointer}.conjure button.cj-model-trigger:hover{color:var(--cj-text)}.conjure .cj-model-name{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.conjure .cj-model-chev{flex:none}.conjure .cj-model-menu{position:absolute;bottom:calc(100% + 4px);left:0;z-index:30;width:min(320px,100%);max-height:300px;display:flex;flex-direction:column;background:var(--cj-surface);color:var(--cj-text);border:1px solid var(--cj-border);border-radius:12px;box-shadow:0 8px 24px #00000059;overflow:hidden}.conjure .cj-model-menu input[type=text]{margin:6px;width:calc(100% - 12px);padding:4px 8px;font-size:13px}.conjure .cj-model-list{list-style:none;margin:0;padding:4px;overflow-y:auto;flex:1;min-height:0}.conjure .cj-model-row{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;cursor:pointer}.conjure .cj-model-row[data-active=true]{background:var(--cj-bg)}.conjure .cj-model-check{width:14px;flex:none;color:var(--cj-accent);display:inline-flex}.conjure .cj-model-text{display:flex;flex-direction:column;min-width:0}.conjure .cj-model-title{font-size:13px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conjure .cj-model-row[aria-selected=true] .cj-model-title{color:var(--cj-accent)}.conjure .cj-model-id{font-size:11px;color:var(--cj-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conjure .cj-model-empty{padding:10px;font-size:12px;color:var(--cj-muted)}.conjure .cj-model-foot{padding:6px 12px;font-size:11px;color:var(--cj-muted);border-top:1px solid var(--cj-border)}.conjure button.cj-secondary.cj-go:hover,.conjure button.cj-secondary.cj-go:focus-visible{border-color:var(--cj-accent);color:var(--cj-accent)}.conjure button.cj-secondary.cj-go:disabled{cursor:not-allowed}.conjure .cj-report{display:flex;flex-direction:column;gap:20px;padding-top:10px}.conjure .cj-report-section+.cj-report-section{border-top:1px solid var(--cj-border);padding-top:16px}.conjure .cj-folders{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.conjure .cj-builds li:nth-last-child(-n+2) button.cj-icon[data-tip]:hover:after,.conjure .cj-builds li:nth-last-child(-n+2) button.cj-icon[data-tip]:focus-visible:after{top:auto;bottom:calc(100% + 4px)}.conjure .cj-busy-note{margin:0;padding:6px 4px}.conjure .cj-dialog{padding:12px;gap:10px}.conjure .cj-rail .cj-dialog:not(.cj-panel){border:1px solid var(--cj-border);border-radius:12px}.conjure .cj-dialog-title{display:flex;flex-direction:column;gap:2px;margin:0;font-size:1em}.conjure .cj-dialog-app{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;font-weight:600;overflow-wrap:anywhere;color:var(--cj-text)}.conjure .cj-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:.85em}.conjure .cj-facts dt{color:var(--cj-muted)}.conjure .cj-facts dd{margin:0;overflow-wrap:anywhere}.conjure .cj-facts code{font-size:.95em}.conjure .cj-note{margin:0;font-size:.85em;color:var(--cj-muted)}.conjure .cj-steps{margin:0;padding-left:18px;font-size:.9em;display:flex;flex-direction:column;gap:4px}.conjure .cj-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.conjure .cj-actions button{white-space:nowrap}.conjure .cj-dialog pre,.conjure pre.cj-cmds{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8em;padding:8px;border-radius:8px;background:var(--cj-bg);border:1px solid var(--cj-border)}.conjure details>summary.cj-small{cursor:pointer;color:var(--cj-muted)}.conjure button.cj-secondary.cj-small{padding:5px 10px}.conjure button.cj-danger-fill{background:var(--cj-dangerFill);color:var(--cj-onAccent);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.conjure button.cj-danger-fill.cj-small{padding:5px 10px}.conjure button.cj-danger-fill:disabled{opacity:.6;cursor:not-allowed}.conjure button.cj-danger-fill .cj-label-plain{color:var(--cj-onAccent)}.conjure button.cj-primary:hover:not(:disabled),.conjure button.cj-danger-fill:hover:not(:disabled){filter:brightness(1.15)}.conjure button.cj-primary:active:not(:disabled),.conjure button.cj-danger-fill:active:not(:disabled){filter:brightness(.92)}.conjure .cj-resize{position:absolute;top:0;bottom:0;width:12px;z-index:3;cursor:col-resize;touch-action:none;outline:none}.conjure .cj-resize[data-side=rail]{left:var(--cj-rail, 176px)}.conjure .cj-resize[data-side=chat]{right:var(--cj-chat, 420px)}.conjure .cj-resize:after{content:"";position:absolute;top:8px;bottom:8px;left:5px;width:2px;border-radius:2px;background:transparent}.conjure .cj-resize:hover:after,.conjure .cj-resize:focus-visible:after,.conjure .cj-resize[data-dragging=true]:after{background:#8e48ff}.conjure .cj-resize:after{transition:background-color 0s linear 0s}.conjure .cj-resize:hover:after{transition-delay:.4s}.conjure .cj-resize:focus-visible:after,.conjure .cj-resize[data-dragging=true]:after{transition-delay:0s}.conjure .cj-resize:focus:not(:focus-visible):after{background:transparent}@media (max-width: 900px){.conjure .cj-resize{display:none}}', ce = { ingredients: [], backendRuntime: "python", os: ["macos", "linux", "windows"], lifecycle: "gateway", letConjureDecide: !0 };
+function ft(n, t) {
   return n.letConjureDecide || n.ingredients.length === 0 ? "Conjure decides" : n.ingredients.map((c) => {
     var i;
     return ((i = t.find((r) => r.id === c)) == null ? void 0 : i.label) ?? c;
   }).join(", ");
 }
 const qe = "conjure.seenPassed", ie = "conjure.openBuild";
-function ht() {
+function mt() {
   try {
     return window.localStorage.getItem(ie);
   } catch {
@@ -708,24 +710,24 @@ function ke(n) {
   } catch {
   }
 }
-function ft() {
+function gt() {
   try {
     return JSON.parse(localStorage.getItem(qe) || "{}");
   } catch {
     return {};
   }
 }
-function mt(n) {
+function xt(n) {
   try {
     localStorage.setItem(qe, JSON.stringify(n));
   } catch {
   }
 }
-function gt(n, t) {
+function bt(n, t) {
   return n.filter((c) => c.status === "waiting_user" || c.status === "passed" && t[c.id] !== c.updatedAt).length;
 }
-function xt() {
-  const n = Z(null);
+function yt() {
+  const n = V(null);
   return rn(() => {
     const t = n.current;
     if (!t || typeof window > "u") return;
@@ -743,17 +745,17 @@ function xt() {
     };
   }, []), n;
 }
-function bt({ renderBuild: n, renderCrypt: t }) {
+function wt({ renderBuild: n, renderCrypt: t }) {
   var me, ge;
-  const c = Te((me = An()) == null ? void 0 : me.mode), i = xt(), r = st(), l = (ge = Cn) == null ? void 0 : ge(), [u, o] = f([]), [j, d] = f([]), [h, g] = f(null), [y, v] = f(null), [w, p] = f([]), [x, C] = f(ce), [I, N] = f({}), [B, M] = f(""), [s, m] = f(null), S = Z(ht()), T = Z(!1), [Y, pe] = f(!1), [Je, L] = f(null), [X, je] = f(!1), [Pe, he] = f(!1), [G, We] = Mn(), [H, Xe] = f(() => ft());
+  const c = Te((me = An()) == null ? void 0 : me.mode), i = yt(), r = dt(), l = (ge = Cn) == null ? void 0 : ge(), [u, o] = f([]), [j, d] = f([]), [h, g] = f(null), [y, v] = f(null), [w, p] = f([]), [x, C] = f(ce), [I, N] = f({}), [B, M] = f(""), [s, m] = f(null), S = V(mt()), T = V(!1), [Y, pe] = f(!1), [Je, L] = f(null), [X, je] = f(!1), [Pe, he] = f(!1), [G, We] = Mn(), [H, Xe] = f(() => gt());
   U(() => {
     const b = w.find((A) => A.id === s);
     if (b && b.status === "passed" && H[b.id] !== b.updatedAt) {
       const A = { ...H, [b.id]: b.updatedAt };
-      Xe(A), mt(A);
+      Xe(A), xt(A);
     }
   }, [s, w, H]);
-  const fe = gt(w, H);
+  const fe = bt(w, H);
   U(() => {
     try {
       l == null || l(fe);
@@ -761,14 +763,14 @@ function bt({ renderBuild: n, renderCrypt: t }) {
     }
   }, [fe, l]);
   const q = se(async () => {
-    const A = ((await k.get("/builds")).builds ?? []).filter((V) => V.status !== "removed");
-    return p(A), m((V) => V && !A.some((J) => J.id === V) ? null : V), A;
+    const A = ((await k.get("/builds")).builds ?? []).filter((Q) => Q.status !== "removed");
+    return p(A), m((Q) => Q && !A.some((J) => J.id === Q) ? null : Q), A;
   }, []);
   U(() => {
     k.get("/ingredients").then((b) => o(b.ingredients ?? [])).catch(() => L("Could not load the app parts.")), k.get("/spells").then((b) => d(b.spells ?? [])).catch(() => {
     }), k.get("/docs/status").then(v).catch(() => {
     }), q().then((b) => {
-      const A = S.current, V = A && b.some((K) => K.id === A) ? A : null, J = b.find((K) => K.status === "running" || K.status === "waiting_user"), ae = V ?? (J == null ? void 0 : J.id) ?? null;
+      const A = S.current, Q = A && b.some((K) => K.id === A) ? A : null, J = b.find((K) => K.status === "running" || K.status === "waiting_user"), ae = Q ?? (J == null ? void 0 : J.id) ?? null;
       ae && m((K) => K ?? ae), T.current = !0, ke(ae);
     }).catch(() => {
     }).finally(() => {
@@ -820,11 +822,11 @@ function bt({ renderBuild: n, renderCrypt: t }) {
         /* @__PURE__ */ a("span", { children: [
           /* @__PURE__ */ e(z, { name: "ingredients" }),
           ": ",
-          /* @__PURE__ */ e("strong", { children: jt(x, u) })
+          /* @__PURE__ */ e("strong", { children: ft(x, u) })
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-link cj-plain-link", "aria-expanded": Y, onClick: () => pe((b) => !b), children: Y ? "Hide parts" : "Edit parts" })
       ] }),
-      /* @__PURE__ */ e(lt, { spells: j, onPick: $e, picked: h })
+      /* @__PURE__ */ e(ut, { spells: j, onPick: $e, picked: h })
     ] }),
     Y && /* @__PURE__ */ e(
       ct,
@@ -838,8 +840,8 @@ function bt({ renderBuild: n, renderCrypt: t }) {
       }
     )
   ] });
-  return /* @__PURE__ */ e(Ze.Provider, { value: G, children: /* @__PURE__ */ a("div", { ref: i, className: "conjure", "data-mode": c, style: ut(c), children: [
-    /* @__PURE__ */ e("style", { children: pt }),
+  return /* @__PURE__ */ e(Ze.Provider, { value: G, children: /* @__PURE__ */ a("div", { ref: i, className: "conjure", "data-mode": c, style: jt(c), children: [
+    /* @__PURE__ */ e("style", { children: ht }),
     /* @__PURE__ */ e(nt, { level: G }),
     /* @__PURE__ */ a("header", { className: "cj-row cj-header", children: [
       /* @__PURE__ */ a("div", { className: "cj-header-start", children: [
@@ -924,10 +926,10 @@ function bt({ renderBuild: n, renderCrypt: t }) {
     /* @__PURE__ */ e(we, { place: "bottom" })
   ] }) });
 }
-async function yt() {
+async function vt() {
   throw new Error("The Conjurer is busy with this stage.");
 }
-function wt({ buildId: n, slotKey: t, canReply: c, questions: i, onReply: r, version: l, model: u, busy: o = !1 }) {
+function Nt({ buildId: n, slotKey: t, canReply: c, questions: i, onReply: r, version: l, model: u, busy: o = !1 }) {
   const j = le(), d = c && i && i.length > 0, h = /* @__PURE__ */ e("p", { className: "cj-muted cj-small cj-busy-note", role: "status", children: "The Conjurer is busy with this stage. You can send messages again when it stops, or press Cancel build." }), g = d ? /* @__PURE__ */ e("div", { className: "cj-questions", role: "group", "aria-label": "Questions", children: i.map((y, v) => /* @__PURE__ */ a("div", { className: "cj-question", children: [
     /* @__PURE__ */ e("strong", { children: y.question }),
     /* @__PURE__ */ a("button", { className: "cj-chip", onClick: () => r(y.recommended), title: "Send the recommended answer", children: [
@@ -952,14 +954,14 @@ function wt({ buildId: n, slotKey: t, canReply: c, questions: i, onReply: r, ver
         hide: ["header"],
         placeholder: c ? "Answer the Conjurer, or ask for changes" : "Message the Conjurer",
         aboveComposer: o ? h : g,
-        onSend: o ? yt : c ? (y) => r(y) : void 0
+        onSend: o ? vt : c ? (y) => r(y) : void 0
       }
-    ) }) : /* @__PURE__ */ e(vt, { buildId: n, version: l, canReply: c, askBox: g, onReply: r }),
+    ) }) : /* @__PURE__ */ e(At, { buildId: n, version: l, canReply: c, askBox: g, onReply: r }),
     /* @__PURE__ */ e(Ke, { buildId: n, current: u })
   ] });
 }
-function vt({ buildId: n, version: t, canReply: c, askBox: i, onReply: r }) {
-  const [l, u] = f([]), [o, j] = f(""), [d, h] = f(!1), g = Z(null);
+function At({ buildId: n, version: t, canReply: c, askBox: i, onReply: r }) {
+  const [l, u] = f([]), [o, j] = f(""), [d, h] = f(!1), g = V(null);
   U(() => {
     k.get(`/builds/${n}/messages?limit=30`).then((v) => u(v.messages ?? [])).catch(() => u([]));
   }, [n, t]), U(() => {
@@ -985,7 +987,7 @@ function vt({ buildId: n, version: t, canReply: c, askBox: i, onReply: r }) {
     ] })
   ] });
 }
-function Nt({ findings: n, round: t }) {
+function Ct({ findings: n, round: t }) {
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Check findings", children: [
     /* @__PURE__ */ a("h3", { children: [
       /* @__PURE__ */ e(z, { name: "checker" }),
@@ -1013,14 +1015,14 @@ function Ee(n) {
   const t = n.handOff;
   return t && t.verb === "install" && n.status === "passed" ? t : null;
 }
-const ze = W[5], At = 'From a terminal, `kirocrew app enable` is refused until you trust the app in the dashboard ("third-party app execution is disabled"). Trust it in Apps → Library instead. `kirocrew config set agent.apps_allow_third_party true` lifts this for every third-party app, so their code runs without asking.';
+const ze = W[5], kt = 'From a terminal, `kirocrew app enable` is refused until you trust the app in the dashboard ("third-party app execution is disabled"). Trust it in Apps → Library instead. `kirocrew config set agent.apps_allow_third_party true` lifts this for every third-party app, so their code runs without asking.';
 function Se(n) {
   return n.split("`").map((t, c) => c % 2 ? /* @__PURE__ */ e("code", { children: t }, c) : /* @__PURE__ */ e(ne, { children: t }, c));
 }
-function Ct(n) {
+function Et(n) {
   return Array.isArray(n) ? n.length ? n.join(", ") : "None" : n === !0 ? "Yes" : n === !1 ? "No" : n && typeof n == "object" ? Object.keys(n).length ? JSON.stringify(n) : "None" : String(n);
 }
-function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
+function zt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
   const r = le(), [l, u] = f(!1), [o, j] = f(!1), [d, h] = f(() => Ee(n)), g = Ee(n);
   U(() => {
     g && h((m) => m ?? g);
@@ -1086,7 +1088,7 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
       /* @__PURE__ */ e("p", { className: "cj-note", children: "No problem. To install it later, run:" }),
       /* @__PURE__ */ e("pre", { className: "cj-cmds", children: B.join(`
 `) }),
-      /* @__PURE__ */ e("p", { className: "cj-note cj-warn", children: Se(At) })
+      /* @__PURE__ */ e("p", { className: "cj-note cj-warn", children: Se(kt) })
     ] }) : o ? /* @__PURE__ */ a("div", { role: "alert", className: "cj-stack cj-tight", children: [
       /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
         /* @__PURE__ */ e("dt", { children: "App" }),
@@ -1113,7 +1115,7 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
           /* @__PURE__ */ e("dd", { children: "None" })
         ] }) : Object.entries(t).map(([m, S]) => /* @__PURE__ */ a(ne, { children: [
           /* @__PURE__ */ e("dt", { children: m }),
-          /* @__PURE__ */ e("dd", { children: Ct(S) })
+          /* @__PURE__ */ e("dd", { children: Et(S) })
         ] }, m))
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
@@ -1131,8 +1133,8 @@ function kt({ build: n, permissions: t, pageRoute: c, onChanged: i }) {
     ] })
   ] });
 }
-const Et = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
-function zt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, busyKey: l = null }) {
+const St = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
+function Mt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, busyKey: l = null }) {
   const [u, o] = f(""), [j, d] = f("");
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Build plan", children: [
     /* @__PURE__ */ a("h3", { children: [
@@ -1153,7 +1155,7 @@ function zt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, bus
       ] }) }),
       /* @__PURE__ */ e("tbody", { children: n.contributions.map((h, g) => /* @__PURE__ */ a("tr", { children: [
         /* @__PURE__ */ e("td", { children: h.ingredient }),
-        /* @__PURE__ */ e("td", { className: Et[h.label], children: h.label }),
+        /* @__PURE__ */ e("td", { className: St[h.label], children: h.label }),
         /* @__PURE__ */ a("td", { children: [
           h.summary,
           h.reason && /* @__PURE__ */ e("div", { className: "cj-muted", children: h.reason }),
@@ -1231,15 +1233,15 @@ function zt({ plan: n, onApprove: t, onAskChanges: c, nameClash: i, busy: r, bus
   ] });
 }
 const O = 3, Me = { fail: 0, warning: 1, "not run": 2, "reviewed by the Conjurer": 3, pass: 4 };
-function St(n) {
+function Ut(n) {
   return n.replace(/## Checks against the Pact[\s\S]*?(?=\n## |$)/, "");
 }
-function Mt({ result: n }) {
+function It({ result: n }) {
   return n === "pass" ? /* @__PURE__ */ e(jn, { size: 15, className: "cj-pass", "aria-label": "pass" }) : n === "fail" ? /* @__PURE__ */ e(hn, { size: 15, className: "cj-error", "aria-label": "fail" }) : n === "warning" ? /* @__PURE__ */ e(fn, { size: 15, className: "cj-warn", "aria-label": "warning" }) : n === "not run" ? /* @__PURE__ */ e(mn, { size: 15, className: "cj-muted", "aria-label": "not run" }) : /* @__PURE__ */ e(gn, { size: 15, className: "cj-muted", "aria-label": n });
 }
 function Ue({ r: n }) {
   return /* @__PURE__ */ a("li", { className: "cj-rule", children: [
-    /* @__PURE__ */ e(Mt, { result: n.result }),
+    /* @__PURE__ */ e(It, { result: n.result }),
     /* @__PURE__ */ e("code", { children: n.id }),
     /* @__PURE__ */ e("span", { children: n.statement }),
     n.findings.map((t, c) => /* @__PURE__ */ a("span", { className: t.severity === "error" ? "cj-error cj-small" : "cj-warn cj-small", children: [
@@ -1250,7 +1252,7 @@ function Ue({ r: n }) {
     ] }, c))
   ] });
 }
-function Ut({ rows: n }) {
+function Bt({ rows: n }) {
   const [t, c] = f(!1), i = n.filter((o) => o.result !== "not applicable").sort((o, j) => (Me[o.result] ?? 5) - (Me[j.result] ?? 5)), r = n.filter((o) => o.result === "not applicable"), l = i.filter((o) => o.result === "pass").length, u = t ? i : i.slice(0, O);
   return /* @__PURE__ */ a("section", { className: "cj-stack cj-tight", "aria-label": "Checks against the Pact", children: [
     /* @__PURE__ */ a("strong", { children: [
@@ -1274,11 +1276,11 @@ function Ut({ rows: n }) {
     ] })
   ] });
 }
-function It(n) {
+function Yt(n) {
   return n.split(/\n(?=## )/).map((t) => t.trim()).filter(Boolean);
 }
 const Ie = /^- (\[[ x]\]|n\/a) /;
-function Bt({ section: n }) {
+function Ft({ section: n }) {
   const [t, c] = f(!1), i = n.split(`
 `), r = i.findIndex((j) => Ie.test(j));
   if (r < 0) return /* @__PURE__ */ e(re, { content: n });
@@ -1292,13 +1294,13 @@ ${o.join(`
     l.length > O && /* @__PURE__ */ e("button", { className: "cj-link cj-plain-link", onClick: () => c((j) => !j), children: t ? "Show less" : `View ${l.length - O} more` })
   ] });
 }
-function Yt({ report: n, pact: t }) {
-  const c = It(t ? St(n) : n);
+function Dt({ report: n, pact: t }) {
+  const c = Yt(t ? Ut(n) : n);
   return /* @__PURE__ */ a("details", { className: "cj-panel", "aria-label": ee.report.plain, children: [
     /* @__PURE__ */ e("summary", { children: /* @__PURE__ */ e(z, { name: "report" }) }),
     /* @__PURE__ */ a("div", { className: "cj-report", children: [
-      c.map((i, r) => /* @__PURE__ */ e("div", { className: "cj-report-section", children: i.startsWith("## Publish") ? /* @__PURE__ */ e(Bt, { section: i }) : /* @__PURE__ */ e(re, { content: i }) }, r)),
-      t && t.length > 0 && /* @__PURE__ */ e("div", { className: "cj-report-section", children: /* @__PURE__ */ e(Ut, { rows: t }) })
+      c.map((i, r) => /* @__PURE__ */ e("div", { className: "cj-report-section", children: i.startsWith("## Publish") ? /* @__PURE__ */ e(Ft, { section: i }) : /* @__PURE__ */ e(re, { content: i }) }, r)),
+      t && t.length > 0 && /* @__PURE__ */ e("div", { className: "cj-report-section", children: /* @__PURE__ */ e(Bt, { rows: t }) })
     ] })
   ] });
 }
@@ -1306,16 +1308,16 @@ function oe(n, t) {
   const c = W.findIndex((i) => i.id === n.stage);
   return t < c ? "done" : t > c ? "todo" : n.status === "failed" || n.status === "cancelled" ? "failed" : n.status === "installed" || n.status === "passed" && n.stage === "report" ? "done" : "current";
 }
-function Ft(n, t) {
+function Rt(n, t) {
   return n.status === "running" && oe(n, t - 1) === "current" ? "working" : oe(n, t) === "todo" ? "todo" : "reached";
 }
 const Be = "cj-spin animate-spin";
-function Dt({ build: n }) {
+function Zt({ build: n }) {
   const t = n.status === "running";
   return /* @__PURE__ */ a("div", { className: "cj-row cj-track", "aria-label": "Build stages", children: [
     /* @__PURE__ */ e("span", { className: "cj-ghost", "data-running": t, "aria-hidden": "true", children: /* @__PURE__ */ e(De, { size: 22 }) }),
     /* @__PURE__ */ e("ol", { className: "cj-stages", children: W.map((c, i) => {
-      const r = oe(n, i), l = i > 0 ? Ft(n, i) : null;
+      const r = oe(n, i), l = i > 0 ? Rt(n, i) : null;
       return /* @__PURE__ */ a(ne, { children: [
         l && /* @__PURE__ */ e("li", { className: "cj-arrow", "data-state": l, "aria-hidden": "true", children: l === "working" ? /* @__PURE__ */ e("span", { className: Be, children: /* @__PURE__ */ e(_, { size: 16 }) }) : /* @__PURE__ */ e(xn, { size: 16 }) }),
         /* @__PURE__ */ a("li", { className: "cj-stage cj-with-icon", "data-state": r, "aria-current": r === "current" ? "step" : void 0, children: [
@@ -1331,9 +1333,9 @@ function Dt({ build: n }) {
     ] })
   ] });
 }
-const Rt = 2e3;
-function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
-  const [i, r] = f(null), [l, u] = f(null), [o, j] = f(null), [d, h] = f(null), g = d !== null, y = Z(null), v = se(async () => {
+const Vt = 2e3;
+function Qt({ buildId: n, onChanged: t, pollMs: c = Vt }) {
+  const [i, r] = f(null), [l, u] = f(null), [o, j] = f(null), [d, h] = f(null), g = d !== null, y = V(null), v = se(async () => {
     const N = await k.get(`/builds/${n}`);
     return r(N), N;
   }, [n]);
@@ -1383,7 +1385,7 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ e(Dt, { build: p }),
+        /* @__PURE__ */ e(Zt, { build: p }),
         p.failure && /* @__PURE__ */ a("p", { className: "cj-error", children: [
           "Stopped: ",
           p.failure
@@ -1392,7 +1394,7 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
         l && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: l })
       ] }),
       x && p.plan && /* @__PURE__ */ e(
-        zt,
+        Mt,
         {
           plan: p.plan,
           busy: g,
@@ -1407,14 +1409,14 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
         p.planErrors.join("; ")
       ] }),
       I && /* @__PURE__ */ e("p", { className: "cj-panel cj-muted", children: "Working on it. The chat on the right shows each step." }),
-      C && /* @__PURE__ */ e(kt, { build: p, permissions: i.permissions ?? {}, pageRoute: i.pageRoute, onChanged: () => {
+      C && /* @__PURE__ */ e(zt, { build: p, permissions: i.permissions ?? {}, pageRoute: i.pageRoute, onChanged: () => {
         v(), t();
       } }),
-      i.findings && !x && (!C || i.findings.findings.length > 0) && /* @__PURE__ */ e(Nt, { findings: i.findings.findings, round: i.findings.round }),
-      i.report && /* @__PURE__ */ e(Yt, { report: i.report, pact: i.pact })
+      i.findings && !x && (!C || i.findings.findings.length > 0) && /* @__PURE__ */ e(Ct, { findings: i.findings.findings, round: i.findings.round }),
+      i.report && /* @__PURE__ */ e(Dt, { report: i.report, pact: i.pact })
     ] }),
     /* @__PURE__ */ e(
-      wt,
+      Nt,
       {
         buildId: p.id,
         slotKey: p.slotKey,
@@ -1428,7 +1430,7 @@ function Zt({ buildId: n, onChanged: t, pollMs: c = Rt }) {
     )
   ] });
 }
-function Vt({ build: n, installed: t, onClose: c, onDone: i }) {
+function Lt({ build: n, installed: t, onClose: c, onDone: i }) {
   const r = le(), [l, u] = f(!1), [o, j] = f(!1), [d, h] = f(null), [g, y] = f(null);
   async function v(w, p = {}) {
     j(!0), y(null);
@@ -1484,20 +1486,20 @@ function Vt({ build: n, installed: t, onClose: c, onDone: i }) {
     ] })
   ] });
 }
-const Qt = {
+const Kt = {
   running: "Working",
   waiting_user: "Waiting for you",
   passed: "Passed",
   failed: "Failed",
   cancelled: "Cancelled",
   installed: "Installed"
-}, Ye = `${ee.uninstall.themed} (${ee.uninstall.plain})`, Lt = 200;
-let Kt = 1e3;
+}, Ye = `${ee.uninstall.themed} (${ee.uninstall.plain})`, Ot = 200;
+let Tt = 1e3;
 function Fe(n, t) {
   const c = n.trim().replace(/\/+$/, ""), i = t.appName ?? t.id;
   return c.split("/").pop() === i ? c : `${c}/${i}`;
 }
-function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
+function qt({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
   const [r, l] = f(null), [u, o] = f(""), [j, d] = f(null), [h, g] = f([]), [y, v] = f(!1), [w, p] = f(null), [x, C] = f(!1);
   async function I(s) {
     if (r) {
@@ -1526,8 +1528,8 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
     v(!0), d(null);
     try {
       let s = await k.post("/folders/pick");
-      for (let m = 0; s.pending && m < Lt; m++)
-        await new Promise((S) => setTimeout(S, Kt)), s = await k.get("/folders/pick");
+      for (let m = 0; s.pending && m < Ot; m++)
+        await new Promise((S) => setTimeout(S, Tt)), s = await k.get("/folders/pick");
       s.path ? o(s.path) : s.unsupported && d("This computer has no folder dialog Conjure can open. Pick a place below or type a path.");
     } catch (s) {
       d(s instanceof F ? s.message : "Could not open the folder dialog.");
@@ -1554,7 +1556,7 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
       /* @__PURE__ */ a("button", { className: "cj-build", "aria-current": i === s.id ? "true" : void 0, onClick: () => t(s.id), children: [
         /* @__PURE__ */ e("strong", { children: s.appName ?? s.id }),
         /* @__PURE__ */ a("span", { className: "cj-muted cj-small", children: [
-          s.status === "removed" ? /* @__PURE__ */ e(z, { name: "removed" }) : Qt[s.status] ?? s.status,
+          s.status === "removed" ? /* @__PURE__ */ e(z, { name: "removed" }) : Kt[s.status] ?? s.status,
           s.version ? ` · ${s.version}` : ""
         ] })
       ] }),
@@ -1641,7 +1643,7 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
       ] })
     ] }),
     (r == null ? void 0 : r.kind) === "uninstall" && /* @__PURE__ */ e(
-      Vt,
+      Lt,
       {
         build: r.build,
         installed: r.build.status === "installed",
@@ -1654,15 +1656,15 @@ function Ot({ builds: n, onOpen: t, refresh: c, selected: i = null }) {
     j && /* @__PURE__ */ e("p", { role: "status", children: j })
   ] });
 }
-function Xt() {
+function Ht() {
   return /* @__PURE__ */ e(
-    bt,
+    wt,
     {
-      renderBuild: (n, t) => /* @__PURE__ */ e(Zt, { buildId: n, onChanged: t }, n),
-      renderCrypt: (n, t, c, i) => /* @__PURE__ */ e(Ot, { builds: n, onOpen: t, refresh: c, selected: i })
+      renderBuild: (n, t) => /* @__PURE__ */ e(Qt, { buildId: n, onChanged: t }, n),
+      renderCrypt: (n, t, c, i) => /* @__PURE__ */ e(qt, { builds: n, onOpen: t, refresh: c, selected: i })
     }
   );
 }
 export {
-  Xt as default
+  Ht as default
 };

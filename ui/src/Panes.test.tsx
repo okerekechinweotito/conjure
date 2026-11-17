@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DEFAULTS, LIMITS, PANES_KEY, ResizeHandle, fitWidths } from './Panes'
+import { DEFAULTS, FALLBACK_CHAT, LIMITS, PANES_KEY, ResizeHandle, STAGE_ROW, fitWidths } from './Panes'
 
 describe('fitWidths', () => {
   it('keeps each side within its limits', () => {
@@ -18,6 +18,14 @@ describe('fitWidths', () => {
   it('then the Crypt, but never below the minimums', () => {
     const w = fitWidths({ rail: 340, chat: 760 }, 700)
     expect(w).toEqual({ rail: LIMITS.rail[0], chat: LIMITS.chat[0] })
+  })
+
+  it('by default leaves the middle pane room for all six stages on one row', () => {
+    for (const total of [1360, 1400, 1700]) {
+      const w = fitWidths(DEFAULTS, total)
+      expect(total - 2 * LIMITS.gap - w.rail - w.chat).toBeGreaterThanOrEqual(STAGE_ROW)
+    }
+    expect(fitWidths(DEFAULTS, 0).chat).toBe(FALLBACK_CHAT) // before the page is measured
   })
 })
 
@@ -43,12 +51,12 @@ describe('ResizeHandle', () => {
 
   it('arrow keys move the bar; the chat widens when its bar moves left', () => {
     const got: number[] = []
-    render(<ResizeHandle side="chat" value={DEFAULTS.chat} onChange={(v) => got.push(v)} onReset={() => undefined} />)
+    render(<ResizeHandle side="chat" value={FALLBACK_CHAT} onChange={(v) => got.push(v)} onReset={() => undefined} />)
     const bar = screen.getByRole('separator', { name: 'Resize the chat' })
-    expect(bar).toHaveAttribute('aria-valuenow', String(DEFAULTS.chat))
+    expect(bar).toHaveAttribute('aria-valuenow', String(FALLBACK_CHAT))
     fireEvent.keyDown(bar, { key: 'ArrowLeft' })
     fireEvent.keyDown(bar, { key: 'ArrowRight' })
-    expect(got).toEqual([DEFAULTS.chat + 16, DEFAULTS.chat - 16])
+    expect(got).toEqual([FALLBACK_CHAT + 16, FALLBACK_CHAT - 16])
   })
 
   it('dragging the Crypt bar right widens the Crypt, and double-click resets', () => {
@@ -62,6 +70,6 @@ describe('ResizeHandle', () => {
     expect(got).toEqual([[240, false], [250, true]])
     fireEvent.doubleClick(bar)
     expect(reset).toBe(true)
-    expect(PANES_KEY).toBe('conjure.panes')
+    expect(PANES_KEY).toBe('conjure.panes.v2')
   })
 })

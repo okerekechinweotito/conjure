@@ -20,6 +20,8 @@ from .store import read_json
 
 APP_STORE_ROUTE = "/apps"
 LIBRARY_ROUTE = "/apps/library"
+# The Library page does not always show a newly installed or synced app until it is reloaded.
+REFRESH_STEP = "If it is not listed, reload the Library page with Cmd+Shift+R."
 # Shown under the terminal commands: from a terminal, Crew refuses to enable an untrusted app.
 POLICY_NOTE = ("From a terminal, `kirocrew app enable` is refused until you trust the app in the dashboard "
                "(\"third-party app execution is disabled\"). Trust it in Apps → Library instead. "
@@ -44,9 +46,15 @@ def wire(pipe):
     cli = pipe.cli
 
     async def listed_status(name):
+        """(status, result) for ``name``; result["installedVersion"] holds the installed version."""
         res = await cli.run("list")
         if not res.ok:
-            return None, res
+            # `app list` can fail from an app backend (a PermissionError under Crew's protected
+            # records). Fall back to Crew's own installed.json rather than report "not installed".
+            state, version = cli.installed_record(name)
+            res["installedVersion"] = version
+            return state, res
+        res["installedVersion"] = cli.installed_version(res["stdout"], name)
         return cli.installed(res["stdout"], name), res
 
     def manual(rec, steps, verb):
@@ -83,7 +91,7 @@ def wire(pipe):
             # on the build, so it is still there after the user leaves the page to enable the app.
             hand = dict(
                 manual(pipe.store.get(build_id), [
-                    f"Open Apps → Library and find {name}.",
+                    f"Open Apps → Library and find {name}. {REFRESH_STEP}",
                     "Turn it on, and choose Trust in the prompt Crew shows.",
                     "Come back and press Done.",
                 ], "install"), enableOnly=True, appStoreRoute=LIBRARY_ROUTE,
@@ -113,7 +121,7 @@ def wire(pipe):
             raise PipelineError(f"kirocrew app update failed: {why}", 502, "update_failed",
                                 commands=[cli.manual_commands("update", name, src)])
         hand = dict(manual(rec, [
-            f"Open Apps → Library and find {name}.",
+            f"Open Apps → Library and find {name}. {REFRESH_STEP}",
             "Press Sync on it. Crew reloads the app from its folder; no uninstall is needed.",
             "Come back and press Done.",
         ], "install"), sync=True, appStoreRoute=LIBRARY_ROUTE, commands=[cli.manual_commands("update", name, src)])
@@ -127,7 +135,8 @@ def wire(pipe):
             raise PipelineError(f"kirocrew app {verb} failed: {short_error(res.get('stderr') or res.get('stdout')) or res.get('reason')}", 502,
                                 f"{verb}_failed", commands=manual(rec, [], verb)["commands"])
         steps = (["Open Apps → Discover → Sources (the gear) and choose Install from a local directory.",
-                  "Paste the source path, install, then enable the app in Apps → Library and accept the trust dialog.",
+                  "Paste the source path, install, then enable the app in Apps → Library and accept the trust dialog. "
+                  + REFRESH_STEP,
                   "Come back and press Done."] if verb == "install" else
                  ["Open Apps → Library, open the app's ⋯ menu and choose Uninstall (keep data).",
                   "Come back and press Done."])
@@ -142,12 +151,13 @@ def wire(pipe):
         rec = pipe.store.get(build_id)
         state, res = await listed_status(rec["appName"])
         if state != "enabled":
-            raise PipelineError(f"{rec['appName']} is not listed as enabled yet (status: {state or 'not installed'}).",
+            raise PipelineError(f"{rec['appName']} is not listed as enabled yet (status: {state or 'not installed'}). "
+                                "If you just installed it, reload Apps → Library (Cmd+Shift+R), turn it on, then press Done.",
                                 409, "not_enabled", commands=manual(rec, [], "install")["commands"])
         if rec.get("kind") == "change":
             # A changed app is enabled before and after Sync, so "enabled" alone proves nothing.
             want = _manifest(rec).get("version")
-            have = cli.installed_version(res["stdout"], rec["appName"])
+            have = res.get("installedVersion")
             if want and have and have.lstrip("v") != want:
                 raise PipelineError(f"{rec['appName']} is still at {have}; this build is {want}. Press Sync in Apps → Library, then Done.",
                                     409, "not_updated", commands=[cli.manual_commands("update", rec["appName"], rec["sourcePath"])])

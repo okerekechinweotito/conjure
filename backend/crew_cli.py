@@ -6,6 +6,7 @@ reported as ``owner_required`` so callers fall back to showing manual commands.
 """
 
 import asyncio
+import json
 import os
 import re
 import shutil
@@ -61,8 +62,12 @@ class CliResult(dict):
 
 
 class CrewCli:
-    def __init__(self, apps_dir, binary=None, runner=None, scaffold_root=None):
+    def __init__(self, apps_dir, binary=None, runner=None, scaffold_root=None, crew_apps_dir=None):
         self.apps_dir = Path(apps_dir).resolve()
+        # Where Crew keeps installed apps and their installed.json records (read only).
+        home = os.environ.get("KIROCREW_HOME")
+        self.crew_apps_dir = Path(crew_apps_dir) if crew_apps_dir else (
+            Path(home) / "apps" if home else Path.home() / ".kiro" / "crew" / "apps")
         # init may also write under the builds dir, where Brew keeps the raw scaffold.
         self.scaffold_root = Path(scaffold_root).resolve() if scaffold_root else self.apps_dir
         self.binary = binary or find_binary()
@@ -137,6 +142,21 @@ class CrewCli:
             if cols and cols[0] == name:
                 return cols[2] if len(cols) > 2 else "installed"
         return None
+
+    def installed_record(self, name):
+        """Crew's installed.json for ``name`` as (status, version), or (None, None).
+
+        Used only when ``kirocrew app list`` itself fails: from an app backend it can stop on a
+        PermissionError under Crew's protected records, which must not read as "not installed".
+        """
+        f = self.crew_apps_dir / self._name(name) / "installed.json"
+        try:
+            rec = json.loads(f.read_text())
+        except (OSError, ValueError):
+            return None, None
+        if not isinstance(rec, dict) or rec.get("name") != name:
+            return None, None
+        return ("enabled" if rec.get("enabled") else "disabled"), rec.get("version")
 
     def installed_version(self, list_output, name):
         """The VERSION column of ``kirocrew app list`` for ``name``, or None when it is missing."""

@@ -273,3 +273,21 @@ async def test_refused_update_shows_the_sync_step_and_done_waits_for_the_new_ver
     crew.versions["night-watch"] = "0.1.1"  # the owner pressed Sync
     r = await c.post(f"/api/builds/{ch}/install/confirm")
     assert r.status == 200 and (await r.json())["build"]["status"] == "installed"
+
+
+async def test_done_reads_crews_record_when_app_list_fails(make_client, tmp_path):
+    # From an app backend `kirocrew app list` can stop on a PermissionError; that is not "not installed".
+    crew = Crew(owner_only=True)
+    c, cli, bid, view = await passed(make_client, tmp_path, crew)
+    hand = (await (await c.post(f"/api/builds/{bid}/install")).json())["handOff"]
+    assert any("Cmd+Shift+R" in s for s in hand["steps"])
+    cli.crew_apps_dir = tmp_path / "crew-apps"
+    cli.script["list"] = (1, "", "PermissionError: [Errno 1] Operation not permitted")
+    r = await c.post(f"/api/builds/{bid}/install/confirm")
+    body = await r.json()
+    assert r.status == 409 and "Cmd+Shift+R" in body["error"]
+    rec = cli.crew_apps_dir / "night-watch"
+    rec.mkdir(parents=True)
+    (rec / "installed.json").write_text(json.dumps({"name": "night-watch", "version": "0.1.0", "enabled": True}))
+    r = await c.post(f"/api/builds/{bid}/install/confirm")
+    assert r.status == 200 and (await r.json())["build"]["status"] == "installed"

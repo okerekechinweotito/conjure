@@ -1,5 +1,7 @@
 """Test doubles for the gateway and the Crew CLI."""
 
+from pathlib import Path
+
 from backend.crew_cli import CrewCli
 from backend.gateway import GatewayError
 
@@ -73,7 +75,8 @@ class FakeCli(CrewCli):
     def __init__(self, apps_dir, script=None):
         self.calls = []
         self.script = script or {}
-        super().__init__(apps_dir, binary="kirocrew", runner=self._fake)
+        super().__init__(apps_dir, binary="kirocrew", runner=self._fake,
+                         crew_apps_dir=Path(apps_dir).parent / "crew-apps")  # never the real Crew home
 
     def _fake(self, argv, timeout):
         verb = argv[2]

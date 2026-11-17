@@ -4,8 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 // chat on the right have a width you can drag between limits; the middle pane takes the rest and
 // never gets narrower than MAIN_MIN. Widths are remembered in the browser.
 export const LIMITS = { rail: [160, 340] as const, chat: [360, 760] as const, mainMin: 420, gap: 12 }
-export const DEFAULTS = { rail: 211, chat: 540 }
-export const PANES_KEY = 'conjure.panes'
+// chat 0 means "auto": the chat takes what is left once the middle pane has STAGE_ROW, so the six
+// stages fit on one row by default. DEFAULTS.chat is used only before the page is measured.
+export const DEFAULTS = { rail: 176, chat: 0 }
+export const FALLBACK_CHAT = 420
+// The stage row (about 740 px) plus the middle pane's padding.
+export const STAGE_ROW = 790
+// v2: the old key held 211/540 from before the auto default; a fresh key lets everyone get it.
+export const PANES_KEY = 'conjure.panes.v2'
 const STEP = 16
 
 export interface Widths {
@@ -19,7 +25,8 @@ const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, M
 // minimum. When there is not enough room, the chat gives way first, then the Crypt.
 export function fitWidths(want: Widths, total: number): Widths {
   let rail = clamp(want.rail, LIMITS.rail)
-  let chat = clamp(want.chat, LIMITS.chat)
+  const auto = !(want.chat > 0)
+  let chat = clamp(auto ? (total > 0 ? total - 2 * LIMITS.gap - rail - STAGE_ROW : FALLBACK_CHAT) : want.chat, LIMITS.chat)
   if (total > 0) {
     const room = total - 2 * LIMITS.gap - LIMITS.mainMin
     if (rail + chat > room) chat = Math.max(LIMITS.chat[0], room - rail)

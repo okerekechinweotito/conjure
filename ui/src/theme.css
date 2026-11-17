@@ -21,7 +21,7 @@
   display: grid;
   /* Crypt | middle | chat. The side widths come from the drag handles (Panes.tsx), which keep each
      within its limits and leave the middle pane at least 420 px. */
-  grid-template-columns: var(--cj-rail, 211px) minmax(0, 1fr) var(--cj-chat, 540px);
+  grid-template-columns: var(--cj-rail, 176px) minmax(0, 1fr) var(--cj-chat, 420px);
   position: relative;
   gap: 12px;
 }
@@ -290,8 +290,8 @@
 /* Drag handles in the gaps between panes. Absolutely placed, so the grid's children stay as they are.
    A thin line shows on hover, focus and drag; the cursor says it resizes. */
 .conjure .cj-resize { position: absolute; top: 0; bottom: 0; width: 12px; z-index: 3; cursor: col-resize; touch-action: none; outline: none; }
-.conjure .cj-resize[data-side='rail'] { left: var(--cj-rail, 211px); }
-.conjure .cj-resize[data-side='chat'] { right: var(--cj-chat, 540px); }
+.conjure .cj-resize[data-side='rail'] { left: var(--cj-rail, 176px); }
+.conjure .cj-resize[data-side='chat'] { right: var(--cj-chat, 420px); }
 .conjure .cj-resize::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 5px; width: 2px; border-radius: 2px; background: transparent; }
 .conjure .cj-resize:hover::after, .conjure .cj-resize:focus-visible::after, .conjure .cj-resize[data-dragging='true']::after { background: #8E48FF; /* Kiro purple, as Spec Builder's bar */ }
 /* Hover waits 400 ms before showing the line, so a cursor passing over the gap shows nothing.
