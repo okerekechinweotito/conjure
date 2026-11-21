@@ -226,8 +226,16 @@ class Pipeline:
         try:
             out = await self.gateway.optimize(prompt.strip())
         except Exception as exc:
-            raise PipelineError(f"Couldn't optimize the prompt. Your original text was restored. ({exc})"[:400],
-                                502, "optimize_failed")
+            status, code = getattr(exc, "status", None), getattr(exc, "code", "")
+            if status == 403:
+                why = ("Crew has not approved Conjure's new optimizer permission yet. Open Apps → Library → Conjure "
+                       "and approve /api/optimizer/optimize (or press Sync again), then try again.")
+            elif code == "timeout":
+                why = "Crew's optimizer took longer than 27 seconds. Try again in a moment."
+            else:
+                why = str(exc)
+            raise PipelineError(f"Couldn't optimize the prompt. Your original text was restored. {why}"[:500],
+                                502, "optimize_failed", status=status, gatewayCode=code)
         text = out.get("optimized") if isinstance(out, dict) else None
         changed = bool(isinstance(out, dict) and out.get("changed") and isinstance(text, str) and text.strip())
         return {"optimized": text if changed else prompt.strip(), "changed": changed}

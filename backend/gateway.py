@@ -20,6 +20,9 @@ from pathlib import Path
 import aiohttp
 
 APP_NAME = "conjure"
+# Crew ends a proxied app request after 30 s (apps/routes_proxy.py), and its optimizer gives up
+# after 30 s itself; stop first so the page gets a reason instead of a bare proxy timeout.
+OPTIMIZE_TIMEOUT_S = 27
 
 
 class GatewayError(RuntimeError):
@@ -140,7 +143,7 @@ class Gateway:
         Returns {"optimized": str, "changed": bool}. It runs no tools; it only rewrites text.
         """
         return await self._call("POST", "/api/optimizer/optimize", {"prompt": prompt, "context": context},
-                                timeout=aiohttp.ClientTimeout(total=45))
+                                timeout=aiohttp.ClientTimeout(total=OPTIMIZE_TIMEOUT_S))
 
     async def stop(self, slot):
         return await self._call("POST", f"/api/chat/slots/{slot}/stop", {})

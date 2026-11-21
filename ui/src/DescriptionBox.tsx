@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Sparkles, WandSparkles, X } from 'lucide-react'
-import { api } from './api'
+import { ApiError, api } from './api'
 import { STAGES } from './names'
 import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
@@ -42,8 +42,9 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
       // Cancelled, or the text changed while it ran: keep what the user has.
       if (mine !== run.current || latest.current.trim() !== prompt) return
       if (r.changed && r.optimized) onChange(r.optimized)
-    } catch {
-      if (mine === run.current) setOptimizeError(OPTIMIZE_FAILED)
+    } catch (e) {
+      // The backend's message starts with the same sentence and adds the reason.
+      if (mine === run.current) setOptimizeError(e instanceof ApiError && e.message.startsWith(OPTIMIZE_FAILED) ? e.message : OPTIMIZE_FAILED)
     } finally {
       if (mine === run.current) {
         setOptimizing(false)

@@ -155,3 +155,17 @@ async def test_optimize_rewrites_and_never_starts_a_build(make_client, tmp_path)
     gw.fail = True
     r = await c.post("/api/optimize", {"prompt": "x"})
     assert r.status == 502 and (await r.json())["code"] == "optimize_failed"
+
+
+async def test_optimize_names_the_missing_permission(make_client, tmp_path):
+    from backend.gateway import GatewayError
+
+    c, gw, *_ = await setup(make_client, tmp_path, {"Divine": write_plan()})
+
+    async def refused(prompt, context=""):
+        raise GatewayError("Crew refused POST /api/optimizer/optimize: forbidden", 403, "refused")
+
+    gw.optimize = refused
+    r = await c.post("/api/optimize", {"prompt": "x"})
+    body = await r.json()
+    assert r.status == 502 and "approve /api/optimizer/optimize" in body["error"]
