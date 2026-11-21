@@ -17,7 +17,11 @@ KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 TIMEOUTS = {"init": 60, "install": 300, "enable": 60, "info": 60, "list": 60, "uninstall": 120, "dev": 60, "update": 300}
 INIT_FLAGS = {"--ui", "--backend", "--cron"}
 VERSION = re.compile(r"^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?\Z")
-OWNER_REFUSAL = re.compile(r"could not verify this process as the local owner|local owner", re.I)
+# Crew lets only the owner install, enable, update or uninstall an app, and has said so in more
+# than one way ("could not verify ... local owner", "An app backend cannot request an owner
+# token. Press Uninstall on the app's page in the dashboard instead."). Any of them is a hand-off.
+OWNER_REFUSAL = re.compile(
+    r"local owner|owner token|only the owner|on the app's page in the dashboard", re.I)
 # Crew blocks an untrusted third-party app from running until the owner trusts it in the dashboard.
 TRUST_REFUSAL = re.compile(r"third-party app execution is disabled|apps_trusted|trust this app", re.I)
 # Noise Crew prints before the real answer (permission warnings, log lines).

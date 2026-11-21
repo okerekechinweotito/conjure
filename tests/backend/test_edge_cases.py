@@ -169,3 +169,27 @@ async def test_optimize_names_the_missing_permission(make_client, tmp_path):
     r = await c.post("/api/optimize", {"prompt": "x"})
     body = await r.json()
     assert r.status == 502 and "approve /api/optimizer/optimize" in body["error"]
+
+
+def test_every_owner_refusal_wording_hands_off():
+    from backend.crew_cli import OWNER_REFUSAL
+
+    for text in ("gateway refused: The gateway could not verify this process as the local owner.",
+                 "gateway refused: An app backend cannot request an owner token. "
+                 "Press Uninstall on the app's page in the dashboard instead."):
+        assert OWNER_REFUSAL.search(text), text
+    assert not OWNER_REFUSAL.search("app not found: foo")
+
+
+async def test_uninstall_with_the_new_refusal_shows_the_steps(make_client, tmp_path):
+    from test_install import Crew, passed
+
+    crew = Crew()
+    c, cli, bid, _ = await passed(make_client, tmp_path, crew)
+    assert (await c.post(f"/api/builds/{bid}/install", {})).status == 200
+    refusal = ("gateway refused: An app backend cannot request an owner token. "
+               "Press Uninstall on the app's page in the dashboard instead.")
+    cli.script["uninstall"] = (1, "", refusal)
+    r = await c.post(f"/api/builds/{bid}/uninstall", {})
+    body = await r.json()
+    assert r.status == 200 and body["handOff"]["verb"] == "uninstall" and body["handOff"]["steps"]
