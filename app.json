@@ -1,8 +1,8 @@
 {
   "name": "conjure",
-  "version": "0.1.66",
+  "version": "0.1.67",
   "displayName": "Conjure",
-  "description": "Describe a KiroCrew app in plain words. Conjure builds it the way Crew expects: with the recommended folder structure, a valid app.json, agent definition, skills, and UI built with @kirocrew/app-sdk hooks and components. It requests only the permissions your app needs, helps you plan, build , install and update your crew app. You can export the source of your crew app to any folder on your computer\n\nEvery build is guided by The Pact, a rulebook of 58 automated checks based on Crew's official documentation, alongside a local copy of the KiroCrew app docs. Together, they ensure your app meets Crew's requirements for structure, naming, permissions, security, and technical standards.\n\nEvery app starts from KiroCrew's official recommended scaffold, giving you a reliable foundation from the very first file.",
+  "description": "Describe a KiroCrew app in plain words. Conjure builds it the way Crew expects: with the recommended folder structure, a valid app.json, agent definition, skills, and UI built with @kirocrew/app-sdk hooks and components. It requests only the permissions your app needs, helps you plan, build , install and update your crew app. You can export the source of your crew app to any folder on your computer\n\nEvery build is guided by The Pact, a rulebook of 61 automated checks based on Crew's official documentation, alongside a local copy of the KiroCrew app docs. Together, they ensure your app meets Crew's requirements for structure, naming, permissions, security, and technical standards.\n\nEvery app starts from KiroCrew's official recommended scaffold, giving you a reliable foundation from the very first file.",
   "author": "okerekechinweotito",
   "license": "MIT",
   "minKiroCrewVersion": "0.12.0",
@@ -13,18 +13,22 @@
     "kiroween"
   ],
   "highlights": [
-    "Docs, not memory. A local copy of the manifest, SDK and publishing docs, plus the Pact: 58 rules from those docs, each a concrete check such as a required field, a naming format or a placement limit.",
-    "The conventions. Manifest fields, agent definitions, SKILL.md front matter, crons, contributes.commands, panel tabs, session controls, setup lifecycle hooks and backend.hooks.",
-    "Crew-ready code. UI pages use @kirocrew/app-sdk with React and the SDK kept external. Backends verify the X-KiroCrew-Proxy signature and bind to 127.0.0.1.",
-    "Safe by design. The build agent has no shell and can only read and write files inside Conjure's own data folder."
+    "No manifest knowledge needed. Describe the app; Conjure handles app.json, agents, skills and UI.",
+    "You stay in control. Nothing is built until you approve the plan, and nothing is installed without you.",
+    "Checked by code, not by the AI. 61 rules from Crew's docs, plus live build and start tests.",
+    "Built the Crew way. React UI on @kirocrew/app-sdk, signed backends bound to 127.0.0.1, only the permissions it needs.",
+    "Its own icon. Every app gets a unique icon drawn for what it does.",
+    "Yours to keep. Copy any app's full source to a folder of your own, to edit, push or publish.",
+    "Safe by design. The build agent has no shell and writes only inside Conjure's own data folder."
   ],
   "configuration": [
-    "Describe. Say what you want in a few sentences, or start from a Spellbook idea.",
-    "Build. The build agent starts from Crew's recommended directory structure and writes the app: a valid app.json, agents, skills and UI pages. It works from a local copy of the Crew docs, not from memory.",
-    "Check. A separate checker and live smoke tests decide pass or fail. The agent doesn't grade its own work.",
-    "Fix. Anything that fails goes back to the agent for automatic repair. An app that still fails is reported, never installed.",
-    "Install. You get a build report, then Conjure helps you install, change or remove the app.",
-    "Change. Even after a build is complete, you can change or add features to the app from the Crypt."
+    "Describe. Say what you want in plain words, or pick a Spellbook idea. Optimize prompt sharpens your words first.",
+    "Plan. Review the plan before any file is written: the app's parts, permissions and what it won't build. Ask for changes or add features, then approve.",
+    "Build. The agent writes the app from Crew's recommended scaffold and the local Crew docs.",
+    "Check. The Pact's 61 rules and live smoke tests decide pass or fail. The agent never grades its own work.",
+    "Fix. Failures go back to the agent automatically. An app that still fails is never installed.",
+    "Install. Read the build report, then install with one click and a short owner step.",
+    "Change. Add features to any app in the Crypt later. It updates in place with Sync."
   ],
   "iconPath": "ui/assets/icon.png",
   "iconPathDark": "ui/assets/icon-dark.png",
