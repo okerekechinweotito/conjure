@@ -32,14 +32,14 @@ def test_no_spell_uses_a_locked_cupboard_ingredient():
 
 def test_showcase_spells():
     by_id = {s["id"]: s for s in SPELLS}
-    assert by_id["pumpkin-snake"]["ingredients"] == ["panel-tab"]
+    assert by_id["grave-serpent"]["ingredients"] == ["panel-tab"]
     assert set(by_id["haunted-ports"]["ingredients"]) >= {"ui-page", "backend", "mcp"}
-    assert by_id["pumpkin-snake"]["showcase"] and by_id["haunted-ports"]["showcase"]
+    assert by_id["grave-serpent"]["showcase"] and by_id["haunted-ports"]["showcase"]
 
 
 def test_spell_order_puts_cobweb_sweeper_first():
     ordered = [s["id"] for s in sorted(SPELLS, key=lambda s: s["order"])]
-    assert ordered == ["cobweb-sweeper", "haunted-ports", "pumpkin-snake"]
+    assert ordered == ["cobweb-sweeper", "haunted-ports", "grave-serpent"]
 
 
 def test_needs_add_backend_for_file_menu():

@@ -297,7 +297,7 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
 
 **Acceptance criteria:**
 
-1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `cobweb-sweeper`, `haunted-ports` and `pumpkin-snake`. Each spell's `order` field sets its place.
+1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `cobweb-sweeper`, `haunted-ports` and `grave-serpent`. Each spell's `order` field sets its place.
 2. EACH spell SHALL have a name, a one-line summary, a full description, and a set of ingredients.
 3. (Dropped with the cut to three spells: the spells no longer need to cover every Full ingredient.)
 4. WHEN the user picks a spell THE SYSTEM SHALL fill the incantation box and ingredients with the spell's values, and SHALL NOT start a build until the user clicks Plan.
@@ -364,7 +364,7 @@ The Skeleton Crew category asks for one lean code template shown through two dis
 
 **Acceptance criteria:**
 
-1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `pumpkin-snake` (side-panel tab only) and `haunted-ports` (UI page, Python backend, MCP server).
+1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `grave-serpent` (side-panel tab only) and `haunted-ports` (UI page, Python backend, MCP server).
 2. THIS spec SHALL NOT build the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.
 4. THE `.kiro/` directory SHALL be at the repo root and SHALL NOT be listed in `.gitignore`.

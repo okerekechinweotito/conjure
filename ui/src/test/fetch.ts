@@ -32,7 +32,7 @@ export const INGREDIENTS = [
 
 export const SPELLS = [
   {
-    id: 'pumpkin-snake', name: 'Pumpkin Snake', summary: 'A Snake game in the side panel', showcase: true,
+    id: 'grave-serpent', name: 'Grave Serpent', summary: 'A Snake game in the side panel', showcase: true,
     description: 'Every weekday at 7:00, an agent writes a digest.', ingredients: ['agent', 'cron'],
     options: { backendRuntime: 'python', os: ['macos', 'linux'] },
   },
