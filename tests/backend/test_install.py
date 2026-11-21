@@ -127,15 +127,22 @@ async def test_install_refused_for_failed_build(make_client, tmp_path):
     assert not any(x[1] in ("install", "enable") for x in cli.calls)
 
 
-async def test_uninstall_keeps_source_by_default(make_client, tmp_path):
+async def test_uninstall_deletes_source_by_default_and_keeps_the_report(make_client, tmp_path):
     crew = Crew()
     c, cli, bid, view = await passed(make_client, tmp_path, crew)
     await c.post(f"/api/builds/{bid}/install")
     r = await c.post(f"/api/builds/{bid}/uninstall")
     body = await r.json()
     assert r.status == 200 and body["build"]["status"] == "removed" and crew.apps == {}
-    src = Path(view["build"]["sourcePath"])
-    assert (src / "CONJURE_REPORT.md").exists()
+    assert not Path(view["build"]["sourcePath"]).exists()
+    assert (tmp_path / "data" / "builds" / bid / "CONJURE_REPORT.md").exists()
+
+
+async def test_uninstall_keeps_source_when_asked(make_client, tmp_path):
+    crew = Crew()
+    c, cli, bid, view = await passed(make_client, tmp_path, crew)
+    r = await c.post(f"/api/builds/{bid}/uninstall", {"deleteSource": False})
+    assert r.status == 200 and (Path(view["build"]["sourcePath"]) / "CONJURE_REPORT.md").exists()
 
 
 async def test_uninstall_with_delete_source(make_client, tmp_path):

@@ -41,7 +41,7 @@ async def test_signed_ingredients_and_spells(make_client):
     assert r.status == 200
     assert any(i["id"] == "mcp" for i in (await r.json())["ingredients"])
     spells = (await (await c.get("/api/spells")).json())["spells"]
-    assert spells[0]["id"] == "cobweb-sweeper" and len(spells) == 3  # requirement 16.1 order
+    assert [s["id"] for s in spells] == ["haunted-ports", "grave-serpent", "cobweb-sweeper"]  # requirement 16.1 order
 
 
 def test_query_string_is_signed():

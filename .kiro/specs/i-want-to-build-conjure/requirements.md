@@ -297,7 +297,7 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
 
 **Acceptance criteria:**
 
-1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `cobweb-sweeper`, `haunted-ports` and `grave-serpent`. Each spell's `order` field sets its place.
+1. THE Sorcerer's Kitchen SHALL show a Spellbook of exactly 3 starter spells, in this order: `haunted-ports`, `grave-serpent` and `cobweb-sweeper` (reordered by the owner on 2026-11-21). Each spell's `order` field sets its place.
 2. EACH spell SHALL have a name, a one-line summary, a full description, and a set of ingredients.
 3. (Dropped with the cut to three spells: the spells no longer need to cover every Full ingredient.)
 4. WHEN the user picks a spell THE SYSTEM SHALL fill the incantation box and ingredients with the spell's values, and SHALL NOT start a build until the user clicks Plan.
@@ -316,12 +316,13 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
    a. IF Crew refuses because only the owner may uninstall THEN THE SYSTEM SHALL open the app's own page in the dashboard (`/apps/detail/<name>`), where the owner presses Uninstall, and SHALL NOT show a Done button or a list of steps.
    b. WHILE it waits THE SYSTEM SHALL check every few seconds, for up to 30 minutes and again after a restart, whether the app is still listed. WHEN it is gone THE SYSTEM SHALL finish the banish on its own (mark the build removed, and delete the source only if that was ticked).
    c. WHILE it waits THE Crypt card SHALL read "Waiting for Uninstall" with a spinner, and SHALL offer "Open app page" and "Stop waiting".
-4. THE confirmation SHALL offer a separate, unticked "Also delete the source" choice; only when ticked SHALL THE SYSTEM delete the app's source directory under Conjure's data folder.
+4. Banish SHALL delete the app's source directory under Conjure's data folder, with no checkbox (changed 2026-11-21 at the owner's request). The confirmation SHALL say the source is deleted and cannot be undone, and SHALL offer a "Copy source first" button that opens Copy source for that build.
 5. THE SYSTEM SHALL only banish apps that appear in Conjure's own build records, and SHALL NOT banish Conjure itself or any app it did not build.
 6. IF uninstall fails THEN THE SYSTEM SHALL show the error and the exact command to retry, and SHALL NOT delete the source.
-7. WHEN banish finishes THE build SHALL leave the Crypt list. Its record and build report stay in Conjure's data folder (unless the source was deleted), so Conjure still knows it built that app.
+7. WHEN banish finishes THE build SHALL leave the Crypt list. Its record and build report stay in Conjure's data folder, so Conjure still knows it built that app.
 8. IF the build is still being built (running or waiting for the user) WHEN the user banishes it THEN THE SYSTEM SHALL cancel the build first, then banish it.
 9. THE confirm button SHALL read "Banish" (with its plain name in the tooltip) and be filled red, because the action removes the app.
+10. THE Crypt SHALL show one card per app, standing for its newest build, with no version number on the card. Older builds of the same app stay in Conjure's records. A build that never got a name keeps its own card.
 
 ### 18. Halloween tone (Kiroween)
 

@@ -23,7 +23,7 @@ describe('PastBuilds', () => {
     finish(new Response(JSON.stringify({ build: B({ status: 'removed' }) }), { status: 200, headers: { 'content-type': 'application/json' } }))
   })
 
-  it('asks before removing, with delete source unticked', async () => {
+  it('asks before removing, and says the source is deleted', async () => {
     const calls = mockFetch({ 'POST /builds/b-1/uninstall': { build: B({ status: 'removed' }) } })
     const refresh = vi.fn()
     render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={refresh} selected="b-1" />)
@@ -31,21 +31,20 @@ describe('PastBuilds', () => {
     expect(calls).toHaveLength(0)
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveTextContent('you press Uninstall there, app data kept')
-    expect(dialog).toHaveTextContent('Kept, with the build report')
-    expect(screen.getByRole('checkbox', { name: 'Also delete the source' })).not.toBeChecked()
+    expect(dialog).toHaveTextContent('Deleted. This cannot be undone.')
+    expect(screen.queryByRole('checkbox')).toBeNull()
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' }))
-    await waitFor(() => expect(calls[0]).toMatchObject({ path: '/builds/b-1/uninstall', body: { deleteSource: false } }))
+    await waitFor(() => expect(calls[0]).toMatchObject({ path: '/builds/b-1/uninstall', body: { deleteSource: true } }))
     await waitFor(() => expect(refresh).toHaveBeenCalled())
   })
 
-  it('ticking delete source warns and sends it', async () => {
-    const calls = mockFetch({ 'POST /builds/b-1/uninstall': { build: B({ status: 'removed' }) } })
+  it('Copy source first opens Copy source for that build, and nothing is removed', async () => {
+    const calls = mockFetch({ 'GET /folders/presets': { presets: [] } })
     render(<PastBuilds builds={[B({})]} onOpen={() => undefined} refresh={() => undefined} selected="b-1" />)
     fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Also delete the source' }))
-    expect(screen.getByText(/cannot be undone/)).toBeInTheDocument()
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' }))
-    await waitFor(() => expect(calls[0].body).toEqual({ deleteSource: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy source first' }))
+    expect(screen.getByRole('dialog', { name: 'Copy source' })).toBeInTheDocument()
+    expect(calls.some((c) => c.path.includes('/uninstall'))).toBe(false)
   })
 
   it('shows the owner hand-off for uninstall', async () => {

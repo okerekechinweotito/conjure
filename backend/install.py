@@ -280,11 +280,15 @@ def wire(pipe):
         pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="removed",
                         installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted, handOff=None,
                         watchUntil=None)
-        for other in pipe.store.index():  # every build of this app now describes an app that is gone
-            if other["id"] != build_id and other.get("appName") == rec["appName"] and other.get("installed"):
-                pipe.store.note(pipe.store.get(other["id"]), f"{rec['appName']} was removed from another build",
-                                status="removed" if other.get("status") == "installed" else other.get("status"),
-                                installed=False, sourceDeleted=deleted or None)
+        for entry in pipe.store.index():  # every build of this app now describes an app that is gone
+            if entry["id"] == build_id or entry.get("appName") != rec["appName"]:
+                continue
+            other = pipe.store.get(entry["id"]) or {}  # the full record: older index rows lack "installed"
+            if other.get("installed") or other.get("status") == "installed" or other.get("awaiting") == "uninstall":
+                pipe.store.note(other, f"{rec['appName']} was removed from another build",
+                                status="removed" if other.get("status") in ("installed", "passed") else other.get("status"),
+                                installed=False, awaiting=None, handOff=None, pendingDeleteSource=None,
+                                watchUntil=None, sourceDeleted=deleted or None)
         return {"build": pipe.store.get(build_id)}
 
     def _delete_source(rec):

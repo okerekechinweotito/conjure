@@ -41,6 +41,28 @@ export function copyTarget(folder: string, build: BuildEntry): string {
   return base.split('/').pop() === name ? base : `${base}/${name}`
 }
 
+// One card per app: the newest build stands for the app (requirement 17.10). Builds that never
+// got a name (stopped in Divine) keep their own card. ``ids`` lists every build the card covers.
+export function collapseByApp(builds: BuildEntry[]): Array<BuildEntry & { ids: string[] }> {
+  const newest = (a: BuildEntry, b: BuildEntry) => (b.createdAt || '').localeCompare(a.createdAt || '')
+  const out: Array<BuildEntry & { ids: string[] }> = []
+  const byName = new Map<string, BuildEntry & { ids: string[] }>()
+  for (const b of [...builds].sort(newest)) {
+    if (!b.appName) {
+      out.push({ ...b, ids: [b.id] })
+      continue
+    }
+    const card = byName.get(b.appName)
+    if (card) card.ids.push(b.id)
+    else {
+      const c = { ...b, ids: [b.id] }
+      byName.set(b.appName, c)
+      out.push(c)
+    }
+  }
+  return out
+}
+
 type Panel = { kind: 'change' | 'copy' | 'uninstall' | 'delete'; build: BuildEntry } | null
 
 export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) {
@@ -158,15 +180,14 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         <p className="cj-muted cj-small">Nothing built yet.</p>
       ) : (
         <ul className="cj-builds">
-          {builds.map((b) => (
-            <li key={b.id} className="cj-card" data-selected={selected === b.id}>
-              <button className="cj-build" aria-current={selected === b.id ? 'true' : undefined} onClick={() => onOpen(b.id)}>
+          {collapseByApp(builds).map((b) => (
+            <li key={b.id} className="cj-card" data-selected={!!selected && b.ids.includes(selected)}>
+              <button className="cj-build" aria-current={selected && b.ids.includes(selected) ? 'true' : undefined} onClick={() => onOpen(b.id)}>
                 <strong>{b.appName ?? b.id}</strong>
                 <span className="cj-muted cj-small">
                   {b.awaiting === 'uninstall' ? (
                     <span className="cj-row cj-tight-row"><Spinner size={12} /> Waiting for Uninstall</span>
                   ) : b.status === 'removed' ? <ThemedLabel name="removed" /> : STATUS_TEXT[b.status] ?? b.status}
-                  {b.version ? ` · ${b.version}` : ''}
                 </span>
               </button>
               <div className="cj-icons">
@@ -296,6 +317,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           installed={panel.build.status === 'installed'}
           onClose={() => setPanel(null)}
           onDone={() => { setPanel(null); refresh() }}
+          onCopyFirst={() => { setPanel({ kind: 'copy', build: panel.build }); setText('') }}
         />
       )}
       {message && <p role="status">{message}</p>}

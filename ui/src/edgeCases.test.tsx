@@ -148,3 +148,20 @@ describe('Banish waits for the owner instead of asking for Done', () => {
     await waitFor(() => expect(calls.some((c) => c.path === '/builds/b-1/uninstall/stop')).toBe(true))
   })
 })
+
+describe('the Crypt shows one card per app', () => {
+  it('collapses builds of one app into its newest, without version numbers', async () => {
+    const { PastBuilds, collapseByApp } = await import('./PastBuilds')
+    const builds = [
+      { id: 'b-1', appName: 'haunted-ports', status: 'removed', createdAt: '2026-11-17T03:05:39Z', updatedAt: 't', version: '0.1.0' },
+      { id: 'b-2', appName: 'haunted-ports', status: 'installed', createdAt: '2026-11-17T03:21:25Z', updatedAt: 't', version: '0.1.2' },
+      { id: 'b-3', appName: null, status: 'failed', createdAt: '2026-11-18T00:00:00Z', updatedAt: 't' },
+    ] as BuildEntry[]
+    const cards = collapseByApp(builds)
+    expect(cards.map((c) => c.id)).toEqual(['b-3', 'b-2'])
+    expect(cards[1].ids).toEqual(['b-2', 'b-1'])
+    render(<PastBuilds builds={builds} onOpen={() => undefined} refresh={() => undefined} selected="b-1" />)
+    expect(screen.getAllByText('haunted-ports')).toHaveLength(1)
+    expect(screen.queryByText(/0\.1\.2/)).toBeNull()
+  })
+})

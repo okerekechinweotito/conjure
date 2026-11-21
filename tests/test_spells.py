@@ -37,9 +37,9 @@ def test_showcase_spells():
     assert by_id["grave-serpent"]["showcase"] and by_id["haunted-ports"]["showcase"]
 
 
-def test_spell_order_puts_cobweb_sweeper_first():
+def test_spell_order():
     ordered = [s["id"] for s in sorted(SPELLS, key=lambda s: s["order"])]
-    assert ordered == ["cobweb-sweeper", "haunted-ports", "grave-serpent"]
+    assert ordered == ["haunted-ports", "grave-serpent", "cobweb-sweeper"]
 
 
 def test_needs_add_backend_for_file_menu():

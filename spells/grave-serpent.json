@@ -1,6 +1,6 @@
 {
   "id": "grave-serpent",
-  "order": 3,
+  "order": 2,
   "name": "Grave Serpent",
   "summary": "A Snake game in the chat side panel, to play while your agent works",
   "description": "Build me a Kiro Crew app called Grave Serpent: a classic Snake game in a side-panel tab, so I can play beside the chat while my agent works. A serpent winds through a graveyard; each time it eats, it grows one segment longer and I score a point. Hitting a wall or itself ends the round. Arrow keys or W A S D steer, Space starts and pauses, and the keys only work while the game has focus, so typing in the chat never moves the serpent. A speed setting offers Slow, Normal and Fast; the speed stays the same for the whole round, and I can change it only between rounds. A high score board keeps the top 10 scores for each speed, with the date, in the browser; a new high score is marked when the round ends, and I can clear the board. If I leave the panel, switch chats or reload, the game pauses and saves itself in the browser; when I come back, it shows the same board, serpent, food, score and speed, paused, and Space resumes from there. A finished round is not saved. It follows the dashboard's light or dark theme. No backend and no agent: everything runs in the panel.",

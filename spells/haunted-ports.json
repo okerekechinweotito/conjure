@@ -1,6 +1,6 @@
 {
   "id": "haunted-ports",
-  "order": 2,
+  "order": 1,
   "name": "Haunted Ports",
   "summary": "See which program holds each local port, and find a free one",
   "description": "Build me a Kiro Crew app called Haunted Ports with its own page in the sidebar. It lists every port on this computer that a program is listening on, with the program name, its process id and how long it has run, and refreshes every few seconds. I can search for a port, such as 3000. It only reads; it never stops a program. A small backend does the lookup, and MCP tools let any agent ask who holds a port or get a free one before it starts a dev server.",

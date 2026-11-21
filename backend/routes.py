@@ -116,7 +116,8 @@ async def confirm_install(request):
 @_handle
 async def uninstall(request):
     b = await _body(request)
-    return await _pipe(request).uninstall(request.match_info["id"], b.get("deleteSource") is True)
+    # Banish deletes the source unless a caller says otherwise (requirement 17.4).
+    return await _pipe(request).uninstall(request.match_info["id"], b.get("deleteSource", True) is not False)
 
 
 @_handle

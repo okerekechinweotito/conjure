@@ -18,12 +18,13 @@ interface Props {
   installed: boolean
   onClose: () => void
   onDone: () => void
+  // Opens Copy source for this build, so the code can be kept before Banish deletes it.
+  onCopyFirst?: () => void
 }
 
-// Confirm before removing an app Conjure built. Deleting the source is a separate, unticked choice.
-export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
+// Confirm before removing an app Conjure built. Banish deletes its source; Copy source first keeps a copy.
+export function UninstallDialog({ build, installed, onClose, onDone, onCopyFirst }: Props) {
   const navigate = useNavigate()
-  const [deleteSource, setDeleteSource] = useState(false)
   const [busy, setBusy] = useState(false)
   const [handOff, setHandOff] = useState<HandOff | null>(null)
   const [error, setError] = useState<{ text: string; commands?: string[] } | null>(null)
@@ -79,14 +80,17 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
             <dt>App</dt>
             <dd>{installed ? 'Opens its page in Crew; you press Uninstall there, app data kept' : 'Marked as removed (not installed)'}</dd>
             <dt>Source</dt>
-            {deleteSource ? <dd className="cj-warn">Deleted. This cannot be undone.</dd> : <dd>Kept, with the build report</dd>}
+            <dd className="cj-warn">Deleted. This cannot be undone.</dd>
+            <dt>Report</dt>
+            <dd>Kept with the build record</dd>
           </dl>
-          <label className="cj-row cj-small">
-            <input type="checkbox" checked={deleteSource} onChange={(e) => setDeleteSource(e.target.checked)} />
-            Also delete the source
-          </label>
           <div className="cj-actions">
-            <button className="cj-danger-fill cj-small cj-with-icon" disabled={busy} aria-busy={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource })}>
+            {onCopyFirst && (
+              <button className="cj-secondary cj-small" onClick={onCopyFirst}>
+                Copy source first
+              </button>
+            )}
+            <button className="cj-danger-fill cj-small cj-with-icon" disabled={busy} aria-busy={busy} onClick={() => run(`/builds/${build.id}/uninstall`, { deleteSource: true })}>
               {busy && <Spinner />}
               <ThemedLabel name="uninstall" compact />
             </button>
