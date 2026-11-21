@@ -235,7 +235,7 @@ class Pipeline:
             else:
                 why = str(exc)
             raise PipelineError(f"Couldn't optimize the prompt. Your original text was restored. {why}"[:500],
-                                502, "optimize_failed", status=status, gatewayCode=code)
+                                502, "optimize_failed", gatewayStatus=status, gatewayCode=code)
         text = out.get("optimized") if isinstance(out, dict) else None
         changed = bool(isinstance(out, dict) and out.get("changed") and isinstance(text, str) and text.strip())
         return {"optimized": text if changed else prompt.strip(), "changed": changed}
