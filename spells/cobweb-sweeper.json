@@ -3,7 +3,7 @@
   "order": 3,
   "name": "Cobweb Sweeper",
   "summary": "Sweep stale git branches in the project you're working in",
-  "description": "Build me a Kiro Crew app called Cobweb Sweeper that cleans up old git branches in the project I'm working in. There is nothing to set up or type: a Cmd+K command named \"Sweep stale branches\" starts the sweep on the current chat's project folder. The agent lists every local branch that is already merged into the main branch, or has had no new commit in 90 days, with its last commit date. It never lists the current branch, main or master. It suggests which to delete and asks me to pick. It deletes only the branches I pick, with git branch -d, and never force-deletes, deletes remote branches, or touches uncommitted work. If the folder is not a git repository, it says so and stops. Install checks that git is installed.",
+  "description": "Build me a Kiro Crew app called Cobweb Sweeper that cleans up old git branches in the project I'm working in. A Cmd+K command named \"Sweep stale branches\" sweeps the current chat's project folder. The agent lists every local branch that is already merged into the main branch, or has had no new commit in 90 days, with its last commit date. It never lists the current branch, main or master. It suggests which to delete and asks me to pick. It deletes only the branches I pick, with git branch -d, and never force-deletes, deletes remote branches, or touches uncommitted work. If the folder is not a git repository, it says so and stops. Install checks that git is installed.",
   "ingredients": [
     "agent",
     "skill",
