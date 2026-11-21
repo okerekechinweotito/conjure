@@ -6,6 +6,7 @@
   POST /api/chat               send a message into a session
   GET  /api/chat/slots/<slot>  read a session (history)
   POST /api/chat/slots/<slot>/stop  stop the running turn
+  POST /api/optimizer/optimize rewrite a prompt (Crew's own prompt optimizer)
 Acting on sessions needs ``permissions.sessionApproval: true`` in app.json, which the
 owner consents to in the trust dialog. Without it the chat routes answer 403.
 The token goes in the ``?token=`` query; an Authorization header is ignored.
@@ -132,6 +133,14 @@ class Gateway:
 
     async def history(self, slot, limit=50):
         return await self._call("GET", f"/api/chat/slots/{slot}", None, query={"limit": str(int(limit))})
+
+    async def optimize(self, prompt, context=""):
+        """Crew's prompt optimizer, the one behind the chat input's sparkles button.
+
+        Returns {"optimized": str, "changed": bool}. It runs no tools; it only rewrites text.
+        """
+        return await self._call("POST", "/api/optimizer/optimize", {"prompt": prompt, "context": context},
+                                timeout=aiohttp.ClientTimeout(total=45))
 
     async def stop(self, slot):
         return await self._call("POST", f"/api/chat/slots/{slot}/stop", {})

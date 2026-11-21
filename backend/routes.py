@@ -125,6 +125,12 @@ async def confirm_uninstall(request):
 
 
 @_handle
+async def optimize(request):
+    b = await _body(request)
+    return await _pipe(request).optimize(b.get("prompt"))
+
+
+@_handle
 async def list_models(request):
     return await _pipe(request).models()
 
@@ -196,6 +202,7 @@ def register(app):
     r.add_post("/api/builds/{id}/delete", delete_build)
     r.add_post("/api/builds/{id}/model", set_build_model)
     r.add_get("/api/models", list_models)
+    r.add_post("/api/optimize", optimize)
     r.add_post("/api/settings/model", set_default_model)
     r.add_get("/api/folders/presets", folder_presets)
     r.add_post("/api/folders/pick", pick_folder)

@@ -92,6 +92,10 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 5. THE SYSTEM SHALL NOT generate any files until the user approves the plan.
 6. WHEN the user asks for plan changes THE SYSTEM SHALL show the revised plan and wait for approval again.
 7. THE user SHALL be able to answer questions and approve the plan either in the builder view or in the linked chat session.
+8. THE description box SHALL have an "Optimize prompt" button that mirrors the one in Crew's chat input: the same sparkles icon, the same Cmd+Shift+Enter shortcut, and the same "Optimizing prompt…" overlay with a Cancel button over the box while it runs.
+   a. THE SYSTEM SHALL rewrite the text with Crew's own prompt optimizer (`POST /api/optimizer/optimize`) and SHALL put the result in the box. It SHALL NOT start a build.
+   b. IF the user cancels, or the text changes while it runs, THEN THE SYSTEM SHALL keep the user's text and drop the result.
+   c. IF the optimizer fails THEN THE SYSTEM SHALL keep the user's text and show "Couldn't optimize the prompt. Your original text was restored."
 
 ### 4. Push back on what cannot be built
 

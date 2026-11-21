@@ -217,6 +217,21 @@ class Pipeline:
         write_json(self.store.data_dir / "settings.json", s)
         return s
 
+    async def optimize(self, prompt):
+        """Rewrite the description with Crew's prompt optimizer (requirement 3.8). Never starts a build."""
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise PipelineError("Write something to optimize first.", 400, "empty")
+        if len(prompt) > 20000:
+            raise PipelineError("The description is too long to optimize.", 400, "too_long")
+        try:
+            out = await self.gateway.optimize(prompt.strip())
+        except Exception as exc:
+            raise PipelineError(f"Couldn't optimize the prompt. Your original text was restored. ({exc})"[:400],
+                                502, "optimize_failed")
+        text = out.get("optimized") if isinstance(out, dict) else None
+        changed = bool(isinstance(out, dict) and out.get("changed") and isinstance(text, str) and text.strip())
+        return {"optimized": text if changed else prompt.strip(), "changed": changed}
+
     async def models(self):
         """The models Crew offers, as [{id, name}], plus Conjure's default for new builds."""
         try:

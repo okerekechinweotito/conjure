@@ -304,3 +304,39 @@
 @media (max-width: 900px) {
   .conjure .cj-resize { display: none; }
 }
+
+/* Optimize prompt: the same button, overlay and pill as Crew's chat input (requirement 3.8). */
+.conjure .cj-incantation { position: relative; }
+.conjure .cj-incantation textarea { padding-right: 44px; display: block; }
+.conjure button.cj-optimize {
+  position: absolute; right: 6px; bottom: 6px; width: 32px; height: 32px; border-radius: 8px; border: none;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: transparent; color: var(--cj-muted);
+}
+.conjure button.cj-optimize:hover:not(:disabled) { color: var(--cj-accent); background: color-mix(in srgb, var(--cj-accent) 10%, transparent); }
+.conjure button.cj-optimize:disabled { opacity: 0.4; cursor: not-allowed; }
+.conjure button.cj-optimize[data-active] { opacity: 1; color: var(--cj-accent); background: color-mix(in srgb, var(--cj-accent) 20%, transparent); }
+.conjure .cj-optimize-overlay {
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; pointer-events: none; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--cj-surface) 62%, transparent);
+}
+.conjure .cj-optimize-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; color: var(--cj-text);
+  background: color-mix(in srgb, var(--cj-accent) 12%, var(--cj-surface));
+  border: 1px solid color-mix(in srgb, var(--cj-accent) 35%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--cj-accent) 30%, transparent), 0 1px 3px #0000001f;
+}
+.conjure .cj-optimize-pill .cj-spin { color: var(--cj-accent); }
+.conjure button.cj-optimize-cancel {
+  pointer-events: auto; width: 28px; height: 28px; flex: none; border-radius: 999px; border: none; padding: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+  background: transparent; color: var(--cj-muted);
+}
+.conjure button.cj-optimize-cancel:hover { color: var(--cj-text); background: color-mix(in srgb, var(--cj-text) 10%, transparent); }
+.conjure .cj-optimize-cancel-label { display: none; }
+@media (pointer: coarse) {
+  .conjure button.cj-optimize-cancel { width: auto; min-width: 44px; height: 44px; padding: 0 14px 0 12px; color: var(--cj-text); background: color-mix(in srgb, var(--cj-text) 8%, transparent); }
+  .conjure .cj-optimize-cancel-label { display: inline; }
+}

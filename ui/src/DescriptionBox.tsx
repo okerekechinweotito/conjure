@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
-import { WandSparkles } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Sparkles, WandSparkles, X } from 'lucide-react'
+import { api } from './api'
 import { STAGES } from './names'
 import { Spinner } from './Spinner'
 import { ThemedLabel } from './ThemedLabel'
@@ -14,28 +15,113 @@ interface Props {
   children?: ReactNode
 }
 
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+export const OPTIMIZE_SHORTCUT = IS_MAC ? '⌘⇧Enter' : 'Ctrl+Shift+Enter'
+export const OPTIMIZE_FAILED = "Couldn't optimize the prompt. Your original text was restored."
+
+// Your Incantation, with the same Optimize prompt button, shortcut and overlay as Crew's chat input.
 export function DescriptionBox({ value, onChange, onPlan, disabled, error, children }: Props) {
   const plan = STAGES[0]
+  const [optimizing, setOptimizing] = useState(false)
+  const [optimizeError, setOptimizeError] = useState<string | null>(null)
+  const run = useRef(0) // a cancelled or stale run is dropped when its answer arrives
+  const latest = useRef(value)
+  latest.current = value
+  const box = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => () => { run.current++ }, [])
+
+  async function optimize() {
+    const prompt = value.trim()
+    if (!prompt || optimizing || disabled) return
+    const mine = ++run.current
+    setOptimizeError(null)
+    setOptimizing(true)
+    try {
+      const r = await api.post<{ optimized: string; changed: boolean }>('/optimize', { prompt })
+      // Cancelled, or the text changed while it ran: keep what the user has.
+      if (mine !== run.current || latest.current.trim() !== prompt) return
+      if (r.changed && r.optimized) onChange(r.optimized)
+    } catch {
+      if (mine === run.current) setOptimizeError(OPTIMIZE_FAILED)
+    } finally {
+      if (mine === run.current) {
+        setOptimizing(false)
+        requestAnimationFrame(() => {
+          const t = box.current
+          if (t) {
+            t.focus()
+            t.setSelectionRange(t.value.length, t.value.length)
+          }
+        })
+      }
+    }
+  }
+
+  function cancel() {
+    run.current++
+    setOptimizing(false)
+    box.current?.focus()
+  }
+
+  const label = `Optimize prompt (${OPTIMIZE_SHORTCUT})`
   return (
     <section className="cj-panel cj-stack cj-fixed" aria-labelledby="cj-description">
       <label htmlFor="cj-description-text" id="cj-description">
         <ThemedLabel name="description" as="h2" />
       </label>
-      <textarea
-        id="cj-description-text"
-        rows={4}
-        value={value}
-        placeholder="Build me a Kiro Crew app that drafts release notes from my recent commits"
-        onChange={(e) => onChange(e.target.value)}
-      />
+      <div className="cj-incantation">
+        <textarea
+          ref={box}
+          id="cj-description-text"
+          rows={4}
+          value={value}
+          readOnly={optimizing}
+          placeholder="Build me a Kiro Crew app that drafts release notes from my recent commits"
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && e.shiftKey && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault()
+              optimize()
+            } else if (e.key === 'Escape' && optimizing) {
+              e.preventDefault()
+              cancel()
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="cj-optimize"
+          data-active={optimizing || undefined}
+          disabled={!value.trim() || disabled || optimizing}
+          aria-busy={optimizing}
+          aria-label="Optimize prompt"
+          title={label}
+          onClick={optimize}
+        >
+          {optimizing ? <Spinner size={16} /> : <Sparkles size={16} aria-hidden="true" />}
+        </button>
+        {optimizing && (
+          <span className="cj-optimize-overlay" role="status" aria-live="polite">
+            <span className="cj-optimize-pill">
+              <Spinner size={15} />
+              Optimizing prompt…
+              <button type="button" className="cj-optimize-cancel" onClick={cancel} aria-label="Cancel optimizing" title="Cancel optimizing">
+                <X size={15} aria-hidden="true" />
+                <span className="cj-optimize-cancel-label">Cancel</span>
+              </button>
+            </span>
+          </span>
+        )}
+      </div>
       {children}
-      {error && (
+      {(error || optimizeError) && (
         <p role="alert" className="cj-error">
-          {error}
+          {error ?? optimizeError}
         </p>
       )}
       <div className="cj-row" style={{ justifyContent: 'flex-end' }}>
-        <button className="cj-primary cj-with-icon" onClick={onPlan} disabled={disabled} aria-busy={disabled}>
+        <button className="cj-primary cj-with-icon" onClick={onPlan} disabled={disabled || optimizing} aria-busy={disabled}>
           {disabled ? <Spinner size={16} /> : <WandSparkles size={16} aria-hidden="true" />}
           <ThemedLabel themed={plan.themed} plain={plan.plain} />
         </button>

@@ -21,6 +21,12 @@ class FakeGateway:
         self.turn_s = turn_s
         self.send_error = send_error
 
+    async def optimize(self, prompt, context=""):
+        self.optimized = getattr(self, "optimized", []) + [prompt]
+        if self.fail:
+            raise GatewayError("Crew gateway is not reachable", code="no_gateway")
+        return {"optimized": f"Better: {prompt}", "changed": True}
+
     async def create_slot(self, name, agent, title):
         if self.fail:
             raise GatewayError("Crew gateway is not reachable", code="no_gateway")

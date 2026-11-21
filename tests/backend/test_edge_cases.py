@@ -143,3 +143,15 @@ def test_icon_parser_reads_minified_arcs_and_rejects_bad_ones():
     assert svgicon.problems(tile + shapes.replace("M8 8h4", "L8 8h4"))
     assert svgicon.problems(tile + shapes.replace("M8 8h4", "M0 0 A 1e200 1e200 0 0 1 1e200 5"))
     assert svgicon.problems(tile + "<g>" * 50 + shapes.replace("</svg>", "</g>" * 50 + "</svg>"))
+
+
+async def test_optimize_rewrites_and_never_starts_a_build(make_client, tmp_path):
+    c, gw, *_ = await setup(make_client, tmp_path, {"Divine": write_plan()})
+    r = await c.post("/api/optimize", {"prompt": "  a todo app  "})
+    assert r.status == 200 and await r.json() == {"optimized": "Better: a todo app", "changed": True}
+    assert (await (await c.get("/api/builds")).json())["builds"] == []
+    r = await c.post("/api/optimize", {"prompt": "   "})
+    assert r.status == 400
+    gw.fail = True
+    r = await c.post("/api/optimize", {"prompt": "x"})
+    assert r.status == 502 and (await r.json())["code"] == "optimize_failed"

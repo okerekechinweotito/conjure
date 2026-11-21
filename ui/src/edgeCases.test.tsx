@@ -69,3 +69,52 @@ describe('edge cases from the bug hunt', () => {
     expect(closed).toBe(true)
   })
 })
+
+describe('Optimize prompt in Your Incantation', () => {
+  it('rewrites the text, shows the overlay while it runs, and never plans', async () => {
+    const { DescriptionBox } = await import('./DescriptionBox')
+    let release: () => void = () => undefined
+    const calls = mockFetch({ 'POST /optimize': () => ({ json: { optimized: 'A clear prompt', changed: true } }) })
+    const gate = new Promise<void>((ok) => { release = ok })
+    const real = globalThis.fetch
+    globalThis.fetch = (async (...a: Parameters<typeof fetch>) => { await gate; return real(...a) }) as typeof fetch
+    let text = 'todo app'
+    let planned = false
+    const { rerender } = render(<DescriptionBox value={text} onChange={(t) => { text = t }} onPlan={() => { planned = true }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Optimize prompt' }))
+    expect(await screen.findByText('Optimizing prompt…')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel optimizing' })).toBeInTheDocument()
+    release()
+    await waitFor(() => expect(text).toBe('A clear prompt'))
+    rerender(<DescriptionBox value={text} onChange={(t) => { text = t }} onPlan={() => { planned = true }} />)
+    expect(screen.queryByText('Optimizing prompt…')).toBeNull()
+    expect(planned).toBe(false)
+    expect(calls[0].body).toEqual({ prompt: 'todo app' })
+  })
+
+  it('Cancel keeps the typed text and drops the answer', async () => {
+    const { DescriptionBox } = await import('./DescriptionBox')
+    mockFetch({ 'POST /optimize': { optimized: 'Changed', changed: true } })
+    const real = globalThis.fetch
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((ok) => { release = ok })
+    globalThis.fetch = (async (...a: Parameters<typeof fetch>) => { await gate; return real(...a) }) as typeof fetch
+    let text = 'keep me'
+    render(<DescriptionBox value={text} onChange={(t) => { text = t }} onPlan={() => undefined} />)
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', shiftKey: true, metaKey: true })
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel optimizing' }))
+    release()
+    await new Promise((ok) => setTimeout(ok, 30))
+    expect(text).toBe('keep me')
+  })
+
+  it('a failure keeps the text and says so', async () => {
+    const { DescriptionBox, OPTIMIZE_FAILED } = await import('./DescriptionBox')
+    mockFetch({ 'POST /optimize': { status: 502, json: { error: 'no', code: 'optimize_failed' } } })
+    let text = 'keep me'
+    render(<DescriptionBox value={text} onChange={(t) => { text = t }} onPlan={() => undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Optimize prompt' }))
+    expect(await screen.findByText(OPTIMIZE_FAILED)).toBeInTheDocument()
+    expect(text).toBe('keep me')
+  })
+})
