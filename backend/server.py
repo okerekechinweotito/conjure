@@ -79,6 +79,11 @@ def create_app(root=None, data_dir=None, secret=None, **services):
     app[APP_KEY] = {"root": root, "store": store, "gateway": gw, "cli": cli, routes.PIPELINE_KEY: pipe,
                     **{k: v for k, v in services.items() if k not in ("gateway", "cli")}}
     routes.register(app)
+
+    async def _resume(_app):
+        pipe.resume_watches()  # keep watching for an Uninstall the owner may press while Conjure restarts
+
+    app.on_startup.append(_resume)
     app.router.add_get("/health", health)
     app.router.add_get("/api/health", health)  # the same check, reachable through the gateway proxy
     app.router.add_get("/api/ingredients", list_ingredients)

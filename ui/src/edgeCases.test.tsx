@@ -118,3 +118,33 @@ describe('Optimize prompt in Your Incantation', () => {
     expect(text).toBe('keep me')
   })
 })
+
+describe('Banish waits for the owner instead of asking for Done', () => {
+  it('opens the app page when Crew says only the owner can uninstall', async () => {
+    const { sdkState } = await import('./test/sdk')
+    sdkState.navigated = []
+    mockFetch({
+      'POST /builds/b-1/uninstall': {
+        build: {}, handOff: { mode: 'watch', verb: 'uninstall', appPageRoute: '/apps/detail/night-watch', commands: [] },
+      },
+    })
+    let done = false
+    const entry = { id: 'b-1', appName: 'night-watch', status: 'installed', updatedAt: 't' } as BuildEntry
+    render(<UninstallDialog build={entry} installed onClose={() => undefined} onDone={() => { done = true }} />)
+    fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
+    await waitFor(() => expect(sdkState.navigated).toContain('/apps/detail/night-watch'))
+    expect(done).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
+  })
+
+  it('a waiting card shows the state, the app page link and Stop waiting', async () => {
+    const { PastBuilds } = await import('./PastBuilds')
+    const calls = mockFetch({ 'POST /builds/b-1/uninstall/stop': { build: {} } })
+    const entry = { id: 'b-1', appName: 'night-watch', status: 'installed', updatedAt: 't', awaiting: 'uninstall' } as BuildEntry
+    render(<PastBuilds builds={[entry]} onOpen={() => undefined} refresh={() => undefined} selected="b-1" />)
+    expect(screen.getByText('Waiting for Uninstall')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Banish/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop waiting' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/builds/b-1/uninstall/stop')).toBe(true))
+  })
+})

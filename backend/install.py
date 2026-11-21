@@ -11,7 +11,9 @@ A changed app that is already installed is updated in place (``kirocrew app upda
 Library's Sync button), never uninstalled first.
 """
 
+import asyncio
 import shutil
+import time
 from pathlib import Path
 
 from .crew_cli import short_error
@@ -20,6 +22,10 @@ from .store import read_json
 
 APP_STORE_ROUTE = "/apps"
 LIBRARY_ROUTE = "/apps/library"
+# The app's own page in the dashboard: where Crew's Uninstall button is (requirement 17.3a).
+APP_PAGE_ROUTE = "/apps/detail/{name}"
+WATCH_EVERY_S = 3.0
+WATCH_FOR_S = 30 * 60
 # The Library page does not always show a newly installed or synced app until it is reloaded.
 REFRESH_STEP = "If it is not listed, reload the Library page with Cmd+Shift+R."
 # Shown under the terminal commands: from a terminal, Crew refuses to enable an untrusted app.
@@ -199,15 +205,68 @@ def wire(pipe):
         if state:
             res = await cli.run("uninstall", name)
             if not res.ok:
-                out = _hand_off(rec, "uninstall", res)
-                pipe.store.note(pipe.store.get(build_id), "Waiting for the owner to uninstall", pendingDeleteSource=bool(delete_source))
-                out["build"] = pipe.store.get(build_id)
-                return out
+                if res.get("reason") != "owner_required":
+                    _hand_off(rec, "uninstall", res)  # raises with Crew's real error and the retry command
+                # Only the owner can press Uninstall. Open the app's page for them and watch for it to go.
+                route = APP_PAGE_ROUTE.format(name=name)
+                hand = {"mode": "watch", "verb": "uninstall", "appPageRoute": route, "libraryRoute": LIBRARY_ROUTE,
+                        "commands": [cli.manual_commands("uninstall", name)]}
+                pipe.store.note(pipe.store.get(build_id), "Opened the app's page; waiting for the owner to press Uninstall",
+                                awaiting="uninstall", pendingDeleteSource=bool(delete_source), handOff=hand,
+                                watchUntil=time.time() + WATCH_FOR_S)
+                watch(build_id)
+                return {"build": pipe.store.get(build_id), "handOff": hand}
         return await _finish_uninstall(build_id, delete_source)
 
     async def confirm_uninstall(build_id):
         rec = pipe._get(build_id)
         return await _finish_uninstall(build_id, bool(rec.get("pendingDeleteSource")))
+
+    async def stop_waiting(build_id):
+        """The owner changed their mind: stop watching and leave the app and its build as they were."""
+        rec = pipe._get(build_id)
+        if rec.get("awaiting") == "uninstall":
+            pipe.store.note(rec, "Stopped waiting for Uninstall", awaiting=None, pendingDeleteSource=None,
+                            handOff=None, watchUntil=None)
+        task = watchers.pop(build_id, None)
+        if task:
+            task.cancel()
+        return {"build": pipe.store.get(build_id)}
+
+    watchers = {}
+
+    def watch(build_id):
+        """Check every few seconds whether the owner has uninstalled the app, then finish on our own."""
+        old = watchers.get(build_id)
+        if old and not old.done():
+            return
+        watchers[build_id] = asyncio.ensure_future(_watch(build_id))
+
+    async def _watch(build_id):
+        while True:
+            await asyncio.sleep(pipe.watch_every_s)
+            rec = pipe.store.get(build_id)
+            if not rec or rec.get("awaiting") != "uninstall":
+                break
+            if time.time() > (rec.get("watchUntil") or 0):
+                pipe.store.note(rec, "Stopped waiting for Uninstall after 30 minutes", awaiting=None,
+                                pendingDeleteSource=None, handOff=None, watchUntil=None)
+                break
+            state, _ = await listed_status(rec["appName"])
+            if state is None:  # gone ("unknown" keeps waiting: never finish on a record we cannot read)
+                try:
+                    await _finish_uninstall(build_id, bool(rec.get("pendingDeleteSource")))
+                except PipelineError as exc:
+                    pipe.store.note(pipe.store.get(build_id), f"Uninstall seen, but cleanup failed: {exc}",
+                                    awaiting=None, handOff=None, watchUntil=None)
+                break
+        watchers.pop(build_id, None)
+
+    def resume_watches():
+        """After a restart, keep watching builds that were waiting for the owner's Uninstall."""
+        for entry in pipe.store.index():
+            if entry.get("awaiting") == "uninstall":
+                watch(entry["id"])
 
     async def _finish_uninstall(build_id, delete_source):
         rec = pipe.store.get(build_id)
@@ -219,7 +278,8 @@ def wire(pipe):
         if delete_source and rec.get("sourcePath"):
             deleted = _delete_source(rec)
         pipe.store.note(rec, "Removed" + (" and source deleted" if deleted else ""), status="removed",
-                        installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted, handOff=None)
+                        installed=False, awaiting=None, pendingDeleteSource=None, sourceDeleted=deleted, handOff=None,
+                        watchUntil=None)
         for other in pipe.store.index():  # every build of this app now describes an app that is gone
             if other["id"] != build_id and other.get("appName") == rec["appName"] and other.get("installed"):
                 pipe.store.note(pipe.store.get(other["id"]), f"{rec['appName']} was removed from another build",
@@ -276,6 +336,9 @@ def wire(pipe):
     pipe.confirm_install = confirm_install
     pipe.uninstall = uninstall
     pipe.confirm_uninstall = confirm_uninstall
+    pipe.stop_waiting = stop_waiting
+    pipe.resume_watches = resume_watches
+    pipe.watch_every_s = WATCH_EVERY_S
     return pipe
 
 

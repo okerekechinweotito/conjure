@@ -120,6 +120,11 @@ async def uninstall(request):
 
 
 @_handle
+async def stop_waiting(request):
+    return await _pipe(request).stop_waiting(request.match_info["id"])
+
+
+@_handle
 async def confirm_uninstall(request):
     return await _pipe(request).confirm_uninstall(request.match_info["id"])
 
@@ -213,3 +218,4 @@ def register(app):
     r.add_post("/api/builds/{id}/install/confirm", confirm_install)
     r.add_post("/api/builds/{id}/uninstall", uninstall)
     r.add_post("/api/builds/{id}/uninstall/confirm", confirm_uninstall)
+    r.add_post("/api/builds/{id}/uninstall/stop", stop_waiting)

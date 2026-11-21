@@ -340,3 +340,6 @@
   .conjure button.cj-optimize-cancel { width: auto; min-width: 44px; height: 44px; padding: 0 14px 0 12px; color: var(--cj-text); background: color-mix(in srgb, var(--cj-text) 8%, transparent); }
   .conjure .cj-optimize-cancel-label { display: inline; }
 }
+
+/* "Waiting for Uninstall" on a Crypt card: spinner and words on one line. */
+.conjure .cj-tight-row { display: inline-flex; align-items: center; gap: 4px; }

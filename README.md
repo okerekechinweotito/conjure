@@ -190,6 +190,7 @@ Describe the app in a few sentences, and Conjure:
 - Every app targets every OS Crew runs on; there is no OS choice.
 - From the Crypt: change a built app (the plan bumps the version), copy its source to a folder of your own (to edit it, push it to git or publish it), Banish it, or delete a cancelled build.
 - A changed app that is already installed is updated in place, the same as **Sync** in Apps → Library. Conjure never uninstalls it first. When Crew wants you, the owner, to do it, Conjure shows one step: open the Library and press **Sync**. **Done** then waits until Crew lists the new version.
+- Banish an installed app: Crew lets only you uninstall apps, so Conjure opens the app's page in the dashboard. Press **Uninstall** there. Conjure watches, and the Crypt card turns to Removed on its own; there is no Done to press. **Stop waiting** on the card keeps the app.
 
 ## Install
 

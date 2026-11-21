@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, FolderOpen, Pencil, Trash2, X } from 'lucide-react'
+import { CircleOff, Copy, ExternalLink, FolderOpen, Pencil, Trash2, X } from 'lucide-react'
+import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
 import { NAMES } from './names'
 import { Spinner } from './Spinner'
@@ -133,7 +134,20 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
     }
   }
 
-  const finished = (b: BuildEntry) => b.status === 'passed' || b.status === 'installed'
+  const finished = (b: BuildEntry) => (b.status === 'passed' || b.status === 'installed') && b.awaiting !== 'uninstall'
+  const navigate = useNavigate()
+  const [stopping, setStopping] = useState<string | null>(null)
+  async function stopWaiting(b: BuildEntry) {
+    setStopping(b.id)
+    try {
+      await api.post(`/builds/${b.id}/uninstall/stop`)
+      refresh()
+    } catch (e) {
+      setMessage(e instanceof ApiError ? e.message : 'Could not stop waiting.')
+    } finally {
+      setStopping(null)
+    }
+  }
 
   return (
     <section className="cj-stack cj-tight" aria-labelledby="cj-past-builds">
@@ -149,7 +163,9 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
               <button className="cj-build" aria-current={selected === b.id ? 'true' : undefined} onClick={() => onOpen(b.id)}>
                 <strong>{b.appName ?? b.id}</strong>
                 <span className="cj-muted cj-small">
-                  {b.status === 'removed' ? <ThemedLabel name="removed" /> : STATUS_TEXT[b.status] ?? b.status}
+                  {b.awaiting === 'uninstall' ? (
+                    <span className="cj-row cj-tight-row"><Spinner size={12} /> Waiting for Uninstall</span>
+                  ) : b.status === 'removed' ? <ThemedLabel name="removed" /> : STATUS_TEXT[b.status] ?? b.status}
                   {b.version ? ` · ${b.version}` : ''}
                 </span>
               </button>
@@ -169,7 +185,17 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
                     <X size={14} aria-hidden="true" />
                   </button>
                 )}
-                {b.status !== 'removed' && b.status !== 'running' && b.status !== 'cancelled' && b.appName && (
+                {b.awaiting === 'uninstall' && b.appName && (
+                  <>
+                    <button className="cj-icon" aria-label="Open app page" data-tip="Open the app's page to press Uninstall" onClick={() => navigate(`/apps/detail/${encodeURIComponent(b.appName!)}`)}>
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </button>
+                    <button className="cj-icon" aria-label="Stop waiting" data-tip="Stop waiting; keep the app" disabled={stopping !== null} aria-busy={stopping === b.id} onClick={() => stopWaiting(b)}>
+                      {stopping === b.id ? <Spinner size={14} /> : <CircleOff size={14} aria-hidden="true" />}
+                    </button>
+                  </>
+                )}
+                {b.awaiting !== 'uninstall' && b.status !== 'removed' && b.status !== 'running' && b.status !== 'cancelled' && b.appName && (
                   <button className="cj-icon cj-error" aria-label={UNINSTALL_LABEL} data-tip={UNINSTALL_LABEL} onClick={() => setPanel({ kind: 'uninstall', build: b })}>
                     <Trash2 size={14} aria-hidden="true" />
                   </button>

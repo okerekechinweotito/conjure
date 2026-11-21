@@ -11,6 +11,9 @@ export interface BuildEntry {
   createdAt: string
   updatedAt: string
   version?: string | null
+  installed?: boolean | null
+  // "uninstall" while Conjure waits for the owner to press Uninstall on the app's page
+  awaiting?: string | null
 }
 
 export interface Contribution {

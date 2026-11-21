@@ -168,6 +168,15 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       .finally(() => { restored.current = true })
   }, [refreshBuilds])
 
+  // While a Banish waits for the owner's Uninstall, the backend watches for it; refresh the
+  // Crypt every few seconds so the card turns to Removed on its own (requirement 17.3c).
+  const waiting = builds.some((b) => b.awaiting === 'uninstall')
+  useEffect(() => {
+    if (!waiting) return
+    const t = setInterval(() => { refreshBuilds().catch(() => undefined) }, 3000)
+    return () => clearInterval(t)
+  }, [waiting, refreshBuilds])
+
   // Remember the open build, so leaving Conjure and coming back keeps it selected.
   useEffect(() => {
     if (restored.current) writeOpen(current)

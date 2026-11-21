@@ -7,6 +7,8 @@ import type { BuildEntry } from './types'
 import { useDialogKeys } from './useDialogKeys'
 
 interface HandOff {
+  mode?: string
+  appPageRoute?: string
   steps: string[]
   commands: string[]
 }
@@ -33,7 +35,11 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
     setError(null)
     try {
       const r = await api.post<{ handOff?: HandOff }>(path, body)
-      if (r.handOff) setHandOff(r.handOff)
+      if (r.handOff?.mode === 'watch' && r.handOff.appPageRoute) {
+        // Only the owner can press Uninstall. Open the app's page; Conjure watches and finishes on its own.
+        onDone()
+        navigate(r.handOff.appPageRoute)
+      } else if (r.handOff) setHandOff(r.handOff)
       else onDone()
     } catch (e) {
       setError(e instanceof ApiError ? { text: e.message, commands: e.body.commands as string[] | undefined } : { text: 'Something went wrong.' })
@@ -71,7 +77,7 @@ export function UninstallDialog({ build, installed, onClose, onDone }: Props) {
         <div className="cj-stack cj-tight">
           <dl className="cj-facts">
             <dt>App</dt>
-            <dd>{installed ? 'Uninstalled from Crew, app data kept' : 'Marked as removed (not installed)'}</dd>
+            <dd>{installed ? 'Opens its page in Crew; you press Uninstall there, app data kept' : 'Marked as removed (not installed)'}</dd>
             <dt>Source</dt>
             {deleteSource ? <dd className="cj-warn">Deleted. This cannot be undone.</dd> : <dd>Kept, with the build report</dd>}
           </dl>

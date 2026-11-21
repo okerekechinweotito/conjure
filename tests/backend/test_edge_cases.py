@@ -192,4 +192,45 @@ async def test_uninstall_with_the_new_refusal_shows_the_steps(make_client, tmp_p
     cli.script["uninstall"] = (1, "", refusal)
     r = await c.post(f"/api/builds/{bid}/uninstall", {})
     body = await r.json()
-    assert r.status == 200 and body["handOff"]["verb"] == "uninstall" and body["handOff"]["steps"]
+    assert r.status == 200 and body["handOff"]["mode"] == "watch"
+    assert body["handOff"]["appPageRoute"] == "/apps/detail/night-watch"
+    assert body["build"]["awaiting"] == "uninstall"
+
+
+async def test_banish_finishes_on_its_own_once_the_owner_uninstalls(make_client, tmp_path):
+    import asyncio
+
+    from test_install import Crew, passed
+
+    crew = Crew()
+    c, cli, bid, _ = await passed(make_client, tmp_path, crew)
+    assert (await c.post(f"/api/builds/{bid}/install", {})).status == 200
+    from backend.context import APP_KEY
+    from backend.routes import PIPELINE_KEY
+
+    c.client.server.app[APP_KEY][PIPELINE_KEY].watch_every_s = 0.02
+    cli.script["uninstall"] = (1, "", "gateway refused: An app backend cannot request an owner token.")
+    r = await c.post(f"/api/builds/{bid}/uninstall", {"deleteSource": False})
+    assert (await r.json())["build"]["awaiting"] == "uninstall"
+    await asyncio.sleep(0.1)
+    assert (await (await c.get(f"/api/builds/{bid}")).json())["build"]["status"] == "installed"  # still there
+    crew.apps.pop("night-watch")  # the owner pressed Uninstall on the app's page
+    for _ in range(50):
+        await asyncio.sleep(0.02)
+        b = (await (await c.get(f"/api/builds/{bid}")).json())["build"]
+        if b["status"] == "removed":
+            break
+    assert b["status"] == "removed" and not b.get("awaiting") and not b.get("handOff")
+
+
+async def test_stop_waiting_leaves_the_app_installed(make_client, tmp_path):
+    from test_install import Crew, passed
+
+    crew = Crew()
+    c, cli, bid, _ = await passed(make_client, tmp_path, crew)
+    assert (await c.post(f"/api/builds/{bid}/install", {})).status == 200
+    cli.script["uninstall"] = (1, "", "gateway refused: An app backend cannot request an owner token.")
+    await c.post(f"/api/builds/{bid}/uninstall", {})
+    r = await c.post(f"/api/builds/{bid}/uninstall/stop", {})
+    b = (await r.json())["build"]
+    assert b["status"] == "installed" and not b.get("awaiting")

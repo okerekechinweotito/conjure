@@ -30,7 +30,7 @@ describe('PastBuilds', () => {
     fireEvent.click(screen.getByRole('button', { name: /Banish/ }))
     expect(calls).toHaveLength(0)
     const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveTextContent('Uninstalled from Crew, app data kept')
+    expect(dialog).toHaveTextContent('you press Uninstall there, app data kept')
     expect(dialog).toHaveTextContent('Kept, with the build report')
     expect(screen.getByRole('checkbox', { name: 'Also delete the source' })).not.toBeChecked()
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Banish (Uninstall)' }))

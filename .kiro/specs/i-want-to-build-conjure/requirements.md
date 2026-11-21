@@ -313,6 +313,9 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
 1. WHEN the user opens a past build in the Crypt THE SYSTEM SHALL offer "Banish".
 2. WHEN the user clicks Banish THE SYSTEM SHALL ask for confirmation, showing the app name and what will be removed.
 3. WHEN confirmed AND the app is installed THE SYSTEM SHALL uninstall it with the Crew CLI, keeping its app data, and confirm it is no longer listed.
+   a. IF Crew refuses because only the owner may uninstall THEN THE SYSTEM SHALL open the app's own page in the dashboard (`/apps/detail/<name>`), where the owner presses Uninstall, and SHALL NOT show a Done button or a list of steps.
+   b. WHILE it waits THE SYSTEM SHALL check every few seconds, for up to 30 minutes and again after a restart, whether the app is still listed. WHEN it is gone THE SYSTEM SHALL finish the banish on its own (mark the build removed, and delete the source only if that was ticked).
+   c. WHILE it waits THE Crypt card SHALL read "Waiting for Uninstall" with a spinner, and SHALL offer "Open app page" and "Stop waiting".
 4. THE confirmation SHALL offer a separate, unticked "Also delete the source" choice; only when ticked SHALL THE SYSTEM delete the app's source directory under Conjure's data folder.
 5. THE SYSTEM SHALL only banish apps that appear in Conjure's own build records, and SHALL NOT banish Conjure itself or any app it did not build.
 6. IF uninstall fails THEN THE SYSTEM SHALL show the error and the exact command to retry, and SHALL NOT delete the source.
