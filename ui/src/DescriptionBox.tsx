@@ -19,7 +19,7 @@ const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(naviga
 export const OPTIMIZE_SHORTCUT = IS_MAC ? '⌘⇧Enter' : 'Ctrl+Shift+Enter'
 export const OPTIMIZE_FAILED = "Couldn't optimize the prompt. Your original text was restored."
 
-// Your Incantation, with the same Optimize prompt button, shortcut and overlay as Crew's chat input.
+// The description box, with the same Optimize prompt button, shortcut and overlay as Crew's chat input.
 export function DescriptionBox({ value, onChange, onPlan, disabled, error, children }: Props) {
   const plan = STAGES[0]
   const [optimizing, setOptimizing] = useState(false)
@@ -70,7 +70,7 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
       <label htmlFor="cj-description-text" id="cj-description">
         <ThemedLabel name="description" as="h2" />
       </label>
-      <div className="cj-incantation">
+      <div className="cj-description-wrap">
         <textarea
           ref={box}
           id="cj-description-text"

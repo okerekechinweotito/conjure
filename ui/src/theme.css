@@ -306,8 +306,8 @@
 }
 
 /* Optimize prompt: the same button, overlay and pill as Crew's chat input (requirement 3.8). */
-.conjure .cj-incantation { position: relative; }
-.conjure .cj-incantation textarea { padding-right: 44px; display: block; }
+.conjure .cj-description-wrap { position: relative; }
+.conjure .cj-description-wrap textarea { padding-right: 44px; display: block; }
 .conjure button.cj-optimize {
   position: absolute; right: 6px; bottom: 6px; width: 32px; height: 32px; border-radius: 8px; border: none;
   display: flex; align-items: center; justify-content: center; cursor: pointer;
