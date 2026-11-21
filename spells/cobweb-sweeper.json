@@ -2,13 +2,12 @@
   "id": "cobweb-sweeper",
   "order": 3,
   "name": "Cobweb Sweeper",
-  "summary": "Find stale git branches in one repo, and delete only the ones you pick",
-  "description": "Build me a Kiro Crew app called Cobweb Sweeper that cleans up old git branches in one repository. In the app's settings I enter the full path to the repository and a number of days, 90 by default. A Cmd+K command named \"Sweep stale branches\" opens a chat with the app's agent. The agent lists every local branch that is already merged into the main branch, or has had no new commit in that many days, with its last commit date and author. It never lists the current branch, main or master. It then suggests which branches to delete and why, and asks me to pick. It deletes only the branches I name, one git branch -d per branch, and never force-deletes, deletes remote branches, or touches uncommitted work. If the path is not a git repository, it says so and stops. Install checks that git is installed.",
+  "summary": "Sweep stale git branches in the project you're working in",
+  "description": "Build me a Kiro Crew app called Cobweb Sweeper that cleans up old git branches in the project I'm working in. There is nothing to set up or type: a Cmd+K command named \"Sweep stale branches\" starts the sweep on the current chat's project folder. The agent lists every local branch that is already merged into the main branch, or has had no new commit in 90 days, with its last commit date. It never lists the current branch, main or master. It suggests which to delete and asks me to pick. It deletes only the branches I pick, with git branch -d, and never force-deletes, deletes remote branches, or touches uncommitted work. If the folder is not a git repository, it says so and stops. Install checks that git is installed.",
   "ingredients": [
     "agent",
     "skill",
     "command",
-    "config-schema",
     "dependencies"
   ],
   "options": {
