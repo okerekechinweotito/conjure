@@ -43,7 +43,7 @@ def test_license_is_mit():
 
 def test_readme_names_category_and_showcase_spells():
     text = (ROOT / "README.md").read_text()
-    assert "Skeleton Crew" in text and "Epitaph" in text and "Haunted Ports" in text
+    assert "Skeleton Crew" in text and "Pumpkin Snake" in text and "Haunted Ports" in text
 
 
 def test_kiro_md_has_hook_report_and_unseen_list():
