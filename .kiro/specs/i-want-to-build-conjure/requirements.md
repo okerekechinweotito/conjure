@@ -244,7 +244,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 **Specs**
 
 1. THE repo SHALL keep this spec under `.kiro/specs/i-want-to-build-conjure/`, and every task in `tasks.md` SHALL cite the requirement numbers it implements.
-2. EVERY commit that implements a task SHALL name the task number in its message (for example `task 4.2: add cron rules to the validator`).
+2. EVERY commit that implements a numbered task SHALL name the task number in its message (for example `task 4.2: add cron rules to the validator`). A later fix SHALL name the behaviour it changes, and its task in `tasks.md` SHALL cite the requirement.
 3. WHEN a requirement changes during the build THE maintainer SHALL update `requirements.md` first, then `design.md` and `tasks.md`, before changing code.
 4. WHEN all tasks are done THE repo SHALL contain no feature that no requirement asks for.
 
@@ -274,6 +274,11 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 | Docs changed | Save of a file under `docs/crew/` | Lists the Pact rules sourced from that file for review |
 | Spec sync | Save of `requirements.md` or `design.md` in this spec | Reminds the maintainer to update `tasks.md` |
 | Naming check | Save of a file under `ui/src/` or `backend/` | Flags themed names in code identifiers and plain names missing beside themed UI labels |
+| Pact count | Save of `pact/rules.json`, `README.md`, `KIRO.md`, `app.json` or a doc | Fails when any stated rule count differs from the number of rules in `pact/rules.json` |
+| Release check | Save of `app.json` or `ui/dist/**` | Fails when `ui/dist` is older than `ui/src`, or when shipped files changed but the `app.json` version did not |
+| Spell sync | Save of `spells/*.json`, `README.md` or `requirements.md` | Fails when the README list or requirement 16.1 names other spells, or another order, than the Spellbook |
+
+7a. EVERY hook SHALL fire in three places through one dispatcher (`scripts/hook_dispatch.py`): Kiro IDE on save, the Kiro CLI `conjure-dev` agent after each file it writes (matcher `write`), and a Crew `PostToolUse` hook (matcher `*write*`, full paths). The dispatcher SHALL ignore files outside the repo.
 
 8. EVERY hook SHALL be testable on its own with a documented command, so each one can be shown to fire.
 
@@ -364,17 +369,18 @@ Cut to three spells at the owner's request (2026-11-07): branch cleanup, a sideb
 
 **User story:** As the maintainer, I want the repo to meet the Kiroween 2026 Skeleton Crew rules, so that Conjure can be submitted before the deadline.
 
-The Skeleton Crew category asks for one lean code template shown through two distinct applications. For Conjure, the template is Conjure's generator (`templates/` plus the Pact). The two applications are built later by the finished Conjure, outside this spec.
+The Skeleton Crew category asks for one lean code template shown through two distinct applications. For Conjure, the template is Conjure's generator: the official `kirocrew app init` scaffold, `templates/`, the Pact and the Conjurer's skills. The two applications are built with the finished Conjure from typed prompts, outside the stage code of this spec.
 
 **Acceptance criteria:**
 
-1. THE Spellbook SHALL include two spells for the showcase apps, with distinct ingredients: `grave-serpent` (side-panel tab only) and `haunted-ports` (UI page, Python backend, MCP server).
-2. THIS spec SHALL NOT build the showcase apps; they are generated with the finished Conjure.
+1. THE two showcase apps SHALL use different parts: a Tetris game on its own dashboard page (UI only, no backend), and Commit Desk, a source control panel in the chat side panel (side-panel tab and a Python backend running git). The Spellbook spells (requirement 16) are starter ideas, not the showcase.
+1a. THE repo SHALL hold the full source of each showcase app in its own folder, `showcase/<app-name>/`, copied from Conjure with Copy source, as the Skeleton Crew rules ask for 2 separate folders.
+2. THIS spec SHALL NOT hand-write the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.
 4. THE `.kiro/` directory SHALL be at the repo root and SHALL NOT be listed in `.gitignore`.
 5. THE repo SHALL contain `KIRO.md`, a write-up of how Kiro was used: the spec phases, each steering file and what it changed, each hook with its run count taken from the hook report, and a plain list of anything that was planned but never seen to run.
-6. THE repo SHALL contain `docs/demo-script.md`, a scene-by-scene script for a demo video under 3 minutes that shows: opening the Sorcerer's Kitchen, casting a spell, the Taste and Exorcise stages, the Omen, Summon, the installed app, and Banish.
-7. THE `README.md` SHALL state the category (Skeleton Crew), name the two showcase spells, and give install steps for Conjure.
+6. THE repo SHALL contain `docs/demo-script.md`, a scene-by-scene script for a demo video under 3 minutes that shows, in order: the problem, Optimize prompt, the plan with one change, Brew, Taste and Exorcise, the Omen, Summon and the running Tetris app, the second app built from the same foundation, the Crypt (Change and Copy source), and how Kiro was used (spec, steering, hooks).
+7. THE `README.md` SHALL state the category (Skeleton Crew), name the two showcase apps and the Spellbook spells, and give install steps for Conjure.
 8. ALL work SHALL be committed between 2026-10-30 and the submission deadline, 2026-12-04 14:00 PT.
 
 ## Non-functional requirements

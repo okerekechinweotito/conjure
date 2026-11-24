@@ -169,7 +169,7 @@ Writes go through `store.write_json(path, obj)`: write to `<path>.tmp`, `fsync`,
 A Spell (`spells/<id>.json`):
 
 ```json
-{ "id": "graveyard-shift", "name": "Graveyard Shift", "summary": "A night-watch agent that posts a digest", "description": "...", "ingredients": ["agent", "cron", "command", "skill"], "options": { "backendRuntime": "python", "os": ["macos", "linux"] }, "showcase": true }
+{ "id": "grave-serpent", "order": 2, "name": "Grave Serpent", "summary": "A Snake game in the chat side panel", "description": "...", "ingredients": ["panel-tab"], "options": { "backendRuntime": "python", "lifecycle": "gateway" }, "showcase": true }
 ```
 
 A Pact rule (`pact/rules.json`):
@@ -245,13 +245,14 @@ The backend waits for the Conjurer through `chat_done` events, with a 15-minute 
 
 **Cancel** (req 5.5) sends a stop to the slot, sets `status: cancelled`, keeps files, and never enters Summon.
 
-**Change a generated app** (req 12) creates a build with `kind: "change"` on the existing source. Divine produces a plan listing the files to change; Brew is skipped in favour of a "Change" message; Taste, Exorcise and Omen are the same. Omen bumps `version` by the plan's `bump` field (`patch`, `minor`, `major`) and commits. Summon re-installs after one yes.
+**Change a generated app** (req 12) creates a build with `kind: "change"` on the existing source. Divine produces a plan listing the files to change; Brew is skipped in favour of a "Change" message; Taste, Exorcise and Omen are the same. Omen bumps `version` by the plan's `bump` field (`patch`, `minor`, `major`) and commits. Summon updates the installed app in place with `kirocrew app update <name> --source <dir>` (the Library's Sync); when Crew refuses it, the hand-off is one step, press Sync, and Done waits until Crew lists the new version (req 11.10). It never uninstalls first.
 
-**Banish** (req 17) is not a stage. `POST /builds/<id>/banish {deleteSource: bool}`:
-1. Refuse unless the app name is in `builds.json` and is not `conjure`.
-2. If installed: `kirocrew app uninstall <name>`, then `kirocrew app info <name>` must report not installed. On failure return the error and the command; never delete source.
-3. If `deleteSource`: resolve `data/apps/<name>` with `os.path.realpath`, assert it is inside `realpath(data/apps)`, then `shutil.rmtree`.
-4. Set `status: banished`.
+**Banish** (req 17) is not a stage. `POST /builds/<id>/uninstall {deleteSource}` (deleteSource defaults to true, req 17.4):
+1. Refuse unless the app name is in `builds.json` and is not `conjure`. A running build is cancelled first.
+2. If installed: try `kirocrew app uninstall <name>`. Crew refuses it from an app backend ("an app backend cannot request an owner token"), so the build is marked `awaiting: uninstall`, the UI opens `/apps/detail/<name>`, and a watcher checks `app list` (or Crew's `installed.json`) every 3 s for up to 30 minutes, and again after a restart. An unreadable record counts as "unknown" and never as gone.
+3. When the app is gone: copy `CONJURE_REPORT.md` beside the build record, resolve `data/apps/<name>` with `realpath`, assert it is inside `realpath(data/apps)` and not a link, then `shutil.rmtree`.
+4. Set `status: removed` on this build and on every other build of the same app, read from their full records.
+5. `POST /builds/<id>/uninstall/stop` ends the wait and leaves the app installed.
 
 ## 7. Backend
 
@@ -427,7 +428,9 @@ The skill file carries both front matters' fields (`name`, `description`, `inclu
 **Hooks.** Kiro IDE reads `.kiro/hooks/*.kiro.hook`; Kiro CLI and Crew sessions read hooks from an agent config. To make hooks fire in both, every hook is a `runCommand` that calls the same dispatcher:
 
 - `.kiro/hooks/<id>.kiro.hook`: `{"enabled": true, "name": "...", "version": "1", "when": {"type": "fileEdited", "patterns": [...]}, "then": {"type": "runCommand", "command": "python3 scripts/hook_run.py <id>"}}`.
-- `.kiro/agents/conjure-dev.json`: the dev agent, with a `postToolUse` hook on `fs_write` running `python3 scripts/hook_dispatch.py`. The dispatcher reads the tool event JSON from stdin, takes the written path, matches it against each hook's patterns, and calls `hook_run.py <id> --file <path>` for each match.
+- `.kiro/agents/conjure-dev.json`: the dev agent, with a `postToolUse` hook on `write` (Kiro CLI renamed `fs_write`) running `python3 scripts/hook_dispatch.py`.
+- A Crew `PostToolUse` hook (Crew → Customize → Hooks, matcher `*write*`) runs `/usr/bin/python3 <repo>/scripts/hook_dispatch.py`, so the same hooks fire from Crew chats. Crew hooks are global; the dispatcher drops paths outside the repo.
+- In the CLI and Crew paths, the dispatcher reads the tool event JSON from stdin, takes the written path, matches it against each hook's patterns, and calls `hook_run.py <id> --file <path>` for each match.
 
 | Hook id | Patterns | Command run by `hook_run.py` |
 |---|---|---|
@@ -436,6 +439,9 @@ The skill file carries both front matters' fields (`name`, `description`, `inclu
 | `docs-changed` | `docs/crew/**` | `python3 -m validator.affected <file>` |
 | `spec-sync` | `.kiro/specs/*/requirements.md`, `.kiro/specs/*/design.md` | prints a reminder naming `tasks.md` |
 | `naming-check` | `ui/src/**`, `backend/**` | `python3 scripts/naming_check.py <file>` |
+| `pact-count` | `pact/rules.json`, `README.md`, `KIRO.md`, `app.json`, `docs/house-rules.md`, `docs/demo-script.md` | `python3 scripts/pact_count.py` |
+| `release-check` | `app.json`, `ui/dist/**` | `python3 scripts/release_check.py` |
+| `spell-sync` | `spells/*.json`, `README.md`, `.kiro/specs/*/requirements.md` | `python3 scripts/spell_sync.py` |
 
 Each hook can be fired by hand with `python3 scripts/hook_run.py <id> --file <path>` (req 14.8).
 
@@ -520,3 +526,16 @@ Each answer is written into this section and `tech.md` before task 2 starts.
 | `POST /api/chat` stays open until the agent's turn ends; the 30 s client timeout ended the stage with an empty error | Third Divine click: `Stage failed:` exactly 30 s after start, `plan.json` already written | Sends run in the background (`Pipeline.dispatch`), no total timeout; `wait_for` watches signal files and re-raises a failed send |
 | The Conjurer agent binds and works: it read the skill, schema, docs and templates and wrote a schema-valid `plan.json` | Third Divine click transcript | As designed |
 | **`toolsSettings.fs_write.allowedPaths` is NOT applied on this backend**: "Agent conjurer sets toolsSettings.fs_write.allowedPaths, which this backend does not receive, so they have no effect in this session" | Session notice | Open risk: the agent's write limit is not enforced by Crew here; see README Permissions |
+
+## 17. Added after the first build (2026-11-08 onward)
+
+Each item below went into `requirements.md` first, then here, then `tasks.md` (tasks 27 to 36).
+
+**App icons** (req 8.7). The plan names `icon.idea` and `icon.color`. The Conjurer draws `assets/icon.svg`: a 24-unit coloured tile plus at least 3 shapes, in a small safe SVG subset (no text, transforms, styles or links). `validator/svgicon.py` (stdlib) parses it, with depth, size and number limits and strict arc flags. `backend/art.py` renders it to a 512×512 RGBA `assets/icon.png` with a supersampled scanline fill, redraws template-owned hero images, and never writes through a link. Rules `STORE-003` (PNG shape), `STORE-004` (icon format) and `STORE-005` (source exists, renders, and differs from every other built app) gate it.
+
+**Optimize prompt** (req 3.8). `POST /api/optimize` calls Crew's own `POST /api/optimizer/optimize` with only `{prompt, context: ""}`, under Crew's 30 s proxy limit (27 s). The description box mirrors the chat input: the `sparkles` icon, Cmd+Shift+Enter, the blurred "Optimizing prompt…" overlay with Cancel. A cancelled or stale answer is dropped; a failure keeps the text and names the cause (an unapproved permission, a timeout, or Crew's error).
+
+**The Crypt** (req 17.10). The UI groups builds by `appName` and shows the newest one per app, with no version on the card. `builds.json` index rows carry `installed` and `awaiting`.
+
+**Hardening from the bug hunt** (NFR reliability). One build at a time on approve and retry; the name `conjure` is reserved; names and versions are matched with `\Z`, not `$`; a fix round that timed out shows the round before it (`store.latest_findings`); report text from outside Conjure is escaped; smoke runs use their own process group, a stderr file, and a merged tool list across MCP servers; a validator check that hits a wrong field type becomes a finding, never a crash; `SEC-001` scans every non-binary file; owner-only refusals in any Crew wording become a hand-off.
+
