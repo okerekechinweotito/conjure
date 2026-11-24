@@ -67,6 +67,50 @@
         "scripts/naming_check.py",
         "{file}"
       ]
+    },
+    {
+      "id": "pact-count",
+      "description": "Check that every stated rule count matches pact/rules.json",
+      "patterns": [
+        "pact/rules.json",
+        "README.md",
+        "KIRO.md",
+        "app.json",
+        "docs/house-rules.md",
+        "docs/demo-script.md"
+      ],
+      "command": [
+        "python3",
+        "scripts/pact_count.py",
+        "{file}"
+      ]
+    },
+    {
+      "id": "release-check",
+      "description": "Before a Sync: the UI bundle is rebuilt and the version is bumped",
+      "patterns": [
+        "app.json",
+        "ui/dist/**"
+      ],
+      "command": [
+        "python3",
+        "scripts/release_check.py",
+        "{file}"
+      ]
+    },
+    {
+      "id": "spell-sync",
+      "description": "Check that the README and the spec list the Spellbook spells in order",
+      "patterns": [
+        "spells/*.json",
+        "README.md",
+        ".kiro/specs/*/requirements.md"
+      ],
+      "command": [
+        "python3",
+        "scripts/spell_sync.py",
+        "{file}"
+      ]
     }
   ]
 }

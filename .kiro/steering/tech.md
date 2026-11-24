@@ -18,3 +18,6 @@ description: Languages, runtimes and the exact build and test commands
 - Gateway calls from the backend pass the app token as `?token=`, never an `Authorization` header (`backend/gateway.py`). Chat routes also need `permissions.sessionApproval: true` in `app.json`.
 - App backends run with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`; find `kirocrew` with `backend/crew_cli.find_binary()`, and run `npm`/`node` build steps through `backend/smoke.run()`, whose `tool_path()` adds Homebrew, nvm, Volta and similar folders.
 - Never mint or read dashboard tokens (`kirocrew token`) in scripts or tests; that is a credential.
+- Every change Crew installs (backend, validator, ui/dist, agents, skills, spells, templates, pact, docs/crew) bumps the `app.json` `version`, and a `ui/src` change is followed by `cd ui && npm run build`. `scripts/release_check.py` (hook `release-check`) enforces both.
+- Crew words its owner-only refusal more than one way ("local owner", "cannot request an owner token"). Every wording must match `crew_cli.OWNER_REFUSAL` and become a hand-off, never a raw error; add a test with the exact new wording.
+- Repo hooks fire from Kiro IDE (`.kiro/hooks`), the Kiro CLI `conjure-dev` agent (matcher `write`) and a Crew `PostToolUse` hook (matcher `*write*`, full paths: `/usr/bin/python3 <repo>/scripts/hook_dispatch.py`). Crew hooks get no venv or PATH.

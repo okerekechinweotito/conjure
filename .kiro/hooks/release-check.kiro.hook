@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Release check",
+  "description": "When app.json or the UI bundle is saved, check the bundle is rebuilt and the version is bumped before a Sync. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "app.json",
+      "ui/dist/**"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py release-check --event fileEdited"
+  }
+}

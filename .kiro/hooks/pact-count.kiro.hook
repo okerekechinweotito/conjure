@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "name": "Pact count",
+  "description": "When the Pact or any reader-facing text changes, check every stated rule count against pact/rules.json. Logged to .kiro/hook-runs.jsonl.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "pact/rules.json",
+      "README.md",
+      "KIRO.md",
+      "app.json",
+      "docs/house-rules.md",
+      "docs/demo-script.md"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python3 scripts/hook_run.py pact-count --event fileEdited"
+  }
+}

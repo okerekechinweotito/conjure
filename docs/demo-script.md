@@ -1,18 +1,18 @@
-# Demo video script (under 3 minutes)
+# Demo video script (about 2 minutes)
 
-Record in the Crew dashboard, dark theme, with Conjure installed and enabled. Each scene lists its target length in seconds.
+Record in the Crew dashboard, dark theme, with Conjure installed and enabled. Each scene lists its target length in seconds. The spoken words are in the teleprompter; this table is the order of scenes (requirement 19.6).
 
-| # | Scene | Seconds | Show and say |
+| # | Scene | Seconds | Show |
 |---|---|---|---|
-| 1 | Open the Sorcerer's Kitchen | 12 | Click the Conjure skull in the sidebar. "Conjure builds Kiro Crew apps from a few sentences." |
-| 2 | Cast a spell | 18 | Click **Grave Serpent** in the Spellbook. Point at the ticked ingredients and the filled incantation. Open the Locked Cupboard briefly: "parts Conjure can't fully check live here, off by default." |
-| 3 | Divine (plan) | 25 | Press **Divine (Plan)**. Show the plan card: build / not built labels, permissions with the advisory note. Press **Approve plan**. |
-| 4 | Brew | 15 | The stage track moves to Brew and the ghost floats. "It starts from the official scaffold, then the Conjurer writes the app." |
-| 5 | Taste and Exorcise | 25 | Show the Inquisitor findings table with rule ids, then a fix round: "57 rules from the Crew docs, checked by code, not by the model." |
-| 6 | The Omen | 20 | Scroll the build report: rules passed, what was not built, the App Store registry entry. |
-| 7 | Summon | 25 | Press **Yes, install it**. Crew asks the owner: use **Copy path** and **Open the App Store**, install, enable, press **Done**. Then **Open app**. |
-| 8 | The installed app | 15 | Open Grave Serpent in the chat side panel and play a few seconds with the arrow keys. |
-| 9 | Banish | 15 | In the Crypt, press **Banish**. Show "Also delete the source" unticked, confirm, status turns to Banished. |
-| 10 | Close | 8 | Show `.kiro/` in the repo: specs, steering, hooks and the hook log. "Built spec-first with Kiro." |
+| 1 | The problem | 15 | The Kiro Crew app docs scrolling: manifest, permissions, SDK. An AI agent guesses the format and loops on errors. |
+| 2 | Meet Conjure | 12 | Click the skull in the sidebar. The Sorcerer's Kitchen opens. |
+| 3 | Describe | 12 | Type the Tetris prompt in Your Incantation. Press the sparkles button: the Optimizing prompt overlay, then sharper text. Open Ingredients. |
+| 4 | Divine (plan) | 12 | Press Divine. Show parts, permissions and what will not be built. Ask for a pause button; the plan updates. Approve. |
+| 5 | Brew | 8 | Sped up. The stages light up and the chat pane streams the work. |
+| 6 | Taste and Exorcise | 16 | The findings list: 61 rules from the Crew docs, plus the UI build and backend start. One finding goes back, gets fixed, and every check runs again. |
+| 7 | Omen and Summon | 10 | The report with every rule ticked. Press Summon, trust the app, and play Tetris for a few seconds. It has its own icon. |
+| 8 | Second app | 16 | New app. Type the Commit Desk prompt, approve, build sped up. Stage a file and commit it from the chat side panel. |
+| 9 | The Crypt | 9 | Both apps, each with its own icon. Change this app, then Copy source. |
+| 10 | Built with Kiro | 10 | `.kiro/specs`, `.kiro/steering`, `.kiro/hooks`. Save README with a wrong rule count; the pact-count hook flags it. |
 
-Total: 178 seconds.
+Total: 120 seconds.

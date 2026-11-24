@@ -164,13 +164,13 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - _Requirements: 3.2, 3.5, 3.6, 3.7, 5.1, 5.2, 5.3, 5.4, 5.5, 9.7, 10.1, 11.1, 11.3, 11.5, 11.6, 11.7_
 
 - [x] 23. UI: the Crypt, Change and Banish
-  - [x] 23.1 Write `PastBuilds.tsx` (name, status, version, Open, Change, Copy source, Banish) and `UninstallDialog.tsx` (app name, what will be removed, "Also delete the source" unticked, owner hand-off), plus `index.tsx` composing the page. Removed builds have status `removed`, shown as Banished (Removed).
-  - [x] 23.2 Tests: Banish asks before acting; "delete source" unticked by default; removed builds show "Banished (Removed)"; Change opens a change build.
+  - [x] 23.1 Write `PastBuilds.tsx` (name, status, version, Open, Change, Copy source, Banish) and `UninstallDialog.tsx` (app name, what will be removed, "Also delete the source" unticked, owner hand-off; replaced in task 33: the source is deleted by default, with Copy source first), plus `index.tsx` composing the page. Removed builds have status `removed`, shown as Banished (Removed).
+  - [x] 23.2 Tests: Banish asks before acting; "delete source" unticked by default (later: deleted by default, task 33); removed builds show "Banished (Removed)"; Change opens a change build.
   - Verify: `cd ui && npm test -- --run`.
   - _Requirements: 1.3, 8.2, 12.1, 17.1, 17.2, 17.4, 17.7_
 
 - [x] 24. Conjure's own manifest, art and bundle
-  - [x] 24.1 Write `ui/assets/icon.png` (512×512, a ghost; the sidebar uses the built-in `Ghost` line icon), `ui/assets/hero-light.svg`, `ui/assets/hero-dark.svg` in the palette.
+  - [x] 24.1 Write `ui/assets/icon.png` (512×512, a ghost, later a skull drawn by `scripts/make_icon.py` with a dark-theme variant; the sidebar shows `iconPath`, since only built-in apps get named line icons), `ui/assets/hero-light.svg`, `ui/assets/hero-dark.svg` in the palette.
   - [x] 24.2 Write `app.json` per design section 3 with `permissions.api` from task 1; build `ui/dist/index.mjs` and commit it.
   - [x] 24.3 Add `tests/test_self_check.py`: `python3 -m validator .` returns zero errors on the repo.
   - Verify: `cd ui && npm run build`, `python3 -m pytest tests/test_self_check.py`.
@@ -189,3 +189,65 @@ Work top to bottom. Each task ends with its verification passing and a commit wh
   - [x] 26.4 Extend `tests/test_spec_hygiene.py`: README names the category and both spells; `KIRO.md` contains a hook report table; the demo script's scene lengths sum to under 180 seconds.
   - Verify: `python3 -m pytest tests/test_spec_hygiene.py`.
   - _Requirements: 19.5, 19.6, 19.7, 19.8, 18.1_
+
+## Added after the first build
+
+Each task below changed `requirements.md` first, then `design.md` section 17, then code.
+
+- [x] 27. Each generated app draws its own icon
+  - [x] 27.1 Plan fields `icon.idea` and `icon.color`; skills tell the Conjurer to draw `assets/icon.svg` and never write `icon.png`.
+  - [x] 27.2 Write `validator/svgicon.py` and `validator/checks/icon.py` (`STORE-003`, `STORE-004`), and `backend/art.py` (render, heroes, `STORE-005`), run before the validator in Taste.
+  - [x] 27.3 Tests: `tests/backend/test_art.py`, new cases in `tests/validator/test_checks.py`.
+  - Verify: `.venv/bin/python -m pytest tests/backend/test_art.py tests/validator`.
+  - _Requirements: 8.7, 8.7a, 8.7b, 8.7c_
+
+- [x] 28. Update a changed Crypt app in place
+  - [x] 28.1 `crew_cli.py` allows `app update <name> --source <dir>`; `install.py` updates a changed, installed app instead of uninstalling it; Done waits for the new version.
+  - Verify: `.venv/bin/python -m pytest tests/backend/test_install.py`.
+  - _Requirements: 11.10_
+
+- [x] 29. Optimize prompt in the description box
+  - [x] 29.1 `gateway.optimize`, `Pipeline.optimize`, route `POST /api/optimize`, `permissions.api` gains `/api/optimizer/optimize`.
+  - [x] 29.2 `DescriptionBox.tsx`: sparkles button, Cmd+Shift+Enter, overlay with Cancel; errors name the cause.
+  - Verify: `.venv/bin/python -m pytest tests/backend/test_edge_cases.py -k optimize`, `cd ui && npm test -- --run`.
+  - _Requirements: 3.8, 3.8a, 3.8b, 3.8c_
+
+- [x] 30. Bug hunt: backend, validator and UI hardening
+  - [x] 30.1 Fixes listed in design section 17, "Hardening from the bug hunt".
+  - [x] 30.2 Tests: `tests/backend/test_edge_cases.py`, `ui/src/edgeCases.test.tsx`.
+  - Verify: `.venv/bin/python -m pytest`, `cd ui && npm test -- --run`, `python3 -m validator .`.
+  - _Requirements: NFR Safety, NFR Reliability, 13.1_
+
+- [x] 31. Recognise every Crew owner-only refusal
+  - [x] 31.1 `OWNER_REFUSAL` matches "local owner" and "cannot request an owner token".
+  - Verify: `.venv/bin/python -m pytest tests/backend/test_edge_cases.py -k refusal`.
+  - _Requirements: 11.2, 17.6_
+
+- [x] 32. Banish opens the app page and watches
+  - [x] 32.1 Watcher in `install.py`, route `/uninstall/stop`, resume on startup; the Crypt shows Waiting for Uninstall, Open app page and Stop waiting.
+  - Verify: `.venv/bin/python -m pytest tests/backend/test_edge_cases.py -k "banish or waiting"`.
+  - _Requirements: 17.3a, 17.3b, 17.3c_
+
+- [x] 33. Banish deletes the source by default
+  - [x] 33.1 No checkbox; Copy source first opens Copy source; other builds of the app are marked removed from their full records.
+  - Verify: `.venv/bin/python -m pytest tests/backend/test_install.py`, `cd ui && npm test -- --run`.
+  - _Requirements: 17.4, 17.7_
+
+- [x] 34. One card per app in the Crypt
+  - [x] 34.1 `collapseByApp` in `PastBuilds.tsx`; no version on the card.
+  - Verify: `cd ui && npm test -- --run`.
+  - _Requirements: 17.10_
+
+- [x] 35. Three more repo hooks
+  - [x] 35.1 `scripts/pact_count.py`, `scripts/release_check.py`, `scripts/spell_sync.py`, wired into `scripts/hooks.json` and `.kiro/hooks/`.
+  - [x] 35.2 Tests: `tests/scripts/test_release_hooks.py`.
+  - Verify: `.venv/bin/python -m pytest tests/scripts`, `python3 scripts/hook_report.py`.
+  - _Requirements: 14.7, 14.7a, 14.8, 15.1_
+
+- [ ] 36. Skeleton Crew submission
+  - [ ] 36.1 Build Tetris and Commit Desk with Conjure; copy each into `showcase/<app-name>/` with Copy source.
+  - [ ] 36.2 Make the GitHub repo public after a secret scan of the history.
+  - [ ] 36.3 Record the demo video from `docs/demo-script.md`.
+  - Verify: `ls showcase`, `gh repo view okerekechinweotito/conjure --json visibility`.
+  - _Requirements: 19.1, 19.1a, 19.3, 19.6_
+
