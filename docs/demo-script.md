@@ -8,7 +8,7 @@ Record in the Crew dashboard, dark theme, with Conjure installed and enabled. Ea
 | 2 | Cast a spell | 18 | Click **Grave Serpent** in the Spellbook. Point at the ticked ingredients and the filled incantation. Open the Locked Cupboard briefly: "parts Conjure can't fully check live here, off by default." |
 | 3 | Divine (plan) | 25 | Press **Divine (Plan)**. Show the plan card: build / not built labels, permissions with the advisory note. Press **Approve plan**. |
 | 4 | Brew | 15 | The stage track moves to Brew and the ghost floats. "It starts from the official scaffold, then the Conjurer writes the app." |
-| 5 | Taste and Exorcise | 25 | Show the Inquisitor findings table with rule ids, then a fix round: "57 rules from the Crew docs, checked by code, not by the model." |
+| 5 | Taste and Exorcise | 25 | Show the Inquisitor findings table with rule ids, then a fix round: "61 rules from the Crew docs, checked by code, not by the model." |
 | 6 | The Omen | 20 | Scroll the build report: rules passed, what was not built, the App Store registry entry. |
 | 7 | Summon | 25 | Press **Yes, install it**. Crew asks the owner: use **Copy path** and **Open the App Store**, install, enable, press **Done**. Then **Open app**. |
 | 8 | The installed app | 15 | Open Grave Serpent in the chat side panel and play a few seconds with the arrow keys. |

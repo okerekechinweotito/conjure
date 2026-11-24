@@ -34,7 +34,7 @@ Files in `.kiro/steering/`, each a short list of checkable rules:
 
 ## Hooks
 
-Five hooks, listed in `scripts/hooks.json`. Each exists twice so it can fire in both tools: a Kiro IDE hook in `.kiro/hooks/*.kiro.hook`, and a Kiro CLI `postToolUse` hook in the `conjure-dev` agent (`.kiro/agents/conjure-dev.json`) that runs `scripts/hook_dispatch.py`. Both call `scripts/hook_run.py`, which appends one line per run to `.kiro/hook-runs.jsonl`.
+Eight hooks, listed in `scripts/hooks.json`. Each exists twice so it can fire in both tools: a Kiro IDE hook in `.kiro/hooks/*.kiro.hook`, and a Kiro CLI `postToolUse` hook in the `conjure-dev` agent (`.kiro/agents/conjure-dev.json`) that runs `scripts/hook_dispatch.py`. Both call `scripts/hook_run.py`, which appends one line per run to `.kiro/hook-runs.jsonl`.
 
 | Hook | Fires on | Runs |
 |---|---|---|
@@ -43,6 +43,9 @@ Five hooks, listed in `scripts/hooks.json`. Each exists twice so it can fire in 
 | `docs-changed` | `docs/crew/**`, `docs/house-rules.md` | lists the Pact rules that cite the file |
 | `spec-sync` | `requirements.md`, `design.md` | reminds to update `tasks.md` |
 | `naming-check` | `backend/**/*.py`, `ui/src/**` | `scripts/naming_check.py` |
+| `pact-count` | `pact/rules.json`, `README.md`, `KIRO.md`, `app.json`, docs | every stated rule count must match `pact/rules.json` (the store copy said 58 after the Pact grew to 61) |
+| `release-check` | `app.json`, `ui/dist/**` | the UI bundle is newer than `ui/src`, and the version is bumped when shipped files changed (a stale bundle or unchanged version made Sync look like it did nothing) |
+| `spell-sync` | `spells/*.json`, `README.md`, `requirements.md` | the README and spec 16.1 name the Spellbook spells in its order (renames left old names behind) |
 
 Hook report (`python3 scripts/hook_report.py --markdown`) at the time of writing:
 
