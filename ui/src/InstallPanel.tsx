@@ -50,6 +50,13 @@ export function permissionText(v: unknown): string {
   return String(v)
 }
 
+// The Library lists only the apps Crew knew about when its window loaded, so an app
+// installed from Conjure's backend is missing until a reload. Go there, then reload.
+export function openFresh(navigate: (path: string) => void, route: string) {
+  navigate(route)
+  window.setTimeout(() => window.location.reload(), 50)
+}
+
 // One question, then install. Crew lets only the owner install apps, so when Conjure
 // cannot do it, this shows the source path, a button to the App Store, and the commands.
 export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props) {
@@ -136,7 +143,7 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
           )}
           <div className="cj-actions">
             {handOff.enableOnly || handOff.sync ? (
-              <button className="cj-primary cj-small" onClick={() => navigate(handOff.appStoreRoute)}>
+              <button className="cj-primary cj-small" onClick={() => openFresh(navigate, handOff.appStoreRoute)}>
                 Open Apps → Library
               </button>
             ) : (
@@ -144,7 +151,7 @@ export function InstallPanel({ build, permissions, pageRoute, onChanged }: Props
                 className="cj-primary cj-small"
                 onClick={async () => {
                   await copy(handOff.sourcePath)
-                  navigate(handOff.appStoreRoute)
+                  openFresh(navigate, handOff.appStoreRoute)
                 }}
               >
                 Copy path and open the App Store

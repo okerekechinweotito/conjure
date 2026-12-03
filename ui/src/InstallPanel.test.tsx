@@ -1,5 +1,25 @@
-import { describe, expect, it } from 'vitest'
-import { permissionText } from './InstallPanel'
+import { describe, expect, it, vi } from 'vitest'
+import { openFresh, permissionText } from './InstallPanel'
+
+describe('openFresh', () => {
+  it('goes to the Library, then reloads so a new app is listed', () => {
+    vi.useFakeTimers()
+    const reload = vi.fn()
+    const old = window.location
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...old, reload } })
+    const navigate = vi.fn()
+    try {
+      openFresh(navigate, '/apps/library')
+      expect(navigate).toHaveBeenCalledWith('/apps/library')
+      expect(reload).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(50)
+      expect(reload).toHaveBeenCalledOnce()
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: old })
+      vi.useRealTimers()
+    }
+  })
+})
 
 describe('permissionText', () => {
   it('shows permissions in plain words', () => {
