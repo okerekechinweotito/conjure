@@ -171,16 +171,26 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
 
     async def retry(build_id):
         rec = pipe._get(build_id)
-        if rec["status"] != "failed" or "did not finish" not in (rec.get("failure") or ""):
+        why = rec.get("failure") or ""
+        unfinished = "did not finish" in why
+        if rec["status"] != "failed" or not (unfinished or "error(s) remain" in why):
             from .pipeline import PipelineError
 
-            raise PipelineError("Only a build that timed out waiting for the Conjurer can be retried.", 409, "not_retryable")
+            raise PipelineError("Only a build that did not finish, or stopped with errors left, can be tried again.",
+                                409, "not_retryable")
         running = pipe.busy()
         if running and running["id"] != build_id:
             from .pipeline import PipelineError
 
             raise PipelineError(f"The cauldron is busy building {running.get('appName') or running['id']}.",
                                 409, "busy", running=running)
+        if not unfinished:
+            # Errors remained after the last fix round: check the current files again (the user may
+            # have fixed them through the chat). No new fix round, so no new Conjurer turn (req 9.7a).
+            pipe.store.note(rec, "Checking the current files again", status="running", stage="check",
+                            failure=None, reportPath=None)
+            pipe._spawn(build_id, check(build_id))
+            return pipe.store.get(build_id)
         pipe.store.note(rec, "Retrying the current stage", status="running", failure=None, reportPath=None)
         if rec["stage"] == "plan":
             coro = pipe._plan(build_id, messages.plan(rec, pipe.paths(rec), ingredients.INGREDIENTS))

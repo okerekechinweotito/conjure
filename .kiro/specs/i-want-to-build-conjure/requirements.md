@@ -184,6 +184,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 5. WHEN the app has an MCP server THE SYSTEM SHALL start it, confirm it lists the planned tools, and stop it.
 6. WHEN any `error` check fails THE SYSTEM SHALL fix the cause and re-run all checks, up to 3 fix rounds.
 7. IF errors remain after 3 fix rounds THEN THE SYSTEM SHALL stop, mark those items as failed in the build report, and SHALL NOT offer to install the app.
+7a. EVERY failed build SHALL have a way forward on the build page, never only the chat. A build that stopped with errors remaining SHALL show "Check again", which re-runs every check on the current files (for example after the user fixed them through the chat) with no new fix rounds. A pass then goes on to the report and install as usual. A build that did not finish SHALL keep "Try again".
 8. THE validator SHALL report each finding with its rule id, file path and a one-line message.
 9. THE validator SHALL run without network access and without a running gateway.
 

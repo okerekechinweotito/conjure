@@ -108,10 +108,10 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
                 Cancel build
               </button>
             )}
-            {b.status === 'failed' && (b.failure ?? '').includes('did not finish') && (
+            {b.status === 'failed' && /did not finish|error\(s\) remain/.test(b.failure ?? '') && (
               <button className="cj-secondary cj-with-icon" disabled={busy} aria-busy={busyKey === 'retry'} onClick={() => act(`/builds/${b.id}/retry`, {}, 'retry')}>
                 {busyKey === 'retry' && <Spinner />}
-                Try again
+                {(b.failure ?? '').includes('did not finish') ? 'Try again' : 'Check again'}
               </button>
             )}
           </div>

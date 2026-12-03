@@ -156,3 +156,18 @@ async def test_messages_name_the_skill_files(make_client, tmp_path):
     await settle(c, bid, until=("passed", "failed"))
     divine = [m for m in sim.seen if "Divine" in m][0]
     assert "/skills/conjure-plan/SKILL.md" in divine and "/skills/conjure-app-rules/SKILL.md" in divine
+
+
+async def test_check_again_after_errors_remain(make_client, tmp_path):
+    # Errors remain after 3 fix rounds; the user fixes the files through the chat and presses
+    # Check again. Conjure re-runs the checks only, with no new Conjurer turn (requirement 9.7a).
+    script = dict(GENERATED, **{"Exorcise": lambda bdir, m: write_signal(f"fix-{m.split('fix round ')[1][0]}.done")(bdir, m)})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, script, validate_results=([ERR], [ERR], [ERR], [ERR], []))
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "failed" and "error(s) remain" in view["build"]["failure"]
+    turns = len(sim.seen)
+    r = await c.post(f"/api/builds/{bid}/retry")
+    assert r.status == 200
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "passed" and len(sim.seen) == turns

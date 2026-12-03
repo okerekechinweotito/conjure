@@ -1478,9 +1478,9 @@ function Hn({ buildId: t, onChanged: n, pollMs: c = Gn }) {
               d === "cancel" && /* @__PURE__ */ e(U, {}),
               "Cancel build"
             ] }),
-            f.status === "failed" && (f.failure ?? "").includes("did not finish") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", disabled: g, "aria-busy": d === "retry", onClick: () => S(`/builds/${f.id}/retry`, {}, "retry"), children: [
+            f.status === "failed" && /did not finish|error\(s\) remain/.test(f.failure ?? "") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", disabled: g, "aria-busy": d === "retry", onClick: () => S(`/builds/${f.id}/retry`, {}, "retry"), children: [
               d === "retry" && /* @__PURE__ */ e(U, {}),
-              "Try again"
+              (f.failure ?? "").includes("did not finish") ? "Try again" : "Check again"
             ] })
           ] })
         ] }),
