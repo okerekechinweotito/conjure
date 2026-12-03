@@ -217,6 +217,10 @@ export function BuilderPage({ renderBuild, renderCrypt }: BuilderSlots) {
       const r = await api.post<{ build: BuildEntry }>('/builds', { description, selections, spellId })
       setCurrent(r.build.id)
       setEditParts(false)
+      // The next new app starts with "Let Conjure decide" again, not this build's parts.
+      setSelections(EMPTY)
+      setAdded({})
+      setSpellId(null)
       // The build has started; a failed list refresh must not read as "could not start".
       refreshBuilds().catch(() => undefined)
     } catch (e) {

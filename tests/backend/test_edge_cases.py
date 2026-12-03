@@ -168,7 +168,20 @@ async def test_optimize_names_the_missing_permission(make_client, tmp_path):
     gw.optimize = refused
     r = await c.post("/api/optimize", {"prompt": "x"})
     body = await r.json()
-    assert r.status == 502 and "approve /api/optimizer/optimize" in body["error"]
+    assert r.status == 502 and "Approve new permissions" in body["error"]
+
+
+async def test_models_names_the_missing_permission(make_client, tmp_path):
+    from backend.gateway import GatewayError
+
+    c, gw, *_ = await setup(make_client, tmp_path, {"Divine": write_plan()})
+
+    async def refused():
+        raise GatewayError("Crew refused GET /api/models: forbidden", 403, "refused")
+
+    gw.list_models = refused
+    body = await (await c.get("/api/models")).json()
+    assert body["models"] == [] and "Approve new permissions" in body["hint"]
 
 
 def test_every_owner_refusal_wording_hands_off():

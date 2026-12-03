@@ -78,6 +78,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 8. THE part picker SHALL offer a "Let Conjure decide" choice that leaves part selection to the planner.
 9. THE user SHALL be able to submit a description with any selection, including none.
 10. THE part picker SHALL start hidden behind the parts summary, with "Let Conjure decide" on. Ticking parts under "Edit parts" SHALL show the chosen parts in the summary.
+11. WHEN a build starts THE part picker SHALL go back to "Let Conjure decide" with no parts and no starter idea picked, so every new app starts from that default.
 
 ### 3. Describe the app and approve a plan
 
@@ -120,7 +121,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 3. THE builder view SHALL embed the build's chat session with the host's `ChatEmbed` component, so the user sees the agent's replies stream in, answers option chips, approves or rejects tool permissions, stops a turn and sends messages without leaving Conjure. It SHALL also offer an accent-colored "Open full chat" button.
 3a. WHILE the plan waits for the user, a message sent from the embedded chat SHALL go through Conjure's backend, so the plan stage picks up the answer. Each question SHALL offer a one-click "Use recommended" answer.
 3b. IF the host does not provide `ChatEmbed` THE builder view SHALL fall back to a read-only list of the latest messages.
-3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds.
+3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds. WHEN Crew refuses the model list or the optimizer with 403 (a permission an update added and the owner has not approved) THE SYSTEM SHALL show the owner step "Apps → Library → Conjure → Approve new permissions" instead of hiding the picker or showing a raw error.
 3d. WHEN the user replies while planning and the Conjurer ends its turn without writing `plan.json` or questions, THE SYSTEM SHALL nudge it once, then put the last plan back up for approval.
 3e. THE Conjure sidebar entry SHALL show a badge (`useNavBadge`) with the number of builds waiting for the user.
 3f. "Copy source" SHALL offer the system folder dialog and common folders, and copy into `<folder>/<app name>`.

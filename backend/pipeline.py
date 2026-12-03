@@ -24,6 +24,9 @@ logger = logging.getLogger("conjure.pipeline")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 ACTIVE = {"running"}
 RESERVED_NAMES = {"conjure"}  # never build, replace or remove Conjure itself
+# Crew answers 403 to a gateway path an update added until the owner approves it.
+PERMISSION_HINT = ("Crew is holding back a Conjure permission. Open Apps → Library → Conjure, press "
+                   "Approve new permissions, then try again.")
 
 
 class PipelineError(Exception):
@@ -228,8 +231,7 @@ class Pipeline:
         except Exception as exc:
             status, code = getattr(exc, "status", None), getattr(exc, "code", "")
             if status == 403:
-                why = ("Crew has not approved Conjure's new optimizer permission yet. Open Apps → Library → Conjure "
-                       "and approve /api/optimizer/optimize (or press Sync again), then try again.")
+                why = PERMISSION_HINT
             elif code == "timeout":
                 why = "Crew's optimizer took longer than 27 seconds. Try again in a moment."
             else:
@@ -245,7 +247,11 @@ class Pipeline:
         try:
             raw = await self.gateway.list_models()
         except Exception as exc:  # signed out, or an older Crew: the picker shows Crew's default only
-            return {"models": [], "default": self.settings().get("model") or "", "error": str(exc)}
+            out = {"models": [], "default": self.settings().get("model") or "", "error": str(exc)}
+            if getattr(exc, "status", None) == 403:
+                # Crew holds back a permission an update added until the owner approves it.
+                out["hint"] = PERMISSION_HINT
+            return out
         if isinstance(raw, dict):
             raw = raw.get("models") or raw.get("data") or []
         out = []

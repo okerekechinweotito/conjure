@@ -1,6 +1,6 @@
 {
   "name": "conjure",
-  "version": "0.1.69",
+  "version": "0.1.70",
   "displayName": "Conjure",
   "description": "Describe a KiroCrew app in plain words. Conjure builds it the way Crew expects: with the recommended folder structure, a valid app.json, agent definition, skills, and UI built with @kirocrew/app-sdk hooks and components. It requests only the permissions your app needs, helps you plan, build , install and update your crew app. You can export the source of your crew app to any folder on your computer\n\nEvery build is guided by The Pact, a rulebook of 61 automated checks based on Crew's official documentation, alongside a local copy of the KiroCrew app docs. Together, they ensure your app meets Crew's requirements for structure, naming, permissions, security, and technical standards.\n\nEvery app starts from KiroCrew's official recommended scaffold, giving you a reliable foundation from the very first file.",
   "author": "okerekechinweotito",
