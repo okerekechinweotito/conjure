@@ -242,6 +242,26 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
             raise PipelineError("Only a finished build whose source still exists can be changed.", 409, "not_changeable")
         return await pipe.start(description, base.get("selections"), None, kind="change", base=base)
 
+    async def rename(build_id, display_name):
+        """Rename = a change build that changes only the display name (requirement 12.6)."""
+        from .pipeline import PipelineError
+
+        if not isinstance(display_name, str) or not display_name.strip():
+            raise PipelineError("Type the new name first.", 400, "empty")
+        new = " ".join(display_name.split())
+        if len(new) > 60 or any(c in new for c in "\"`<>{}"):
+            raise PipelineError("Use a name of up to 60 characters, without quotes or brackets.", 400, "bad_name")
+        base = pipe._get(build_id)
+        old = ((base.get("plan") or {}).get("displayName") or base.get("displayName") or base.get("appName") or "").strip()
+        if new == old:
+            raise PipelineError(f"The app is already called {new}.", 400, "same_name")
+        text = (f"Rename this app. Its new display name is: {new}. Its old display name is: {old}.\n"
+                f"Change only the display name: app.json displayName, the label of every ui page, the README "
+                f"title, and any heading or text in the UI or agents that shows the old display name.\n"
+                f"Keep the app name (id) {base.get('appName')} exactly as it is, so its route, data and install "
+                f"stay the same. Change nothing else. This is a patch version bump.")
+        return await start_change(build_id, text)
+
     def copy_source(build_id, target):
         from .pipeline import PipelineError
 
@@ -273,6 +293,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
     pipe.check = check
     pipe.retry = retry
     pipe.start_change = start_change
+    pipe.rename = rename
     pipe.copy_source = copy_source
     return pipe
 

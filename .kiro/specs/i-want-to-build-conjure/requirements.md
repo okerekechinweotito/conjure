@@ -232,6 +232,8 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 2. WHEN the user asks for a change THE SYSTEM SHALL show which files will change and wait for approval.
 3. WHEN changes are applied THE SYSTEM SHALL bump `version` (patch for fixes, minor for new features, major for breaking agent or MCP tool changes), re-run all checks from requirement 9, update the build report and commit.
 4. WHEN the changed app is installed THE SYSTEM SHALL ask once before re-installing it.
+5. THE past builds list SHALL show each app by its display name, with the app name (id) underneath when they differ.
+6. EACH finished app SHALL offer "Rename". Rename SHALL start a change build whose request changes only the display name (app.json `displayName`, page labels, README title and any UI text that shows the old name) and keeps the app name (id), so its route, data and install stay the same. It goes through the usual plan approval, checks and in-place update. The dialog SHALL say the id stays, because a new id is a different app in Crew.
 
 ### 13. Conjure is itself a valid Crew app
 

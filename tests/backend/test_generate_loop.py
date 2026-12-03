@@ -203,3 +203,18 @@ async def test_smoke_runs_before_the_validator(make_client, tmp_path):
     bid, _ = await plan_and_approve(c)
     await settle(c, bid, until=("passed", "failed"))
     assert order == ["smoke", "validate"]
+
+
+async def test_rename_starts_a_display_name_change(make_client, tmp_path):
+    # Rename keeps the id and asks the Conjurer to change only the display name (req 12.6).
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
+    bid, _ = await plan_and_approve(c)
+    await settle(c, bid, until=("passed",))
+    listed = (await (await c.get("/api/builds")).json())["builds"]
+    assert listed[0]["displayName"]  # shown in the past builds list
+    assert (await c.post(f"/api/builds/{bid}/rename", {"displayName": "  "})).status == 400
+    r = await c.post(f"/api/builds/{bid}/rename", {"displayName": "Sticky Board"})
+    assert r.status == 200
+    new = (await r.json())["build"]
+    assert new["kind"] == "change" and new["appName"] == "night-watch"
+    assert "Sticky Board" in new["description"] and "night-watch exactly as it is" in new["description"]

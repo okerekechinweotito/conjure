@@ -47,7 +47,8 @@ def read_json(path, default=None):
         return default
 
 
-INDEX_FIELDS = ("id", "appName", "kind", "status", "stage", "createdAt", "updatedAt", "version", "installed", "awaiting")
+INDEX_FIELDS = ("id", "appName", "displayName", "kind", "status", "stage", "createdAt", "updatedAt", "version",
+                "installed", "awaiting")
 
 
 class Store:

@@ -39,7 +39,19 @@ def _handle(fn):
 
 @_handle
 async def list_builds(request):
-    return {"builds": _pipe(request).store.index()}
+    pipe = _pipe(request)
+    out = []
+    for b in pipe.store.index():
+        if not b.get("displayName") and b.get("appName"):
+            # Builds recorded before the index carried a display name: read it from the plan.
+            try:
+                plan = pipe.store.get(b["id"]).get("plan") or {}
+            except Exception:  # a missing or broken record keeps the id as its name
+                plan = {}
+            if isinstance(plan.get("displayName"), str):
+                b = {**b, "displayName": plan["displayName"]}
+        out.append(b)
+    return {"builds": out}
 
 
 @_handle
@@ -94,6 +106,12 @@ async def change(request):
     if not isinstance(text, str) or not text.strip():
         raise PipelineError("Describe the change first.", 400, "empty")
     return {"build": await _pipe(request).start_change(request.match_info["id"], text[:16000])}
+
+
+@_handle
+async def rename(request):
+    b = await _body(request)
+    return {"build": await _pipe(request).rename(request.match_info["id"], b.get("displayName"))}
 
 
 @_handle
@@ -215,6 +233,7 @@ def register(app):
     r.add_post("/api/folders/pick", pick_folder)
     r.add_get("/api/folders/pick", pick_folder_result)
     r.add_post("/api/builds/{id}/change", change)
+    r.add_post("/api/builds/{id}/rename", rename)
     r.add_post("/api/builds/{id}/copy", copy)
     r.add_post("/api/builds/{id}/install", install)
     r.add_post("/api/builds/{id}/install/confirm", confirm_install)

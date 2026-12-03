@@ -100,7 +100,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
     <div className="cj-main cj-stack" aria-label="Current build">
       <div className="cj-panel cj-stack cj-fixed">
         <div className="cj-row" style={{ justifyContent: 'space-between' }}>
-          <strong>{b.appName ?? 'New app'}</strong>
+          <strong>{b.displayName || b.plan?.displayName || b.appName || 'New app'}</strong>
           <div className="cj-row">
             {(b.status === 'running' || b.status === 'waiting_user') && (
               <button className="cj-secondary cj-cancel cj-with-icon" disabled={busy} aria-busy={busyKey === 'cancel'} onClick={() => act(`/builds/${b.id}/cancel`, {}, 'cancel')}>

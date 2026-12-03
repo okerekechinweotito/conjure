@@ -473,6 +473,7 @@ class Pipeline:
     check = None
     retry = None
     start_change = None
+    rename = None
     copy_source = None
     install = None
     confirm_install = None
