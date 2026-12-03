@@ -26,29 +26,44 @@ def _covers(prefix, path):
     return all(u == "*" or u == p for p, u in zip(pre, used))
 
 
-def _normalise(lit):
-    """Return the gateway path in a literal, or None for the app's own backend or other hosts.
+def _placeholders(path):
+    return re.sub(r"\$?\{[^}]*\}", "*", path.split("?")[0]).rstrip("/")
 
-    Placeholders such as {name} or ${id} become '*' segments.
+
+def _normalise(lit, app_name=""):
+    """Return the gateway path in a literal, or None for other hosts.
+
+    The app's own backend (``/apps/<name>/api/...``) is returned whole: the SDK's useAppApi checks
+    those paths against permissions.api too. Placeholders such as {name} or ${id} become '*'.
     """
     idx = lit.find("/api/")
     head = lit[:idx]
     if "/apps/" in head:
-        return None  # the app's own backend through the proxy
+        own = f"/apps/{app_name}" if app_name else None
+        if own and head.endswith(own) and (head == own or ORIGIN_HEAD.match(head[: -len(own)])):
+            return _placeholders(lit[len(head) - len(own):]) or None
+        return None  # another app's backend: not this app's to call
     if head and not ORIGIN_HEAD.match(head):
         return None  # another host, such as the app under test on 127.0.0.1:<port>
-    path = lit[idx:].split("?")[0]
-    path = re.sub(r"\$?\{[^}]*\}", "*", path).rstrip("/")
-    return path or None
+    return _placeholders(lit[idx:]) or None
 
 
-def used_paths(ctx):
+def _own(path, app_name):
+    return bool(app_name) and path.startswith(f"/apps/{app_name}/api")
+
+
+def used_paths(ctx, sdk_only=False):
+    """Paths the code calls. With sdk_only, the app's own backend paths count only in files that use
+    useAppApi: a plain fetch to the app's own backend needs no permissions.api entry."""
     found = {}
+    name = ctx.get("name") if isinstance(ctx.get("name"), str) else ""
     ui = [f for f in ctx.text_files(UI_SUFFIXES, under=f"{ctx.ui_base()}/src" if ctx.ui_base() else "src")]
     for f in ui:
-        for m in LITERAL.finditer(ctx.read(f) or ""):
-            p = _normalise(m.group(1))
-            if p:
+        text = ctx.read(f) or ""
+        via_sdk = "useAppApi" in text
+        for m in LITERAL.finditer(text):
+            p = _normalise(m.group(1), name)
+            if p and not (sdk_only and _own(p, name) and not via_sdk):
                 found.setdefault(p, f)
     for f in backend_sources(ctx):
         for line in (ctx.read(f) or "").splitlines():
@@ -69,7 +84,7 @@ def _declared(ctx):
 @check("PERM-001")
 def covered(ctx):
     declared = _declared(ctx)
-    for path, f in sorted(used_paths(ctx).items()):
+    for path, f in sorted(used_paths(ctx, sdk_only=True).items()):
         if not any(_covers(d, path) for d in declared):
             yield "PERM-001", f, f"code calls {path} but permissions.api does not cover it"
 
