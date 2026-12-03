@@ -185,6 +185,8 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 6. WHEN any `error` check fails THE SYSTEM SHALL fix the cause and re-run all checks, up to 3 fix rounds.
 7. IF errors remain after 3 fix rounds THEN THE SYSTEM SHALL stop, mark those items as failed in the build report, and SHALL NOT offer to install the app.
 7a. EVERY failed build SHALL have a way forward on the build page, never only the chat. A build that stopped with errors remaining SHALL show "Check again", which re-runs every check on the current files (for example after the user fixed them through the chat) with no new fix rounds. A pass then goes on to the report and install as usual. A build that did not finish SHALL keep "Try again".
+7b. A build that stopped with errors remaining SHALL also show "Fix again", which checks the current files and gives the Conjurer up to 3 more fix rounds on the errors found. It spends credits, so it runs only when the user presses it.
+7c. THE checks SHALL NOT report an error the Conjurer cannot fix: the smoke tests (which run `npm run build`) SHALL run before the validator, so PKG-002 sees this round's `ui/dist`, and the placeholder check SHALL skip Conjure's own `CONJURE_REPORT.md`, which quotes earlier findings.
 8. THE validator SHALL report each finding with its rule id, file path and a one-line message.
 9. THE validator SHALL run without network access and without a running gateway.
 

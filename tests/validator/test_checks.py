@@ -225,6 +225,13 @@ def test_matches_kirocrew_client_if_installed(tmp_path):
         assert bool(ours) == bool(theirs)
 
 
+def test_sec_002_skips_conjure_report(tmp_path):
+    # The report quotes an earlier finding ("placeholder 'sample-agent'"); it must not fail the next round.
+    files = dict(FILES)
+    files["CONJURE_REPORT.md"] = "| SEC-002 | app.json | placeholder 'sample-" + "agent' on line 9 |\n"
+    assert "SEC-002" not in {x["rule"] for x in validate(build(tmp_path, MANIFEST, files))}
+
+
 def test_agent_003_passes_with_an_http_capable_tool(tmp_path):
     files = dict(FILES)
     files["agents/helper.json"] = json.dumps({"name": "helper", "description": "d", "tools": ["@tools"],

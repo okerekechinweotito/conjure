@@ -171,3 +171,35 @@ async def test_check_again_after_errors_remain(make_client, tmp_path):
     assert r.status == 200
     view = await settle(c, bid, until=("passed", "failed"))
     assert view["build"]["status"] == "passed" and len(sim.seen) == turns
+
+
+async def test_fix_again_gives_more_rounds(make_client, tmp_path):
+    # Errors remain after 3 rounds; Fix again checks and sends the Conjurer a 4th round (req 9.7b).
+    script = dict(GENERATED, **{"Exorcise": lambda bdir, m: write_signal(f"fix-{m.split('fix round ')[1][0]}.done")(bdir, m)})
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, script,
+                                     validate_results=([ERR], [ERR], [ERR], [ERR], [ERR], []))
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "failed"
+    fixes = sum("fix round" in m for m in sim.seen)
+    r = await c.post(f"/api/builds/{bid}/retry", {"fix": True})
+    assert r.status == 200
+    view = await settle(c, bid, until=("passed", "failed"))
+    assert view["build"]["status"] == "passed" and view["build"]["fixRound"] == 4
+    assert sum("fix round" in m for m in sim.seen) == fixes + 1
+
+
+async def test_smoke_runs_before_the_validator(make_client, tmp_path):
+    # npm run build (smoke) must make ui/dist before PKG-002 looks for it (req 9.7c).
+    order = []
+    data = tmp_path / "data"
+    sim = AgentSim(data, GENERATED)
+    cli = FakeCli(data / "apps", {"init": scaffold})
+    cli.scaffold_root = (data / "builds").resolve()
+    c, app = await make_client(gateway=FakeGateway(on_send=sim), cli=cli, poll_s=0.01, stage_timeout_s=2,
+                               validate_fn=lambda src: order.append("validate") or [],
+                               smoke_fn=lambda src, tools: order.append("smoke") or [],
+                               art_fn=lambda src, apps_dir: [])
+    bid, _ = await plan_and_approve(c)
+    await settle(c, bid, until=("passed", "failed"))
+    assert order == ["smoke", "validate"]

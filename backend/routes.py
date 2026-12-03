@@ -192,7 +192,8 @@ async def delete_build(request):
 
 @_handle
 async def retry(request):
-    return {"build": await _pipe(request).retry(request.match_info["id"])}
+    b = await _body(request)
+    return {"build": await _pipe(request).retry(request.match_info["id"], fix_again=b.get("fix") is True)}
 
 
 def register(app):

@@ -1,6 +1,6 @@
-import { jsx as e, jsxs as a, Fragment as K } from "react/jsx-runtime";
-import { useState as j, useRef as O, useEffect as F, createContext as st, useContext as lt, useMemo as dt, useCallback as ae, useLayoutEffect as ut, Fragment as ie } from "react";
-import { LoaderCircle as ce, Sparkles as pt, X as Te, WandSparkles as jt, Cpu as ht, ChevronDown as ft, Check as mt, Ghost as Le, Plus as gt, MessageSquare as xt, CircleCheck as bt, CircleX as yt, TriangleAlert as wt, Pause as vt, Eye as Nt, ChevronRight as At, Pencil as Ct, Copy as kt, ExternalLink as Et, CircleOff as zt, Trash2 as St, FolderOpen as Mt } from "lucide-react";
+import { jsx as e, jsxs as a, Fragment as T } from "react/jsx-runtime";
+import { useState as j, useRef as O, useEffect as Y, createContext as st, useContext as lt, useMemo as dt, useCallback as ae, useLayoutEffect as ut, Fragment as ie } from "react";
+import { LoaderCircle as ce, Sparkles as pt, X as Ke, WandSparkles as jt, Cpu as ht, ChevronDown as ft, Check as mt, Ghost as Le, Plus as gt, MessageSquare as xt, CircleCheck as bt, CircleX as yt, TriangleAlert as wt, Pause as vt, Eye as Nt, ChevronRight as At, Pencil as Ct, Copy as kt, ExternalLink as Et, CircleOff as zt, Trash2 as St, FolderOpen as Mt } from "lucide-react";
 import { useTheme as It, useNavBadge as Ut, useNavigate as oe, ChatEmbed as ye } from "@kirocrew/app-sdk";
 import { MarkdownRenderer as de } from "@kirocrew/app-sdk/ui";
 const Bt = "/apps/conjure/api";
@@ -19,7 +19,7 @@ async function we(t, n, c) {
   if (!i.ok) throw new Z(i.status, r);
   return r;
 }
-const Y = {
+const F = {
   get: (t) => we("GET", t),
   post: (t, n = {}) => we("POST", t, n)
 }, re = {
@@ -44,7 +44,7 @@ const Y = {
   { id: "report", themed: "Omen", plain: "Report" },
   { id: "install", themed: "Summon", plain: "Install" }
 ];
-function U({ size: t = 14 }) {
+function I({ size: t = 14 }) {
   return /* @__PURE__ */ e("span", { className: "cj-spin animate-spin", "aria-hidden": "true", "data-testid": "spinner", children: /* @__PURE__ */ e(ce, { size: t }) });
 }
 function R(t) {
@@ -62,12 +62,12 @@ function R(t) {
     ] })
   ] });
 }
-const Yt = typeof navigator < "u" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), Ft = Yt ? "⌘⇧Enter" : "Ctrl+Shift+Enter", ve = "Couldn't optimize the prompt. Your original text was restored.", Dt = "Crew’s optimizer kept your prompt as it is. Add more detail and try again.";
+const Ft = typeof navigator < "u" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), Yt = Ft ? "⌘⇧Enter" : "Ctrl+Shift+Enter", ve = "Couldn't optimize the prompt. Your original text was restored.", Dt = "Crew’s optimizer kept your prompt as it is. Add more detail and try again.";
 function Rt({ value: t, onChange: n, onPlan: c, disabled: i, error: r, children: s }) {
   const l = H[0], [o, p] = j(!1), [d, u] = j(null), [g, w] = j(null), v = O(0), k = O(t);
   k.current = t;
   const C = O(null);
-  F(() => () => {
+  Y(() => () => {
     v.current++;
   }, []);
   async function x() {
@@ -76,7 +76,7 @@ function Rt({ value: t, onChange: n, onPlan: c, disabled: i, error: r, children:
     const S = ++v.current;
     u(null), w(null), p(!0);
     try {
-      const f = await Y.post("/optimize", { prompt: N });
+      const f = await F.post("/optimize", { prompt: N });
       if (S !== v.current || k.current.trim() !== N) return;
       f.changed && f.optimized ? n(f.optimized) : w(Dt);
     } catch (f) {
@@ -92,7 +92,7 @@ function Rt({ value: t, onChange: n, onPlan: c, disabled: i, error: r, children:
     var N;
     v.current++, p(!1), (N = C.current) == null || N.focus();
   }
-  const I = `Optimize prompt (${Ft})`;
+  const U = `Optimize prompt (${Yt})`;
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack cj-fixed", "aria-labelledby": "cj-description", children: [
     /* @__PURE__ */ e("label", { htmlFor: "cj-description-text", id: "cj-description", children: /* @__PURE__ */ e(R, { name: "description", as: "h2" }) }),
     /* @__PURE__ */ a("div", { className: "cj-description-wrap", children: [
@@ -120,16 +120,16 @@ function Rt({ value: t, onChange: n, onPlan: c, disabled: i, error: r, children:
           disabled: !t.trim() || i || o,
           "aria-busy": o,
           "aria-label": "Optimize prompt",
-          title: I,
+          title: U,
           onClick: x,
-          children: o ? /* @__PURE__ */ e(U, { size: 16 }) : /* @__PURE__ */ e(pt, { size: 16, "aria-hidden": "true" })
+          children: o ? /* @__PURE__ */ e(I, { size: 16 }) : /* @__PURE__ */ e(pt, { size: 16, "aria-hidden": "true" })
         }
       ),
       o && /* @__PURE__ */ e("span", { className: "cj-optimize-overlay", role: "status", "aria-live": "polite", children: /* @__PURE__ */ a("span", { className: "cj-optimize-pill", children: [
-        /* @__PURE__ */ e(U, { size: 15 }),
+        /* @__PURE__ */ e(I, { size: 15 }),
         "Optimizing prompt…",
         /* @__PURE__ */ a("button", { type: "button", className: "cj-optimize-cancel", onClick: b, "aria-label": "Cancel optimizing", title: "Cancel optimizing", children: [
-          /* @__PURE__ */ e(Te, { size: 15, "aria-hidden": "true" }),
+          /* @__PURE__ */ e(Ke, { size: 15, "aria-hidden": "true" }),
           /* @__PURE__ */ e("span", { className: "cj-optimize-cancel-label", children: "Cancel" })
         ] })
       ] }) })
@@ -138,7 +138,7 @@ function Rt({ value: t, onChange: n, onPlan: c, disabled: i, error: r, children:
     g && !r && !d && /* @__PURE__ */ e("p", { role: "status", className: "cj-note cj-small", children: g }),
     (r || d) && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: r ?? d }),
     /* @__PURE__ */ e("div", { className: "cj-row", style: { justifyContent: "flex-end" }, children: /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", onClick: c, disabled: i || o, "aria-busy": i, children: [
-      i ? /* @__PURE__ */ e(U, { size: 16 }) : /* @__PURE__ */ e(jt, { size: 16, "aria-hidden": "true" }),
+      i ? /* @__PURE__ */ e(I, { size: 16 }) : /* @__PURE__ */ e(jt, { size: 16, "aria-hidden": "true" }),
       /* @__PURE__ */ e(R, { themed: l.themed, plain: l.plain })
     ] }) })
   ] });
@@ -151,7 +151,7 @@ function Zt() {
     return "on";
   }
 }
-function Kt() {
+function Tt() {
   const [t, n] = j(() => Zt());
   return [t, (i) => {
     n(i);
@@ -162,9 +162,9 @@ function Kt() {
   }];
 }
 const Qe = st("off");
-function Tt() {
+function Kt() {
   const t = "(prefers-reduced-motion: reduce)", n = () => typeof window < "u" && typeof window.matchMedia == "function" && window.matchMedia(t).matches, [c, i] = j(n);
-  return F(() => {
+  return Y(() => {
     var l;
     if (typeof window > "u" || typeof window.matchMedia != "function") return;
     const r = window.matchMedia(t), s = () => i(r.matches);
@@ -176,7 +176,7 @@ function Tt() {
 }
 function qe(t, n, c, i, r) {
   const [s, l] = j(!1);
-  return F(() => {
+  return Y(() => {
     if (!t) {
       l(!1);
       return;
@@ -204,7 +204,7 @@ const te = { first: 1e3, min: 4e3, max: 7e3, dur: 4e3 }, Lt = {
 }, Ne = ["pale", "blood", "face", "eclipse", "sick", "face"], Vt = 2e3;
 function Qt(t) {
   const [n, c] = j(0);
-  return F(() => {
+  return Y(() => {
     if (!t) {
       c(0);
       return;
@@ -335,7 +335,7 @@ function nn({ mood: t, crow: n, witch: c }) {
         /* @__PURE__ */ e("path", { d: "M44 26 L36 23 L37 30Z" }),
         /* @__PURE__ */ e("path", { d: "M19 37 L23 41 L26 38 L29 42 L32 38 L35 42 L38 38 L41 41 L45 37 L42 46 L22 46Z" })
       ] }),
-      t === "eclipse" && /* @__PURE__ */ a(K, { children: [
+      t === "eclipse" && /* @__PURE__ */ a(T, { children: [
         /* @__PURE__ */ e("clipPath", { id: "cj-moon-clip", children: /* @__PURE__ */ e("circle", { cx: "32", cy: "32", r: "24" }) }),
         /* @__PURE__ */ e("g", { clipPath: "url(#cj-moon-clip)", children: /* @__PURE__ */ e("circle", { cx: "32", cy: "32", r: "24", className: "cj-fx-shadow" }) })
       ] })
@@ -365,7 +365,7 @@ function rn() {
 const on = "M18 0 L4 30 L14 30 L6 58 L10 58 L2 90 L28 44 L17 44 L30 18 L20 18 L26 0Z";
 function sn() {
   const [t] = j(() => [8 + Math.random() * 30, 52 + Math.random() * 38]);
-  return /* @__PURE__ */ a(K, { children: [
+  return /* @__PURE__ */ a(T, { children: [
     /* @__PURE__ */ e("div", { className: "cj-fx-flash", "data-testid": "fx-flash" }),
     t.map((n, c) => /* @__PURE__ */ e("svg", { className: "cj-fx-bolt cj-fx-lit", style: { left: `${n}%` }, width: c ? 30 : 44, height: c ? 90 : 132, viewBox: "0 0 30 90", children: /* @__PURE__ */ e("path", { d: on }) }, c)),
     /* @__PURE__ */ a("div", { className: "cj-fx-lit-ghosts cj-fx-lit", children: [
@@ -377,7 +377,7 @@ function sn() {
   ] });
 }
 function ln() {
-  return /* @__PURE__ */ a(K, { children: [
+  return /* @__PURE__ */ a(T, { children: [
     /* @__PURE__ */ e("img", { className: "cj-fx-peek", "data-i": "0", src: se, alt: "", height: 64 }),
     /* @__PURE__ */ a("span", { className: "cj-fx-peek cj-fx-peek-pair", "data-i": "1", children: [
       /* @__PURE__ */ e("img", { src: je, alt: "", height: 64 }),
@@ -405,8 +405,8 @@ function L(t, n) {
   return qe(t, c, i, r, s);
 }
 function pn({ level: t }) {
-  const n = Tt(), c = t === "on" && !n, i = qe(c, te.first, te.min, te.max, te.dur), r = L(c, "bats"), s = L(c, "eyes"), l = L(c, "peek"), o = L(c, "spider"), p = L(c, "crow"), d = L(c, "flock"), u = L(c, "drifter"), g = L(c, "witch"), w = Qt(c);
-  return /* @__PURE__ */ a(K, { children: [
+  const n = Kt(), c = t === "on" && !n, i = qe(c, te.first, te.min, te.max, te.dur), r = L(c, "bats"), s = L(c, "eyes"), l = L(c, "peek"), o = L(c, "spider"), p = L(c, "crow"), d = L(c, "flock"), u = L(c, "drifter"), g = L(c, "witch"), w = Qt(c);
+  return /* @__PURE__ */ a(T, { children: [
     /* @__PURE__ */ e("style", { children: Ot }),
     t === "on" && /* @__PURE__ */ a("div", { className: "cj-fx", "data-testid": "fx", "data-reduced": n, "aria-hidden": "true", children: [
       /* @__PURE__ */ e(Ce, { side: "left" }),
@@ -508,15 +508,15 @@ function fn({ all: t, value: n, onChange: c, added: i }) {
 }
 function We({ buildId: t, current: n }) {
   var M;
-  const [c, i] = j([]), [r, s] = j(n ?? ""), [l, o] = j(null), [p, d] = j(null), [u, g] = j(!1), [w, v] = j(!1), [k, C] = j(""), [x, b] = j(0), I = O(null);
-  F(() => {
-    Y.get("/models").then((m) => {
+  const [c, i] = j([]), [r, s] = j(n ?? ""), [l, o] = j(null), [p, d] = j(null), [u, g] = j(!1), [w, v] = j(!1), [k, C] = j(""), [x, b] = j(0), U = O(null);
+  Y(() => {
+    F.get("/models").then((m) => {
       i(m.models ?? []), d(m.hint ?? null), s((A) => A || n || m.default || "");
     }).catch(() => i([]));
-  }, [n]), F(() => {
+  }, [n]), Y(() => {
     if (!w) return;
     const m = (A) => {
-      I.current && !I.current.contains(A.target) && v(!1);
+      U.current && !U.current.contains(A.target) && v(!1);
     };
     return document.addEventListener("mousedown", m), () => document.removeEventListener("mousedown", m);
   }, [w]);
@@ -529,7 +529,7 @@ function We({ buildId: t, current: n }) {
     const A = r;
     s(m), g(!0), o(null);
     try {
-      t ? await Y.post(`/builds/${t}/model`, { model: m }) : await Y.post("/settings/model", { model: m });
+      t ? await F.post(`/builds/${t}/model`, { model: m }) : await F.post("/settings/model", { model: m });
     } catch (B) {
       s(A), o(B instanceof Error ? B.message : "Crew did not switch the model.");
     } finally {
@@ -541,7 +541,7 @@ function We({ buildId: t, current: n }) {
   }
   if (c.length === 0) return p ? /* @__PURE__ */ e("p", { className: "cj-note cj-warn cj-small", role: "status", children: p }) : null;
   const D = ((M = c.find((m) => m.id === r)) == null ? void 0 : M.name) ?? (r || "Crew default");
-  return /* @__PURE__ */ a("div", { className: "cj-model", ref: I, children: [
+  return /* @__PURE__ */ a("div", { className: "cj-model", ref: U, children: [
     /* @__PURE__ */ a(
       "button",
       {
@@ -630,7 +630,7 @@ function yn(t) {
 }
 function wn() {
   const t = O(null), [n, c] = j(() => bn()), [i, r] = j(0);
-  F(() => {
+  Y(() => {
     const o = t.current;
     if (!o) return;
     const p = () => r(o.clientWidth);
@@ -807,8 +807,8 @@ function In() {
 }
 function Un({ renderBuild: t, renderCrypt: n }) {
   var xe, be;
-  const c = Ge((xe = It()) == null ? void 0 : xe.mode), i = In(), r = wn(), s = (be = Ut) == null ? void 0 : be(), [l, o] = j([]), [p, d] = j([]), [u, g] = j(null), [w, v] = j(null), [k, C] = j([]), [x, b] = j(ne), [I, N] = j({}), [S, f] = j(""), [D, M] = j(null), m = O(En()), A = O(!1), [B, T] = j(!1), [h, E] = j(null), [Q, $] = j(!1), [_e, fe] = j(!1), [_, et] = Kt(), [ee, tt] = j(() => zn());
-  F(() => {
+  const c = Ge((xe = It()) == null ? void 0 : xe.mode), i = In(), r = wn(), s = (be = Ut) == null ? void 0 : be(), [l, o] = j([]), [p, d] = j([]), [u, g] = j(null), [w, v] = j(null), [k, C] = j([]), [x, b] = j(ne), [U, N] = j({}), [S, f] = j(""), [D, M] = j(null), m = O(En()), A = O(!1), [B, K] = j(!1), [h, E] = j(null), [Q, $] = j(!1), [_e, fe] = j(!1), [_, et] = Tt(), [ee, tt] = j(() => zn());
+  Y(() => {
     const y = k.find((z) => z.id === D);
     if (y && y.status === "passed" && ee[y.id] !== y.updatedAt) {
       const z = { ...ee, [y.id]: y.updatedAt };
@@ -816,19 +816,19 @@ function Un({ renderBuild: t, renderCrypt: n }) {
     }
   }, [D, k, ee]);
   const me = Mn(k, ee);
-  F(() => {
+  Y(() => {
     try {
       s == null || s(me);
     } catch {
     }
   }, [me, s]);
   const q = ae(async () => {
-    const z = ((await Y.get("/builds")).builds ?? []).filter((J) => J.status !== "removed");
+    const z = ((await F.get("/builds")).builds ?? []).filter((J) => J.status !== "removed");
     return C(z), M((J) => J && !z.some((X) => X.id === J) ? null : J), z;
   }, []);
-  F(() => {
-    Y.get("/ingredients").then((y) => o(y.ingredients ?? [])).catch(() => E("Could not load the app parts.")), Y.get("/spells").then((y) => d(y.spells ?? [])).catch(() => {
-    }), Y.get("/docs/status").then(v).catch(() => {
+  Y(() => {
+    F.get("/ingredients").then((y) => o(y.ingredients ?? [])).catch(() => E("Could not load the app parts.")), F.get("/spells").then((y) => d(y.spells ?? [])).catch(() => {
+    }), F.get("/docs/status").then(v).catch(() => {
     }), q().then((y) => {
       const z = m.current, J = z && y.some((P) => P.id === z) ? z : null, X = y.find((P) => P.status === "running" || P.status === "waiting_user"), le = J ?? (X == null ? void 0 : X.id) ?? null;
       le && M((P) => P ?? le), A.current = !0, Se(le);
@@ -837,14 +837,14 @@ function Un({ renderBuild: t, renderCrypt: n }) {
     });
   }, [q]);
   const ge = k.some((y) => y.awaiting === "uninstall");
-  F(() => {
+  Y(() => {
     if (!ge) return;
     const y = setInterval(() => {
       q().catch(() => {
       });
     }, 3e3);
     return () => clearInterval(y);
-  }, [ge, q]), F(() => {
+  }, [ge, q]), Y(() => {
     A.current && Se(D);
   }, [D]);
   function nt() {
@@ -864,8 +864,8 @@ function Un({ renderBuild: t, renderCrypt: n }) {
   async function rt() {
     E(null), fe(!0);
     try {
-      const y = await Y.post("/builds", { description: S, selections: x, spellId: u });
-      M(y.build.id), T(!1), b(ne), N({}), g(null), q().catch(() => {
+      const y = await F.post("/builds", { description: S, selections: x, spellId: u });
+      M(y.build.id), K(!1), b(ne), N({}), g(null), q().catch(() => {
       });
     } catch (y) {
       if (y instanceof Z && y.code === "busy") {
@@ -880,7 +880,7 @@ function Un({ renderBuild: t, renderCrypt: n }) {
   async function it() {
     $(!0);
     try {
-      await Y.post("/docs/sync"), v(await Y.get("/docs/status"));
+      await F.post("/docs/sync"), v(await F.get("/docs/status"));
     } catch (y) {
       E(y instanceof Error ? `Could not sync the docs: ${y.message}` : "Could not sync the docs.");
     } finally {
@@ -895,7 +895,7 @@ function Un({ renderBuild: t, renderCrypt: n }) {
           ": ",
           /* @__PURE__ */ e("strong", { children: kn(x, l) })
         ] }),
-        /* @__PURE__ */ e("button", { className: "cj-link cj-plain-link", "aria-expanded": B, onClick: () => T((y) => !y), children: B ? "Hide parts" : "Edit parts" })
+        /* @__PURE__ */ e("button", { className: "cj-link cj-plain-link", "aria-expanded": B, onClick: () => K((y) => !y), children: B ? "Hide parts" : "Edit parts" })
       ] }),
       /* @__PURE__ */ e(vn, { spells: p, onPick: ct, picked: u })
     ] }),
@@ -904,7 +904,7 @@ function Un({ renderBuild: t, renderCrypt: n }) {
       {
         all: l,
         value: x,
-        added: I,
+        added: U,
         onChange: (y, z) => {
           b(y), N(z);
         }
@@ -934,7 +934,7 @@ function Un({ renderBuild: t, renderCrypt: n }) {
             " days old."
           ] }),
           /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", onClick: it, disabled: Q, "aria-busy": Q, children: [
-            Q && /* @__PURE__ */ e(U, {}),
+            Q && /* @__PURE__ */ e(I, {}),
             Q ? "Syncing…" : "Sync docs"
           ] })
         ] })
@@ -980,7 +980,7 @@ function Un({ renderBuild: t, renderCrypt: n }) {
           D && t ? t(D, () => {
             q().catch(() => {
             });
-          }) : /* @__PURE__ */ a(K, { children: [
+          }) : /* @__PURE__ */ a(T, { children: [
             ot,
             /* @__PURE__ */ a("section", { className: "cj-chat cj-panel", "aria-label": "Chat with the build agent", children: [
               /* @__PURE__ */ e("strong", { children: "Conversation" }),
@@ -1000,12 +1000,12 @@ function Un({ renderBuild: t, renderCrypt: n }) {
 async function Bn() {
   throw new Error("The Conjurer is busy with this stage.");
 }
-function Yn({ buildId: t, slotKey: n, canReply: c, questions: i, onReply: r, version: s, model: l, busy: o = !1 }) {
+function Fn({ buildId: t, slotKey: n, canReply: c, questions: i, onReply: r, version: s, model: l, busy: o = !1 }) {
   const p = oe(), d = c && i && i.length > 0, [u, g] = j(null), [w, v] = j(null);
-  async function k(b, I) {
+  async function k(b, U) {
     g(b), v(null);
     try {
-      await r(I);
+      await r(U);
     } catch (N) {
       v(N instanceof Error ? N.message : "Could not send the answer.");
     } finally {
@@ -1013,24 +1013,24 @@ function Yn({ buildId: t, slotKey: n, canReply: c, questions: i, onReply: r, ver
     }
   }
   const C = /* @__PURE__ */ e("p", { className: "cj-muted cj-small cj-busy-note", role: "status", children: "The Conjurer is busy with this stage. You can send messages again when it stops, or press Cancel build." }), x = d ? /* @__PURE__ */ a("div", { className: "cj-questions", role: "group", "aria-label": "Questions", children: [
-    i.map((b, I) => /* @__PURE__ */ a("div", { className: "cj-question", children: [
+    i.map((b, U) => /* @__PURE__ */ a("div", { className: "cj-question", children: [
       /* @__PURE__ */ e("strong", { children: b.question }),
       /* @__PURE__ */ a(
         "button",
         {
           className: "cj-chip cj-with-icon",
           disabled: u !== null,
-          "aria-busy": u === I,
-          onClick: () => k(I, b.recommended),
+          "aria-busy": u === U,
+          onClick: () => k(U, b.recommended),
           title: "Send the recommended answer",
           children: [
-            u === I && /* @__PURE__ */ e(U, {}),
+            u === U && /* @__PURE__ */ e(I, {}),
             "Use recommended: ",
             b.recommended
           ]
         }
       )
-    ] }, I)),
+    ] }, U)),
     w && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error cj-small", children: w })
   ] }) : null;
   return /* @__PURE__ */ a("section", { className: "cj-chat cj-panel", "aria-label": "Chat with the build agent", children: [
@@ -1052,15 +1052,15 @@ function Yn({ buildId: t, slotKey: n, canReply: c, questions: i, onReply: r, ver
         aboveComposer: o ? C : x,
         onSend: o ? Bn : c ? (b) => r(b) : void 0
       }
-    ) }) : /* @__PURE__ */ e(Fn, { buildId: t, version: s, canReply: c, askBox: x, onReply: r }),
+    ) }) : /* @__PURE__ */ e(Yn, { buildId: t, version: s, canReply: c, askBox: x, onReply: r }),
     /* @__PURE__ */ e(We, { buildId: t, current: l })
   ] });
 }
-function Fn({ buildId: t, version: n, canReply: c, askBox: i, onReply: r }) {
+function Yn({ buildId: t, version: n, canReply: c, askBox: i, onReply: r }) {
   const [s, l] = j([]), [o, p] = j(""), [d, u] = j(!1), g = O(null);
-  F(() => {
-    Y.get(`/builds/${t}/messages?limit=30`).then((v) => l(v.messages ?? [])).catch(() => l([]));
-  }, [t, n]), F(() => {
+  Y(() => {
+    F.get(`/builds/${t}/messages?limit=30`).then((v) => l(v.messages ?? [])).catch(() => l([]));
+  }, [t, n]), Y(() => {
     g.current && (g.current.scrollTop = g.current.scrollHeight);
   }, [s]);
   async function w() {
@@ -1071,13 +1071,13 @@ function Fn({ buildId: t, version: n, canReply: c, askBox: i, onReply: r }) {
       u(!1);
     }
   }
-  return /* @__PURE__ */ a(K, { children: [
+  return /* @__PURE__ */ a(T, { children: [
     /* @__PURE__ */ e("ul", { className: "cj-stack cj-messages", ref: g, children: s.slice(-30).map((v, k) => /* @__PURE__ */ e("li", { className: v.role === "user" ? "cj-bubble cj-bubble-user" : "cj-bubble", children: (v.content ?? v.text ?? "").slice(0, 600) }, k)) }),
     i,
     c && /* @__PURE__ */ a("div", { className: "cj-row", children: [
       /* @__PURE__ */ e("input", { type: "text", "aria-label": "Reply", value: o, onChange: (v) => p(v.target.value), placeholder: "Answer the questions" }),
       /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", onClick: w, disabled: !o.trim() || d, "aria-busy": d, children: [
-        d && /* @__PURE__ */ e(U, {}),
+        d && /* @__PURE__ */ e(I, {}),
         "Send"
       ] })
     ] })
@@ -1123,16 +1123,16 @@ function Be(t, n) {
 }
 function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
   const r = oe(), [s, l] = j(!1), [o, p] = j(!1), [d, u] = j(() => Me(t)), g = Me(t);
-  F(() => {
+  Y(() => {
     g && u((M) => M ?? g);
   }, [g]);
-  const [w, v] = j(null), [k, C] = j(null), x = k !== null, [b, I] = j(!1);
+  const [w, v] = j(null), [k, C] = j(null), x = k !== null, [b, U] = j(!1);
   if (t.status === "failed" || t.status === "cancelled") return null;
   const N = t.status === "installed", S = [`kirocrew app install ${t.sourcePath}`, `kirocrew app enable ${t.appName}`, `kirocrew app dev ${t.appName}`];
   async function f(M, m = {}, A = M) {
     C(A), v(null);
     try {
-      const B = await Y.post(M, m);
+      const B = await F.post(M, m);
       u(B.handOff ?? null), p(!1), i();
     } catch (B) {
       B instanceof Z && B.code === "name_clash" ? p(!0) : B instanceof Z ? v({ text: B.message, commands: B.body.commands }) : v({ text: "Something went wrong." });
@@ -1143,9 +1143,9 @@ function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
   async function D(M) {
     var m;
     try {
-      await ((m = navigator.clipboard) == null ? void 0 : m.writeText(M)), I(!0);
+      await ((m = navigator.clipboard) == null ? void 0 : m.writeText(M)), U(!0);
     } catch {
-      I(!1);
+      U(!1);
     }
   }
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack cj-fixed", "aria-label": "Install", children: [
@@ -1172,7 +1172,7 @@ function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
           }
         ),
         /* @__PURE__ */ a("button", { className: "cj-secondary cj-small cj-go cj-with-icon", disabled: x, "aria-busy": k === "done", onClick: () => f(`/builds/${t.id}/${d.verb}/confirm`, {}, "done"), children: [
-          k === "done" && /* @__PURE__ */ e(U, {}),
+          k === "done" && /* @__PURE__ */ e(I, {}),
           "Done"
         ] })
       ] }),
@@ -1197,7 +1197,7 @@ function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
         /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: x, "aria-busy": k === "replace", onClick: () => f(`/builds/${t.id}/install`, { replaceExisting: !0 }, "replace"), children: [
-          k === "replace" && /* @__PURE__ */ e(U, {}),
+          k === "replace" && /* @__PURE__ */ e(I, {}),
           "Yes, replace it"
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => {
@@ -1209,7 +1209,7 @@ function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
       /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
         /* @__PURE__ */ e("dt", { children: "App" }),
         /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: t.appName }) }),
-        Object.keys(n).length === 0 ? /* @__PURE__ */ a(K, { children: [
+        Object.keys(n).length === 0 ? /* @__PURE__ */ a(T, { children: [
           /* @__PURE__ */ e("dt", { children: "Permissions" }),
           /* @__PURE__ */ e("dd", { children: "None" })
         ] }) : Object.entries(n).map(([M, m]) => /* @__PURE__ */ a(ie, { children: [
@@ -1219,7 +1219,7 @@ function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
         /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: x, "aria-busy": k === "install", onClick: () => f(`/builds/${t.id}/install`, {}, "install"), children: [
-          k === "install" && /* @__PURE__ */ e(U, {}),
+          k === "install" && /* @__PURE__ */ e(I, {}),
           "Yes, install it"
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => l(!0), children: "Not now" })
@@ -1232,8 +1232,8 @@ function Zn({ build: t, permissions: n, pageRoute: c, onChanged: i }) {
     ] })
   ] });
 }
-const Kn = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
-function Tn({ plan: t, onApprove: n, onAskChanges: c, nameClash: i, busy: r, busyKey: s = null }) {
+const Tn = { build: "cj-ok", unchecked: "cj-warn", "not built": "cj-error" };
+function Kn({ plan: t, onApprove: n, onAskChanges: c, nameClash: i, busy: r, busyKey: s = null }) {
   const [l, o] = j(""), [p, d] = j("");
   return /* @__PURE__ */ a("section", { className: "cj-panel cj-stack", "aria-label": "Build plan", children: [
     /* @__PURE__ */ a("h3", { children: [
@@ -1254,7 +1254,7 @@ function Tn({ plan: t, onApprove: n, onAskChanges: c, nameClash: i, busy: r, bus
       ] }) }),
       /* @__PURE__ */ e("tbody", { children: t.contributions.map((u, g) => /* @__PURE__ */ a("tr", { children: [
         /* @__PURE__ */ e("td", { children: u.ingredient }),
-        /* @__PURE__ */ e("td", { className: Kn[u.label], children: u.label }),
+        /* @__PURE__ */ e("td", { className: Tn[u.label], children: u.label }),
         /* @__PURE__ */ a("td", { children: [
           u.summary,
           u.reason && /* @__PURE__ */ e("div", { className: "cj-muted", children: u.reason }),
@@ -1293,7 +1293,7 @@ function Tn({ plan: t, onApprove: n, onAskChanges: c, nameClash: i, busy: r, bus
     t.filesToChange && t.filesToChange.length > 0 && /* @__PURE__ */ a("p", { children: [
       "Files that will change: ",
       /* @__PURE__ */ e("code", { children: t.filesToChange.join(", ") }),
-      t.bump && /* @__PURE__ */ a(K, { children: [
+      t.bump && /* @__PURE__ */ a(T, { children: [
         " (version bump: ",
         t.bump,
         ")"
@@ -1308,16 +1308,16 @@ function Tn({ plan: t, onApprove: n, onAskChanges: c, nameClash: i, busy: r, bus
       /* @__PURE__ */ a("div", { className: "cj-row", children: [
         /* @__PURE__ */ e("input", { type: "text", "aria-label": "New app name", value: p, onChange: (u) => d(u.target.value), placeholder: "new-app-name" }),
         /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", disabled: !p || r, "aria-busy": s === "rename", onClick: () => n({ rename: p }), children: [
-          s === "rename" && /* @__PURE__ */ e(U, {}),
+          s === "rename" && /* @__PURE__ */ e(I, {}),
           "Use this name"
         ] }),
         /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", disabled: r, "aria-busy": s === "newVersion", onClick: () => n({ asNewVersion: !0 }), children: [
-          s === "newVersion" && /* @__PURE__ */ e(U, {}),
+          s === "newVersion" && /* @__PURE__ */ e(I, {}),
           "Make a new version"
         ] })
       ] })
     ] }) : /* @__PURE__ */ e("div", { className: "cj-row", children: /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", disabled: r, "aria-busy": s === "approve", onClick: () => n(), children: [
-      s === "approve" && /* @__PURE__ */ e(U, {}),
+      s === "approve" && /* @__PURE__ */ e(I, {}),
       "Approve plan"
     ] }) }),
     /* @__PURE__ */ a("div", { className: "cj-row", children: [
@@ -1326,20 +1326,20 @@ function Tn({ plan: t, onApprove: n, onAskChanges: c, nameClash: i, busy: r, bus
         const u = l;
         await c(u) !== !1 && o((g) => g === u ? "" : g);
       }, children: [
-        s === "changes" && /* @__PURE__ */ e(U, {}),
+        s === "changes" && /* @__PURE__ */ e(I, {}),
         "Ask for changes"
       ] })
     ] })
   ] });
 }
-const W = 3, Ye = { fail: 0, warning: 1, "not run": 2, "reviewed by the Conjurer": 3, pass: 4 };
+const W = 3, Fe = { fail: 0, warning: 1, "not run": 2, "reviewed by the Conjurer": 3, pass: 4 };
 function Ln(t) {
   return t.replace(/## Checks against the Pact[\s\S]*?(?=\n## |$)/, "");
 }
 function Vn({ result: t }) {
   return t === "pass" ? /* @__PURE__ */ e(bt, { size: 15, className: "cj-pass", "aria-label": "pass" }) : t === "fail" ? /* @__PURE__ */ e(yt, { size: 15, className: "cj-error", "aria-label": "fail" }) : t === "warning" ? /* @__PURE__ */ e(wt, { size: 15, className: "cj-warn", "aria-label": "warning" }) : t === "not run" ? /* @__PURE__ */ e(vt, { size: 15, className: "cj-muted", "aria-label": "not run" }) : /* @__PURE__ */ e(Nt, { size: 15, className: "cj-muted", "aria-label": t });
 }
-function Fe({ r: t }) {
+function Ye({ r: t }) {
   return /* @__PURE__ */ a("li", { className: "cj-rule", children: [
     /* @__PURE__ */ e(Vn, { result: t.result }),
     /* @__PURE__ */ e("code", { children: t.id }),
@@ -1353,7 +1353,7 @@ function Fe({ r: t }) {
   ] });
 }
 function Qn({ rows: t }) {
-  const [n, c] = j(!1), i = t.filter((o) => o.result !== "not applicable").sort((o, p) => (Ye[o.result] ?? 5) - (Ye[p.result] ?? 5)), r = t.filter((o) => o.result === "not applicable"), s = i.filter((o) => o.result === "pass").length, l = n ? i : i.slice(0, W);
+  const [n, c] = j(!1), i = t.filter((o) => o.result !== "not applicable").sort((o, p) => (Fe[o.result] ?? 5) - (Fe[p.result] ?? 5)), r = t.filter((o) => o.result === "not applicable"), s = i.filter((o) => o.result === "pass").length, l = n ? i : i.slice(0, W);
   return /* @__PURE__ */ a("section", { className: "cj-stack cj-tight", "aria-label": "Checks against the Pact", children: [
     /* @__PURE__ */ a("strong", { children: [
       "Checks against ",
@@ -1364,7 +1364,7 @@ function Qn({ rows: t }) {
       i.length,
       " passed"
     ] }),
-    /* @__PURE__ */ e("ul", { className: "cj-rules", children: l.map((o) => /* @__PURE__ */ e(Fe, { r: o }, o.id)) }),
+    /* @__PURE__ */ e("ul", { className: "cj-rules", children: l.map((o) => /* @__PURE__ */ e(Ye, { r: o }, o.id)) }),
     i.length > W && /* @__PURE__ */ e("button", { className: "cj-link", onClick: () => c((o) => !o), children: n ? "Show less" : `View ${i.length - W} more` }),
     r.length > 0 && /* @__PURE__ */ a("details", { children: [
       /* @__PURE__ */ a("summary", { className: "cj-muted", children: [
@@ -1372,7 +1372,7 @@ function Qn({ rows: t }) {
         r.length,
         ")"
       ] }),
-      /* @__PURE__ */ e("ul", { className: "cj-rules", children: r.map((o) => /* @__PURE__ */ e(Fe, { r: o }, o.id)) })
+      /* @__PURE__ */ e("ul", { className: "cj-rules", children: r.map((o) => /* @__PURE__ */ e(Ye, { r: o }, o.id)) })
     ] })
   ] });
 }
@@ -1436,30 +1436,30 @@ function Xn({ build: t }) {
 const Gn = 2e3;
 function Hn({ buildId: t, onChanged: n, pollMs: c = Gn }) {
   const [i, r] = j(null), [s, l] = j(null), [o, p] = j(null), [d, u] = j(null), g = d !== null, w = O(null), [v, k] = j(null), C = O(n);
-  F(() => {
+  Y(() => {
     C.current = n;
   });
-  const x = O(!0), b = O(0), I = ae(async () => Y.get(`/builds/${t}`), [t]), N = ae(() => {
+  const x = O(!0), b = O(0), U = ae(async () => F.get(`/builds/${t}`), [t]), N = ae(() => {
     w.current && clearTimeout(w.current), w.current = null;
     const A = ++b.current, B = async () => {
       try {
-        const T = await I();
+        const K = await U();
         if (!x.current || A !== b.current) return;
-        r(T), k(null), T.build.status === "running" ? w.current = setTimeout(B, c) : C.current();
+        r(K), k(null), K.build.status === "running" ? w.current = setTimeout(B, c) : C.current();
       } catch {
         if (!x.current || A !== b.current) return;
         k("Could not load this build. Trying again…"), w.current = setTimeout(B, c * 2);
       }
     };
     return B();
-  }, [I, c]);
-  F(() => (x.current = !0, N(), () => {
+  }, [U, c]);
+  Y(() => (x.current = !0, N(), () => {
     x.current = !1, b.current++, w.current && clearTimeout(w.current);
   }), [N]);
-  async function S(A, B = {}, T = A) {
-    u(T), l(null);
+  async function S(A, B = {}, K = A) {
+    u(K), l(null);
     try {
-      return await Y.post(A, B), p(null), await N(), !0;
+      return await F.post(A, B), p(null), await N(), !0;
     } catch (h) {
       return h instanceof Z && h.code === "name_exists" ? p({ choices: h.body.choices ?? [] }) : l(h instanceof Error ? h.message : "Something went wrong."), !1;
     } finally {
@@ -1468,18 +1468,22 @@ function Hn({ buildId: t, onChanged: n, pollMs: c = Gn }) {
   }
   if (!i) return /* @__PURE__ */ e("section", { className: "cj-main cj-panel", children: v ?? s ?? "Loading the build…" });
   const f = i.build, D = f.stage === "plan" && f.status === "waiting_user", M = (f.status === "passed" || f.status === "installed") && f.stage !== "plan", m = f.status === "running" && !i.findings;
-  return /* @__PURE__ */ a(K, { children: [
+  return /* @__PURE__ */ a(T, { children: [
     /* @__PURE__ */ a("div", { className: "cj-main cj-stack", "aria-label": "Current build", children: [
       /* @__PURE__ */ a("div", { className: "cj-panel cj-stack cj-fixed", children: [
         /* @__PURE__ */ a("div", { className: "cj-row", style: { justifyContent: "space-between" }, children: [
           /* @__PURE__ */ e("strong", { children: f.appName ?? "New app" }),
           /* @__PURE__ */ a("div", { className: "cj-row", children: [
             (f.status === "running" || f.status === "waiting_user") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-cancel cj-with-icon", disabled: g, "aria-busy": d === "cancel", onClick: () => S(`/builds/${f.id}/cancel`, {}, "cancel"), children: [
-              d === "cancel" && /* @__PURE__ */ e(U, {}),
+              d === "cancel" && /* @__PURE__ */ e(I, {}),
               "Cancel build"
             ] }),
+            f.status === "failed" && (f.failure ?? "").includes("error(s) remain") && /* @__PURE__ */ a("button", { className: "cj-primary cj-with-icon", disabled: g, "aria-busy": d === "fix", title: "The Conjurer fixes the errors again, up to 3 more rounds", onClick: () => S(`/builds/${f.id}/retry`, { fix: !0 }, "fix"), children: [
+              d === "fix" && /* @__PURE__ */ e(I, {}),
+              "Fix again"
+            ] }),
             f.status === "failed" && /did not finish|error\(s\) remain/.test(f.failure ?? "") && /* @__PURE__ */ a("button", { className: "cj-secondary cj-with-icon", disabled: g, "aria-busy": d === "retry", onClick: () => S(`/builds/${f.id}/retry`, {}, "retry"), children: [
-              d === "retry" && /* @__PURE__ */ e(U, {}),
+              d === "retry" && /* @__PURE__ */ e(I, {}),
               (f.failure ?? "").includes("did not finish") ? "Try again" : "Check again"
             ] })
           ] })
@@ -1493,7 +1497,7 @@ function Hn({ buildId: t, onChanged: n, pollMs: c = Gn }) {
         (s ?? v) && /* @__PURE__ */ e("p", { role: "alert", className: "cj-error", children: s ?? v })
       ] }),
       D && f.plan && /* @__PURE__ */ e(
-        Tn,
+        Kn,
         {
           plan: f.plan,
           busy: g,
@@ -1515,7 +1519,7 @@ function Hn({ buildId: t, onChanged: n, pollMs: c = Gn }) {
       i.report && /* @__PURE__ */ e(Pn, { report: i.report, pact: i.pact })
     ] }),
     /* @__PURE__ */ e(
-      Yn,
+      Fn,
       {
         buildId: f.id,
         slotKey: f.slotKey,
@@ -1533,7 +1537,7 @@ function Hn({ buildId: t, onChanged: n, pollMs: c = Gn }) {
 }
 const Oe = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 function $e(t, n, c, i = !0) {
-  F(() => {
+  Y(() => {
     var o;
     if (!n) return;
     const r = document.activeElement, s = t.current;
@@ -1563,7 +1567,7 @@ function $n({ build: t, installed: n, onClose: c, onDone: i, onCopyFirst: r }) {
     var x;
     o(!0), g(null);
     try {
-      const b = await Y.post(k, C);
+      const b = await F.post(k, C);
       ((x = b.handOff) == null ? void 0 : x.mode) === "watch" && b.handOff.appPageRoute ? (i(), s(b.handOff.appPageRoute)) : b.handOff ? d(b.handOff) : i();
     } catch (b) {
       g(b instanceof Z ? { text: b.message, commands: b.body.commands } : { text: "Something went wrong." });
@@ -1584,7 +1588,7 @@ function $n({ build: t, installed: n, onClose: c, onDone: i, onCopyFirst: r }) {
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => s("/apps/library"), children: "Open Apps → Library" }),
         /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: l, "aria-busy": l, onClick: () => v(`/builds/${t.id}/uninstall/confirm`), children: [
-          l && /* @__PURE__ */ e(U, {}),
+          l && /* @__PURE__ */ e(I, {}),
           "Done"
         ] })
       ] })
@@ -1600,7 +1604,7 @@ function $n({ build: t, installed: n, onClose: c, onDone: i, onCopyFirst: r }) {
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
         r && /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: r, children: "Copy source first" }),
         /* @__PURE__ */ a("button", { className: "cj-danger-fill cj-small cj-with-icon", disabled: l, "aria-busy": l, onClick: () => v(`/builds/${t.id}/uninstall`, { deleteSource: !0 }), children: [
-          l && /* @__PURE__ */ e(U, {}),
+          l && /* @__PURE__ */ e(I, {}),
           /* @__PURE__ */ e(R, { name: "uninstall", compact: !0 })
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small cj-go", onClick: c, children: "Keep it" })
@@ -1622,7 +1626,7 @@ const _n = {
   installed: "Installed"
 }, Ze = `${re.uninstall.themed} (${re.uninstall.plain})`, ea = 200;
 let ta = 1e3;
-function Ke(t, n) {
+function Te(t, n) {
   const c = t.trim().replace(/\/+$/, ""), i = n.appName ?? n.id;
   return c.split("/").pop() === i ? c : `${c}/${i}`;
 }
@@ -1644,15 +1648,15 @@ function na(t) {
 }
 function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
   const [r, s] = j(null), [l, o] = j(""), [p, d] = j(null), [u, g] = j([]), [w, v] = j(!1), [k, C] = j(null), [x, b] = j(!1);
-  async function I(h) {
+  async function U(h) {
     if (r) {
       d(null), C(null), b(!0);
       try {
         if (r.kind === "change") {
-          const E = await Y.post(`/builds/${r.build.id}/change`, { description: l });
+          const E = await F.post(`/builds/${r.build.id}/change`, { description: l });
           n(E.build.id);
         } else if (r.kind === "copy") {
-          const E = await Y.post(`/builds/${r.build.id}/copy`, { target: h ?? Ke(l, r.build) });
+          const E = await F.post(`/builds/${r.build.id}/copy`, { target: h ?? Te(l, r.build) });
           d(`Copied to ${E.copiedTo}`);
         }
         s(null), o(""), c();
@@ -1663,23 +1667,23 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
       }
     }
   }
-  F(() => {
-    (r == null ? void 0 : r.kind) !== "copy" || u.length || Y.get("/folders/presets").then((h) => g(h.presets ?? [])).catch(() => {
+  Y(() => {
+    (r == null ? void 0 : r.kind) !== "copy" || u.length || F.get("/folders/presets").then((h) => g(h.presets ?? [])).catch(() => {
     });
   }, [r, u.length]);
   const N = O(null);
   $e(N, !!r && r.kind !== "uninstall", () => s(null), !x);
   const S = O(0);
-  F(() => (S.current++, v(!1), () => {
+  Y(() => (S.current++, v(!1), () => {
     S.current++;
   }), [r]);
   async function f() {
     const h = ++S.current;
     v(!0), d(null);
     try {
-      let E = await Y.post("/folders/pick");
+      let E = await F.post("/folders/pick");
       for (let Q = 0; E.pending && Q < ea && h === S.current; Q++)
-        await new Promise(($) => setTimeout($, ta)), E = await Y.get("/folders/pick");
+        await new Promise(($) => setTimeout($, ta)), E = await F.get("/folders/pick");
       if (h !== S.current) return;
       E.path ? o(E.path) : E.unsupported && d("This computer has no folder dialog Conjure can open. Pick a place below or type a path.");
     } catch (E) {
@@ -1692,7 +1696,7 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
     if (r) {
       d(null), b(!0);
       try {
-        await Y.post(`/builds/${r.build.id}/delete`), s(null), c();
+        await F.post(`/builds/${r.build.id}/delete`), s(null), c();
       } catch (h) {
         d(h instanceof Z ? h.message : "Something went wrong.");
       } finally {
@@ -1701,10 +1705,10 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
     }
   }
   const M = (h) => (h.status === "passed" || h.status === "installed") && h.awaiting !== "uninstall", m = oe(), [A, B] = j(null);
-  async function T(h) {
+  async function K(h) {
     B(h.id);
     try {
-      await Y.post(`/builds/${h.id}/uninstall/stop`), c();
+      await F.post(`/builds/${h.id}/uninstall/stop`), c();
     } catch (E) {
       d(E instanceof Z ? E.message : "Could not stop waiting.");
     } finally {
@@ -1717,12 +1721,12 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
       /* @__PURE__ */ a("button", { className: "cj-build", "aria-current": i && h.ids.includes(i) ? "true" : void 0, onClick: () => n(h.id), children: [
         /* @__PURE__ */ e("strong", { children: h.appName ?? h.id }),
         /* @__PURE__ */ e("span", { className: "cj-muted cj-small", children: h.awaiting === "uninstall" ? /* @__PURE__ */ a("span", { className: "cj-row cj-tight-row", children: [
-          /* @__PURE__ */ e(U, { size: 12 }),
+          /* @__PURE__ */ e(I, { size: 12 }),
           " Waiting for Uninstall"
         ] }) : h.status === "removed" ? /* @__PURE__ */ e(R, { name: "removed" }) : _n[h.status] ?? h.status })
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-icons", children: [
-        M(h) && /* @__PURE__ */ a(K, { children: [
+        M(h) && /* @__PURE__ */ a(T, { children: [
           /* @__PURE__ */ e("button", { className: "cj-icon", "aria-label": "Change this app", "data-tip": "Change this app", onClick: () => {
             s({ kind: "change", build: h }), o("");
           }, children: /* @__PURE__ */ e(Ct, { size: 14, "aria-hidden": "true" }) }),
@@ -1730,10 +1734,10 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
             s({ kind: "copy", build: h }), o("");
           }, children: /* @__PURE__ */ e(kt, { size: 14, "aria-hidden": "true" }) })
         ] }),
-        h.status === "cancelled" && /* @__PURE__ */ e("button", { className: "cj-icon cj-error", "aria-label": "Delete this build", "data-tip": "Delete this build", onClick: () => s({ kind: "delete", build: h }), children: /* @__PURE__ */ e(Te, { size: 14, "aria-hidden": "true" }) }),
-        h.awaiting === "uninstall" && h.appName && /* @__PURE__ */ a(K, { children: [
+        h.status === "cancelled" && /* @__PURE__ */ e("button", { className: "cj-icon cj-error", "aria-label": "Delete this build", "data-tip": "Delete this build", onClick: () => s({ kind: "delete", build: h }), children: /* @__PURE__ */ e(Ke, { size: 14, "aria-hidden": "true" }) }),
+        h.awaiting === "uninstall" && h.appName && /* @__PURE__ */ a(T, { children: [
           /* @__PURE__ */ e("button", { className: "cj-icon", "aria-label": "Open app page", "data-tip": "Open the app's page to press Uninstall", onClick: () => m(`/apps/detail/${encodeURIComponent(h.appName)}`), children: /* @__PURE__ */ e(Et, { size: 14, "aria-hidden": "true" }) }),
-          /* @__PURE__ */ e("button", { className: "cj-icon", "aria-label": "Stop waiting", "data-tip": "Stop waiting; keep the app", disabled: A !== null, "aria-busy": A === h.id, onClick: () => T(h), children: A === h.id ? /* @__PURE__ */ e(U, { size: 14 }) : /* @__PURE__ */ e(zt, { size: 14, "aria-hidden": "true" }) })
+          /* @__PURE__ */ e("button", { className: "cj-icon", "aria-label": "Stop waiting", "data-tip": "Stop waiting; keep the app", disabled: A !== null, "aria-busy": A === h.id, onClick: () => K(h), children: A === h.id ? /* @__PURE__ */ e(I, { size: 14 }) : /* @__PURE__ */ e(zt, { size: 14, "aria-hidden": "true" }) })
         ] }),
         h.awaiting !== "uninstall" && h.status !== "removed" && h.status !== "running" && h.status !== "cancelled" && h.appName && /* @__PURE__ */ e("button", { className: "cj-icon cj-error", "aria-label": Ze, "data-tip": Ze, onClick: () => s({ kind: "uninstall", build: h }), children: /* @__PURE__ */ e(St, { size: 14, "aria-hidden": "true" }) })
       ] })
@@ -1753,7 +1757,7 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
         /* @__PURE__ */ a("button", { className: "cj-danger-fill cj-small cj-with-icon", disabled: x, "aria-busy": x, onClick: D, children: [
-          x && /* @__PURE__ */ e(U, {}),
+          x && /* @__PURE__ */ e(I, {}),
           "Yes, delete it"
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small cj-go", onClick: () => s(null), children: "Keep it" })
@@ -1767,7 +1771,7 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
       /* @__PURE__ */ e("p", { className: "cj-note", children: "Pick a folder. The app gets its own folder inside it." }),
       /* @__PURE__ */ a("div", { className: "cj-folders", children: [
         /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: w, "aria-busy": w, onClick: f, children: [
-          w ? /* @__PURE__ */ e(U, {}) : /* @__PURE__ */ e(Mt, { size: 14, "aria-hidden": "true" }),
+          w ? /* @__PURE__ */ e(I, {}) : /* @__PURE__ */ e(Mt, { size: 14, "aria-hidden": "true" }),
           " ",
           w ? "Waiting for you…" : "Choose folder…"
         ] }),
@@ -1776,15 +1780,15 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
       /* @__PURE__ */ e("input", { type: "text", "aria-label": "Folder to copy to", placeholder: "Or type a folder path", value: l, onChange: (h) => o(h.target.value) }),
       l.trim() && /* @__PURE__ */ a("dl", { className: "cj-facts", children: [
         /* @__PURE__ */ e("dt", { children: "To" }),
-        /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: Ke(l, r.build) }) })
+        /* @__PURE__ */ e("dd", { children: /* @__PURE__ */ e("code", { children: Te(l, r.build) }) })
       ] }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
-        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !l.trim() || x, "aria-busy": x, onClick: () => I(), children: [
-          x && /* @__PURE__ */ e(U, {}),
+        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !l.trim() || x, "aria-busy": x, onClick: () => U(), children: [
+          x && /* @__PURE__ */ e(I, {}),
           "Copy"
         ] }),
-        k && /* @__PURE__ */ a("button", { className: "cj-secondary cj-small cj-go cj-with-icon", disabled: x, "aria-busy": x, onClick: () => I(k), children: [
-          x && /* @__PURE__ */ e(U, {}),
+        k && /* @__PURE__ */ a("button", { className: "cj-secondary cj-small cj-go cj-with-icon", disabled: x, "aria-busy": x, onClick: () => U(k), children: [
+          x && /* @__PURE__ */ e(I, {}),
           "Copy to ",
           k.split("/").pop(),
           " instead"
@@ -1800,8 +1804,8 @@ function aa({ builds: t, onOpen: n, refresh: c, selected: i = null }) {
       /* @__PURE__ */ e("p", { className: "cj-note", children: "Say what should change. You see a new plan before anything is written." }),
       /* @__PURE__ */ e("input", { type: "text", "aria-label": "Describe the change", placeholder: "What should change?", value: l, onChange: (h) => o(h.target.value) }),
       /* @__PURE__ */ a("div", { className: "cj-actions", children: [
-        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !l.trim() || x, "aria-busy": x, onClick: () => I(), children: [
-          x && /* @__PURE__ */ e(U, {}),
+        /* @__PURE__ */ a("button", { className: "cj-primary cj-small cj-with-icon", disabled: !l.trim() || x, "aria-busy": x, onClick: () => U(), children: [
+          x && /* @__PURE__ */ e(I, {}),
           "Plan the change"
         ] }),
         /* @__PURE__ */ e("button", { className: "cj-secondary cj-small", onClick: () => s(null), children: "Close" })

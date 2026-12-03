@@ -124,8 +124,11 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         src = rec["sourcePath"]
         # Render the icon first, so the validator sees the PNG and heroes made from this round's source.
         found = await asyncio.to_thread(art_fn, src, str(pipe.store.apps_dir))
-        found += await asyncio.to_thread(validate_fn, src)
+        # Smoke tests first: they run `npm run build`, so the validator then sees this round's
+        # ui/dist. Validating first reported PKG-002 "bundle is missing" every round, an error
+        # the Conjurer cannot fix because it has no shell to build with.
         found += await asyncio.to_thread(smoke_fn, src, planned_tools(rec.get("plan")))
+        found += await asyncio.to_thread(validate_fn, src)
         found = sorted({(f["rule"], f["path"], f["message"]): f for f in found}.values(),
                        key=lambda f: (f["rule"], f["path"], f["message"]))
         rnd = rec.get("fixRound", 0)
@@ -139,8 +142,8 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
             if pipe.on_report:
                 await pipe.on_report(build_id)
             return
-        if rnd >= MAX_FIX_ROUNDS:
-            pipe.store.note(rec, f"{len(errors)} error(s) remain after {MAX_FIX_ROUNDS} fix rounds",
+        if rnd >= rec.get("fixLimit", MAX_FIX_ROUNDS):
+            pipe.store.note(rec, f"{len(errors)} error(s) remain after {rnd} fix rounds",
                             stage="report", status="failed", failure=f"{len(errors)} error(s) remain")
             if pipe.on_report:
                 await pipe.on_report(build_id)
@@ -169,7 +172,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         pipe.store.note(rec, f"Fix round {rnd} done", stage="check")
         await check(build_id)
 
-    async def retry(build_id):
+    async def retry(build_id, fix_again=False):
         rec = pipe._get(build_id)
         why = rec.get("failure") or ""
         unfinished = "did not finish" in why
@@ -184,6 +187,14 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
 
             raise PipelineError(f"The cauldron is busy building {running.get('appName') or running['id']}.",
                                 409, "busy", running=running)
+        if not unfinished and fix_again:
+            # The owner asked for more: up to MAX_FIX_ROUNDS more rounds, starting with a fresh check
+            # so the Conjurer is sent this moment's errors, not a stale list (req 9.7b).
+            limit = rec.get("fixRound", 0) + MAX_FIX_ROUNDS
+            pipe.store.note(rec, f"Fixing again: up to {MAX_FIX_ROUNDS} more rounds", status="running",
+                            stage="check", failure=None, reportPath=None, fixLimit=limit)
+            pipe._spawn(build_id, check(build_id))
+            return pipe.store.get(build_id)
         if not unfinished:
             # Errors remained after the last fix round: check the current files again (the user may
             # have fixed them through the chat). No new fix round, so no new Conjurer turn (req 9.7a).
