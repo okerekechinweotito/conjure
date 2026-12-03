@@ -81,11 +81,39 @@ def _declared(ctx):
     return [a for a in api if isinstance(a, str)]
 
 
+def _seg_eq(want, got):
+    return got == "*" or want == got
+
+
+def sdk_covers(entry, path):
+    """The page SDK's own match (useAppApi): '=x' exact; 'x/*' is x or below; 'x*' any prefix;
+    otherwise x or below x/. A trailing slash is NOT stripped, so '/apps/a/api/' covers nothing."""
+    n = entry.strip()
+    if not n:
+        return False
+    used = path.split("/")
+    if n.startswith("="):
+        return n[1:] != "" and len(used) == len(n[1:].split("/")) and all(map(_seg_eq, n[1:].split("/"), used))
+    if n.endswith("/*"):
+        base = n[:-2].split("/")
+    elif n.endswith("*"):
+        base = n[:-1].split("/")
+        if len(used) < len(base):
+            return False
+        return all(map(_seg_eq, base[:-1], used)) and (used[len(base) - 1] == "*" or used[len(base) - 1].startswith(base[-1]))
+    else:
+        base = n.split("/")
+    return len(used) >= len(base) and all(_seg_eq(b, u) or b == "*" for b, u in zip(base, used))
+
+
 @check("PERM-001")
 def covered(ctx):
     declared = _declared(ctx)
+    ui_base = ctx.ui_base() or ""
     for path, f in sorted(used_paths(ctx, sdk_only=True).items()):
-        if not any(_covers(d, path) for d in declared):
+        in_ui = bool(ui_base) and f.startswith(f"{ui_base}/") or f.startswith("src/")
+        match = sdk_covers if in_ui else _covers
+        if not any(match(d, path) for d in declared):
             yield "PERM-001", f, f"code calls {path} but permissions.api does not cover it"
 
 

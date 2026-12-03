@@ -244,6 +244,25 @@ def test_own_backend_path_via_sdk_must_be_declared(tmp_path):
     assert any(r == "PERM-001" and "/apps/full-app/api/notes" in msg for r, msg in found)
 
 
+def test_trailing_slash_entry_does_not_cover_sdk_calls(tmp_path):
+    # Crew refused Locket with "Declared: [/apps/locket/api/]": the SDK keeps the trailing slash.
+    base = list(MANIFEST["permissions"]["api"])
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    bad = _own_backend(tmp_path / "a", base + ["/apps/full-app/api/"], True)
+    assert any(r == "PERM-001" and "/apps/full-app/api/notes" in msg for r, msg in bad)
+    good = _own_backend(tmp_path / "b", base + ["/apps/full-app/api"], True)
+    assert not any(r == "PERM-001" and "/apps/full-app" in msg for r, msg in good)
+
+
+def test_sdk_covers_matches_the_page_sdk():
+    from validator.checks.permissions import sdk_covers
+    assert sdk_covers("/api/chat", "/api/chat") and sdk_covers("/api/chat", "/api/chat/slots")
+    assert not sdk_covers("/api/chat", "/api/chatter") and not sdk_covers("/api/chat/", "/api/chat/slots")
+    assert sdk_covers("/api/chat/*", "/api/chat") and sdk_covers("/api/ch*", "/api/chatter")
+    assert sdk_covers("=/api/models", "/api/models") and not sdk_covers("=/api/models", "/api/models/x")
+
+
 def test_own_backend_path_via_plain_fetch_needs_no_entry(tmp_path):
     found = _own_backend(tmp_path, list(MANIFEST["permissions"]["api"]), False)
     assert not any(r == "PERM-001" and "/apps/full-app" in msg for r, msg in found)
