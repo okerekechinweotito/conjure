@@ -96,6 +96,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 8. THE description box SHALL have an "Optimize prompt" button that mirrors the one in Crew's chat input: the same sparkles icon, the same Cmd+Shift+Enter shortcut, and the same "Optimizing prompt…" overlay with a Cancel button over the box while it runs.
    a. THE SYSTEM SHALL rewrite the text with Crew's own prompt optimizer (`POST /api/optimizer/optimize`) and SHALL put the result in the box. It SHALL NOT start a build.
    b. IF the user cancels, or the text changes while it runs, THEN THE SYSTEM SHALL keep the user's text and drop the result.
+   b2. IF Crew answers `changed: false` THEN THE SYSTEM SHALL keep the text and say that the optimizer kept the prompt as it is, so the button never looks like it did nothing.
    c. IF the optimizer fails THEN THE SYSTEM SHALL keep the user's text and show "Couldn't optimize the prompt. Your original text was restored."
 
 ### 4. Push back on what cannot be built

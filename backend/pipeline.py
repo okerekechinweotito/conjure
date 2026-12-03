@@ -259,7 +259,8 @@ class Pipeline:
             if isinstance(m, str):
                 out.append({"id": m, "name": m})
             elif isinstance(m, dict):
-                mid = m.get("id") or m.get("model_id") or m.get("modelId") or m.get("value")
+                # Crew's GET /api/models rows are {"model_name", "display_name", "description"}.
+                mid = m.get("model_name") or m.get("id") or m.get("model_id") or m.get("modelId") or m.get("value")
                 if mid:
                     out.append({"id": str(mid), "name": str(m.get("name") or m.get("display_name") or m.get("label") or mid)})
         return {"models": out, "default": self.settings().get("model") or ""}

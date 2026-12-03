@@ -18,12 +18,15 @@ interface Props {
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 export const OPTIMIZE_SHORTCUT = IS_MAC ? '⌘⇧Enter' : 'Ctrl+Shift+Enter'
 export const OPTIMIZE_FAILED = "Couldn't optimize the prompt. Your original text was restored."
+// Crew's optimizer answers "changed: false" when the prompt is already clear (or it gave up).
+export const OPTIMIZE_UNCHANGED = 'Crew’s optimizer kept your prompt as it is. Add more detail and try again.'
 
 // The description box, with the same Optimize prompt button, shortcut and overlay as Crew's chat input.
 export function DescriptionBox({ value, onChange, onPlan, disabled, error, children }: Props) {
   const plan = STAGES[0]
   const [optimizing, setOptimizing] = useState(false)
   const [optimizeError, setOptimizeError] = useState<string | null>(null)
+  const [optimizeNote, setOptimizeNote] = useState<string | null>(null)
   const run = useRef(0) // a cancelled or stale run is dropped when its answer arrives
   const latest = useRef(value)
   latest.current = value
@@ -36,12 +39,14 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
     if (!prompt || optimizing || disabled) return
     const mine = ++run.current
     setOptimizeError(null)
+    setOptimizeNote(null)
     setOptimizing(true)
     try {
       const r = await api.post<{ optimized: string; changed: boolean }>('/optimize', { prompt })
       // Cancelled, or the text changed while it ran: keep what the user has.
       if (mine !== run.current || latest.current.trim() !== prompt) return
       if (r.changed && r.optimized) onChange(r.optimized)
+      else setOptimizeNote(OPTIMIZE_UNCHANGED)
     } catch (e) {
       // The backend's message starts with the same sentence and adds the reason.
       if (mine === run.current) setOptimizeError(e instanceof ApiError && e.message.startsWith(OPTIMIZE_FAILED) ? e.message : OPTIMIZE_FAILED)
@@ -116,6 +121,11 @@ export function DescriptionBox({ value, onChange, onPlan, disabled, error, child
         )}
       </div>
       {children}
+      {optimizeNote && !error && !optimizeError && (
+        <p role="status" className="cj-note cj-small">
+          {optimizeNote}
+        </p>
+      )}
       {(error || optimizeError) && (
         <p role="alert" className="cj-error">
           {error ?? optimizeError}

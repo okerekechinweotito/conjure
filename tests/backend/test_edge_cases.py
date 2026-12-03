@@ -171,6 +171,18 @@ async def test_optimize_names_the_missing_permission(make_client, tmp_path):
     assert r.status == 502 and "Approve new permissions" in body["error"]
 
 
+async def test_models_reads_crew_model_name_rows(make_client, tmp_path):
+    c, gw, *_ = await setup(make_client, tmp_path, {"Divine": write_plan()})
+
+    async def crew_rows():
+        return [{"model_name": "auto", "display_name": "Auto", "description": ""},
+                {"model_name": "claude-opus-5.5", "display_name": "Claude Opus 5.5", "description": "1M"}]
+
+    gw.list_models = crew_rows
+    body = await (await c.get("/api/models")).json()
+    assert body["models"] == [{"id": "auto", "name": "Auto"}, {"id": "claude-opus-5.5", "name": "Claude Opus 5.5"}]
+
+
 async def test_models_names_the_missing_permission(make_client, tmp_path):
     from backend.gateway import GatewayError
 
