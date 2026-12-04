@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Sticky Board">
+  <rect width="1200" height="675" fill="#111827"/>
+  <svg x="80" y="237" width="200" height="200" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#B7793A"/><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.55"/><rect x="5" y="5" width="7.5" height="7.5" rx="0.8" fill="#FFF3A3"/><rect x="11.5" y="6.5" width="7.5" height="7.5" rx="0.8" fill="#FFD6E7"/><path d="M6.5 11.5 H14 L16 13.5 V19 H6.5 Z" fill="#CFE8FF"/><path d="M14 11.5 V13.5 H16 Z" fill="#8DBFEA"/><line x1="8" y1="14.5" x2="13.5" y2="14.5" stroke="#1F1F1F" stroke-width="0.9" stroke-linecap="round"/><line x1="8" y1="16.8" x2="12" y2="16.8" stroke="#1F1F1F" stroke-width="0.9" stroke-linecap="round"/></svg>
+  <text x="330" y="320" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="700" fill="#F9FAFB">Sticky Board</text>
+  <text x="330" y="390" font-family="Inter, Arial, sans-serif" font-size="32" fill="#D1D5DB">Click, type, pick a color. Saves as you go.</text>
+</svg>

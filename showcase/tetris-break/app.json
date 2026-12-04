@@ -1,0 +1,48 @@
+{
+  "author": "okerekechinweotito",
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "healthCheck": "/health",
+    "port": "auto"
+  },
+  "dependencies": {
+    "commands": [
+      "python3"
+    ]
+  },
+  "description": "Keyboard Tetris with a clear how-to-play guide, sound effects and music, levels, a pause button, saved high scores and a game that resumes where you stopped.",
+  "displayName": "Tetris Break",
+  "heroImage": "assets/hero-light.svg",
+  "heroImageDark": "assets/hero-dark.svg",
+  "highlights": [
+    "How to play guide: every key explained on its own row",
+    "Sound effects and music, on by default, made in the page",
+    "Pause button and Paused overlay",
+    "Levels that speed up as you clear lines",
+    "Top 10 high scores saved between sessions",
+    "Leave and come back: the game resumes where you stopped"
+  ],
+  "iconPath": "assets/icon.png",
+  "minKiroCrewVersion": "0.12.0",
+  "name": "tetris-break",
+  "permissions": {
+    "network": false,
+    "storage": true
+  },
+  "tags": [
+    "game",
+    "tetris",
+    "break"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "icon": "Gamepad2",
+        "label": "Tetris Break",
+        "route": "/apps/tetris-break"
+      }
+    ]
+  },
+  "version": "0.7.0"
+}

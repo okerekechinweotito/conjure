@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Tetris Break">
+  <!-- conjure:hero-template: Conjure redraws this file from assets/icon.svg on every check. Draw your own hero to keep it. -->
+  <rect width="1200" height="675" fill="#F3F4F6"/>
+  <svg x="80" y="237" width="200" height="200" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#2F5DA8"/><rect x="7.5" y="3.5" width="3" height="3" fill="#FFD84D"/><rect x="10.5" y="3.5" width="3" height="3" fill="#FFD84D"/><rect x="13.5" y="3.5" width="3" height="3" fill="#FFD84D"/><rect x="10.5" y="6.5" width="3" height="3" fill="#FFD84D"/><rect x="4" y="14.5" width="3.5" height="3.5" fill="#FFFFFF"/><rect x="7.5" y="14.5" width="3.5" height="3.5" fill="#FF7A59"/><rect x="11" y="14.5" width="3.5" height="3.5" fill="#FFFFFF"/><rect x="14.5" y="14.5" width="3.5" height="3.5" fill="#FF7A59"/><rect x="4" y="18" width="3.5" height="3" fill="#FF7A59"/><rect x="7.5" y="18" width="3.5" height="3" fill="#FFFFFF"/><rect x="11" y="18" width="3.5" height="3" fill="#FF7A59"/><rect x="14.5" y="18" width="3.5" height="3" fill="#FFFFFF"/><rect x="18" y="14.5" width="2.5" height="6.5" fill="#FFFFFF"/></svg>
+  <text x="330" y="320" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="700" fill="#111827">Tetris Break</text>
+  <text x="330" y="390" font-family="Inter, Arial, sans-serif" font-size="32" fill="#374151">Keyboard Tetris with a clear how-to-play guide, sound…</text>
+</svg>
