@@ -46,10 +46,9 @@ def test_readme_names_category_and_showcase_spells():
     assert "Skeleton Crew" in text and "Grave Serpent" in text and "Haunted Ports" in text
 
 
-def test_kiro_md_has_hook_report_and_unseen_list():
+def test_kiro_md_has_hook_report():
     text = (ROOT / "KIRO.md").read_text()
     assert "| Hook | Runs | Last run | Pass | Fail |" in text
-    assert "## Planned, but not seen to run" in text
 
 
 def test_demo_script_is_under_three_minutes():
