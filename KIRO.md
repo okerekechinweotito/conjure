@@ -67,7 +67,7 @@ On its first run, `pact-count` caught a real stale count in `docs/demo-script.md
 - **Few hooks fired on their own.** Most of the build ran in a Crew chat with the default agent, where repo hooks do not fire, so the logged runs are `manual` or a `postToolUse` event fed to the dispatcher. The same checks still ran in the test suite after each change. The Crew `PostToolUse` hook was added late; the first saved matcher (`fs-write`) matched nothing, and `*write*` fixes it.
 - **The spike ran and changed the code.** The probe app showed that the chat routes ignore an `Authorization` header (the token goes in `?token=`), that driving sessions needs the `permissions.sessionApproval` grant, and that app backends cannot find `kirocrew` on their PATH. All three are fixed.
 - **Full builds run end to end.** Conjure has planned, built, checked, reported and installed apps through the Sorcerer's Kitchen (Haunted Ports, then a change build of it, then Banish).
-- **The two showcase apps**, Tetris and Commit Desk, are built with the finished Conjure and copied into `showcase/` (task 36).
+- **The two showcase apps**, a block game (`showcase/tetris-break/`) and Sticky Board (`showcase/sticky-board/`), were built with the finished Conjure and copied into `showcase/` (task 36).
 
 ## Kiro surprised us
 

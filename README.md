@@ -8,6 +8,17 @@ Crew apps come in many shapes, and each one appears in a different place. Dashbo
 
 Every app you build is yours to keep. Copy its full source to any folder on your computer, picked from a normal folder window, then edit it, push it to git or publish it.
 
+## Skeleton Crew: one foundation, two apps
+
+The skeleton is Conjure's foundation: the official `kirocrew app init` scaffold, the files in `templates/`, the Pact (61 rules from the Crew docs) and the Conjurer's skills. Every app starts from it and must pass it. Both showcase apps grew from that same foundation, from a typed prompt each:
+
+| Folder | App | What it is |
+|---|---|---|
+| `showcase/tetris-break/` | Block game | A keyboard falling-block game on its own sidebar page, with levels, a pause button, sound, saved high scores and resume |
+| `showcase/sticky-board/` | Sticky Board | A board of colored sticky notes on its own sidebar page: add, edit, move and resize notes, and everything saves on its own |
+
+Each folder is a complete Crew app with its built UI (`ui/dist/`), its Python backend, a README and the build report Conjure wrote (`CONJURE_REPORT.md`). To try one, open **Apps → Discover → Sources** (the gear), choose **Install from a local directory**, enter the folder path, then enable the app in **Apps → Library** and accept the trust dialog.
+
 ## Why use Conjure
 
 Any AI can write an `app.json`. Most get Crew's rules wrong in quiet ways: a path outside the app, a missing bundle, a backend that skips the proxy check, an agent told to call an API it has no tool for. Conjure is built so that cannot ship. Three things do the work:

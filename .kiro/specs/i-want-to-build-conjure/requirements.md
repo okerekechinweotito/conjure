@@ -383,7 +383,7 @@ The Skeleton Crew category asks for one lean code template shown through two dis
 
 **Acceptance criteria:**
 
-1. THE two showcase apps SHALL use different parts: a Tetris game on its own dashboard page (UI only, no backend), and Commit Desk, a source control panel in the chat side panel (side-panel tab and a Python backend running git). The Spellbook spells (requirement 16) are starter ideas, not the showcase.
+1. THE two showcase apps SHALL do very different jobs from the same foundation: `tetris-break`, a keyboard block game, and `sticky-board` (Sticky Board), a sticky note board. Each is a dashboard page with a Python backend that saves its data. The Spellbook spells (requirement 16) are starter ideas, not the showcase.
 1a. THE repo SHALL hold the full source of each showcase app in its own folder, `showcase/<app-name>/`, copied from Conjure with Copy source, as the Skeleton Crew rules ask for 2 separate folders.
 2. THIS spec SHALL NOT hand-write the showcase apps; they are generated with the finished Conjure.
 3. THE repo SHALL be a public GitHub repository with an MIT `LICENSE` file at its root.

@@ -1,0 +1,58 @@
+{
+  "author": "okerekechinweotito",
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "healthCheck": "/health",
+    "port": "auto",
+    "type": "python"
+  },
+  "dependencies": {
+    "commands": [
+      "python3"
+    ]
+  },
+  "description": "Simple sticky notes on a board that opens with empty notes ready to fill: each new note gets a random color and an empty spot, and you drag a note from anywhere on it.",
+  "displayName": "Sticky Board",
+  "heroImage": "assets/hero-light.svg",
+  "heroImageDark": "assets/hero-dark.svg",
+  "highlights": [
+    "Opens with empty notes ready to fill",
+    "Click a note and start typing",
+    "Saves as you type",
+    "Each new note gets a random color",
+    "New notes land in an empty spot",
+    "Drag a note from anywhere on it",
+    "Undo after delete"
+  ],
+  "iconPath": "assets/icon.png",
+  "minKiroCrewVersion": "0.12.0",
+  "name": "sticky-board",
+  "permissions": {
+    "network": false,
+    "storage": true
+  },
+  "platform": {
+    "os": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  "tags": [
+    "notes",
+    "sticky-notes",
+    "board",
+    "writing"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "icon": "StickyNote",
+        "label": "Sticky Board",
+        "route": "/apps/sticky-board"
+      }
+    ]
+  },
+  "version": "0.6.0"
+}
