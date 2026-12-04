@@ -245,7 +245,7 @@ def test_own_backend_path_via_sdk_must_be_declared(tmp_path):
 
 
 def test_trailing_slash_entry_does_not_cover_sdk_calls(tmp_path):
-    # Crew refused Locket with "Declared: [/apps/locket/api/]": the SDK keeps the trailing slash.
+    # Crew refused an app with "Declared: [/apps/<name>/api/]": the SDK keeps the trailing slash.
     base = list(MANIFEST["permissions"]["api"])
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()

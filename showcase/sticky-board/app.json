@@ -26,7 +26,7 @@
   ],
   "iconPath": "assets/icon.png",
   "minKiroCrewVersion": "0.12.0",
-  "name": "locket",
+  "name": "sticky-board",
   "permissions": {
     "network": false,
     "storage": true
@@ -50,7 +50,7 @@
       {
         "icon": "StickyNote",
         "label": "Sticky Board",
-        "route": "/apps/locket"
+        "route": "/apps/sticky-board"
       }
     ]
   },

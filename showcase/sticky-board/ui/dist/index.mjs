@@ -381,7 +381,7 @@ function be(s) {
 }
 const Se = "#3A834A", Ke = `
 .sb-add:focus-visible { outline: 2px solid ${Se}; outline-offset: 2px; }
-`, Ce = "/apps/locket/api/notes", Ge = 4, qe = 1e3, Je = 1e4, Ve = 600, Qe = 6e3;
+`, Ce = "/apps/sticky-board/api/notes", Ge = 4, qe = 1e3, Je = 1e4, Ve = 600, Qe = 6e3;
 class Ze extends Error {
   constructor(r, o) {
     const u = o;

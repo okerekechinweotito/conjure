@@ -11,7 +11,7 @@ Record in the Crew dashboard, dark theme, with Conjure installed and enabled. Ea
 | 5 | Brew | 8 | Sped up. The stages light up and the chat pane streams the work. |
 | 6 | Taste and Exorcise | 16 | The findings list: 61 rules from the Crew docs, plus the UI build and backend start. One finding goes back, gets fixed, and every check runs again. |
 | 7 | Omen and Summon | 10 | The report with every rule ticked. Press Summon, trust the app, and play Tetris for a few seconds. It has its own icon. |
-| 8 | Second app | 16 | New app. Type the Commit Desk prompt, approve, build sped up. Stage a file and commit it from the chat side panel. |
+| 8 | Second app | 16 | New app. Type the Sticky Board prompt, approve, build sped up. Add a note, change its color, move and resize it. |
 | 9 | The Crypt | 9 | Both apps, each with its own icon. Change this app, then Copy source. |
 | 10 | Built with Kiro | 10 | `.kiro/specs`, `.kiro/steering`, `.kiro/hooks`. Save README with a wrong rule count; the pact-count hook flags it. |
 

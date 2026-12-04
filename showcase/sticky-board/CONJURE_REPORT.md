@@ -1,19 +1,19 @@
 # The Omen: Sticky Board build report
 
-- **App:** `locket` version 0.6.0
+- **App:** `sticky-board` version 0.6.0
 - **Result:** passed
 - **Build:** `b-20261204022150-c653`, fix rounds used: 0 of 3
 
 ## Install
 
-Crew lets only you, the owner, install apps. In the dashboard: **Apps → Discover → Sources** (gear) → **Install from a local directory** → `/path/to/conjure/showcase/locket`, then enable it in **Apps → Library** and accept the trust dialog.
+Crew lets only you, the owner, install apps. In the dashboard: **Apps → Discover → Sources** (gear) → **Install from a local directory** → `/path/to/conjure/showcase/sticky-board`, then enable it in **Apps → Library** and accept the trust dialog.
 
 Or, in a terminal on the Crew host:
 
 ```bash
-kirocrew app install /path/to/conjure/showcase/locket
-kirocrew app enable locket
-kirocrew app dev locket   # optional: live reload
+kirocrew app install /path/to/conjure/showcase/sticky-board
+kirocrew app enable sticky-board
+kirocrew app dev sticky-board   # optional: live reload
 ```
 
 ## Publish to the App Store
@@ -23,8 +23,8 @@ Push the app to its own git repo, then add this entry to `src/kiro_crew/apps/app
 ```json
 [
   {
-    "name": "locket",
-    "gitUrl": "https://github.com/<you>/locket",
+    "name": "sticky-board",
+    "gitUrl": "https://github.com/<you>/sticky-board",
     "branch": "main"
   }
 ]
@@ -49,7 +49,7 @@ Checklist before you publish. Ticked items were proved by the Pact:
 
 | Part | Plan label | Check level | What it does |
 |---|---|---|---|
-| Dashboard page | build | ✅ fully checked | Change the Sticky Board page to match the user's reference picture. When the board loads with no notes, it fills itself with 8 empty starter notes: loose, scattered and partly overlapping, in fixed colors and sizes. Board coordinates (x, y, w, h), created in this order so later ones sit on top: 1 yellow (123, 92, 360, 320); 2 lavender (265, 584, 360, 320); 3 purple, tall (3, 252, 396, 582); 4 purple (614, 29, 360, 320); 5 light blue (566, 433, 360, 320); 6 orange (750, 538, 360, 320); 7 orange (1049, 97, 360, 320); 8 light green, tall (1104, 402, 373, 435). Each starter note is a normal note with empty title and text, saved at once through the existing PUT /apps/locket/api/notes/<id> call, so it can be typed in, moved, resized, recolored or deleted. The layout lives as one STARTER_NOTES list in notes.ts. Starter notes are made only on a load that returns zero notes and only after the load succeeds, so a read error never adds them, and at most once per page visit. Deleting every note during a visit shows the existing empty-board message and Add Note button; the starter notes return the next time the page opens on an empty board. The next Add Note color avoids the last starter color (light green). On a board narrower than the layout, the board scrolls as it does today. The green Add Note button and the Saving.../Saved line work as before. These source edits are already in the app source dir (version 0.5.0); Brew checks them and Conjure rebuilds ui/dist. |
+| Dashboard page | build | ✅ fully checked | Change the Sticky Board page to match the user's reference picture. When the board loads with no notes, it fills itself with 8 empty starter notes: loose, scattered and partly overlapping, in fixed colors and sizes. Board coordinates (x, y, w, h), created in this order so later ones sit on top: 1 yellow (123, 92, 360, 320); 2 lavender (265, 584, 360, 320); 3 purple, tall (3, 252, 396, 582); 4 purple (614, 29, 360, 320); 5 light blue (566, 433, 360, 320); 6 orange (750, 538, 360, 320); 7 orange (1049, 97, 360, 320); 8 light green, tall (1104, 402, 373, 435). Each starter note is a normal note with empty title and text, saved at once through the existing PUT /apps/sticky-board/api/notes/<id> call, so it can be typed in, moved, resized, recolored or deleted. The layout lives as one STARTER_NOTES list in notes.ts. Starter notes are made only on a load that returns zero notes and only after the load succeeds, so a read error never adds them, and at most once per page visit. Deleting every note during a visit shows the existing empty-board message and Add Note button; the starter notes return the next time the page opens on an empty board. The next Add Note color avoids the last starter color (light green). On a board narrower than the layout, the board scrolls as it does today. The green Add Note button and the Saving.../Saved line work as before. These source edits are already in the app source dir (version 0.5.0); Brew checks them and Conjure rebuilds ui/dist. |
 | Backend | build | ✅ fully checked | No change. The existing Python backend already saves any valid note with PUT /api/notes/<id>; all starter sizes and positions fit its limits (w 180 to 1600, h 140 to 1600, x and y 0 to 20000). |
 
 ## What you need to do

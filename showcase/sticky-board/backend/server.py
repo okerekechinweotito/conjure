@@ -1,11 +1,10 @@
 """Sticky Board backend: a Kiro Crew app backend (standard library only).
 
 Crew starts this process with PORT, KIROCREW_APP_NAME and KIROCREW_PROXY_SECRET set,
-and forwards /apps/locket/api/<path> here as /api/<path>. Every request except
+and forwards /apps/sticky-board/api/<path> here as /api/<path>. Every request except
 /health must carry a valid X-KiroCrew-Proxy signature from the gateway.
 
-Notes are saved as plain JSON in notes.json in the app data folder. The old
-encrypted vault.json from Locket 0.1.x is never read, changed or removed.
+Notes are saved as plain JSON in notes.json in the app data folder.
 """
 
 import hashlib
@@ -19,7 +18,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("PORT", "9100"))
-APP_NAME = os.environ.get("KIROCREW_APP_NAME", "locket")
+APP_NAME = os.environ.get("KIROCREW_APP_NAME", "sticky-board")
 SECRET = os.environ.get("KIROCREW_PROXY_SECRET", "")
 MAX_SKEW_S = 60
 

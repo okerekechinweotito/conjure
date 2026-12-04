@@ -245,7 +245,7 @@ Each task below changed `requirements.md` first, then `design.md` section 17, th
   - _Requirements: 14.7, 14.7a, 14.8, 15.1_
 
 - [ ] 36. Skeleton Crew submission
-  - [x] 36.1 Build `tetris-break` and `locket` (Sticky Board) with Conjure; copy each into `showcase/<app-name>/`, without `.git` or `node_modules`, with install paths pointing at the repo folder.
+  - [x] 36.1 Build `tetris-break` and `sticky-board` (Sticky Board) with Conjure; copy each into `showcase/<app-name>/`, without `.git` or `node_modules`, with install paths pointing at the repo folder.
   - [x] 36.2 Make the GitHub repo public after a secret scan of the history.
   - [ ] 36.3 Record the demo video from `docs/demo-script.md`.
   - Verify: `ls showcase`, `gh repo view okerekechinweotito/conjure --json visibility`.

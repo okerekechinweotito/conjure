@@ -15,22 +15,20 @@ Simple sticky notes on a board that opens with empty notes ready to fill: each n
 
 Notes are saved as plain text in `notes.json` in the app data folder. Any agent or program that can read files can read them.
 
-Upgrading from Locket 0.1.x: the old encrypted notes are not shown on the new board, because reading them needs the passphrase that this version removes. The old `vault.json` stays in the app data folder untouched.
-
 ## Install
 
 1. Open the Kiro Crew dashboard and go to **Apps → Discover → Sources** (the gear icon).
-2. Choose **Install from a local directory** and enter `/path/to/conjure/showcase/locket`.
+2. Choose **Install from a local directory** and enter `/path/to/conjure/showcase/sticky-board`.
 3. Open **Apps → Library**, enable **Sticky Board**, and accept the trust dialog.
 
 From a terminal on the Crew host you can also run:
 
 ```bash
-kirocrew app install /path/to/conjure/showcase/locket
-kirocrew app enable locket
+kirocrew app install /path/to/conjure/showcase/sticky-board
+kirocrew app enable sticky-board
 ```
 
-The app id stays `locket`; only the shown name is Sticky Board. It needs `python3` on the Crew host.
+It needs `python3` on the Crew host.
 
 ## Use
 
@@ -52,7 +50,7 @@ If the page does not open:
 
 ## Permissions
 
-- No `permissions.api`: the page calls only its own backend at `/apps/locket/api/notes`, with a plain same-origin `fetch`. Crew signs and forwards those calls, and the page calls no Crew `/api/` route, so no entry is needed.
+- No `permissions.api`: the page calls only its own backend at `/apps/sticky-board/api/notes`, with a plain same-origin `fetch`. Crew signs and forwards those calls, and the page calls no Crew `/api/` route, so no entry is needed.
 - `permissions.storage: true`: the backend saves notes in `notes.json` in the app data folder. Advisory.
 - `permissions.network: false`: Sticky Board never talks to anything outside this machine. Advisory.
 

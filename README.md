@@ -15,7 +15,7 @@ The skeleton is Conjure's foundation: the official `kirocrew app init` scaffold,
 | Folder | App | What it is |
 |---|---|---|
 | `showcase/tetris-break/` | Block game | A keyboard falling-block game on its own sidebar page, with levels, a pause button, sound, saved high scores and resume |
-| `showcase/locket/` | Sticky Board | A board of colored sticky notes on its own sidebar page: add, edit, move and resize notes, and everything saves on its own |
+| `showcase/sticky-board/` | Sticky Board | A board of colored sticky notes on its own sidebar page: add, edit, move and resize notes, and everything saves on its own |
 
 Each folder is a complete Crew app with its built UI (`ui/dist/`), its Python backend, a README and the build report Conjure wrote (`CONJURE_REPORT.md`). To try one, open **Apps → Discover → Sources** (the gear), choose **Install from a local directory**, enter the folder path, then enable the app in **Apps → Library** and accept the trust dialog.
 

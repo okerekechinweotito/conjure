@@ -14,14 +14,14 @@ const ADD_SHEET = `
 .sb-add:focus-visible { outline: 2px solid ${ADD_GREEN}; outline-offset: 2px; }
 `
 
-const NOTES_PATH = '/apps/locket/api/notes'
+const NOTES_PATH = '/apps/sticky-board/api/notes'
 const LOAD_TRIES = 4
 const LOAD_RETRY_MS = 1000
 const LOAD_TIMEOUT_MS = 10_000
 const SAVE_DELAY_MS = 600
 const UNDO_MS = 6000
 
-// Calls to the app's own backend. The gateway forwards /apps/locket/api/<path> to the backend
+// Calls to the app's own backend. The gateway forwards /apps/sticky-board/api/<path> to the backend
 // as /api/<path> and signs each request, so the page needs no token and no permissions.api entry.
 class ApiError extends Error {
   status: number
