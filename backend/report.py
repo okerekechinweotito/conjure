@@ -217,6 +217,8 @@ def wire(pipe):
             note += "; committed" if ok else f"; git commit failed: {out[-200:]}"
             rec = pipe.store.get(build_id)
             rec["version"] = manifest.get("version", "0.1.0")
+        if isinstance(manifest.get("displayName"), str) and manifest["displayName"].strip():
+            rec["displayName"] = manifest["displayName"].strip()[:80]  # what the past builds list shows
         pipe.store.note(rec, note, reportPath=str(target / "CONJURE_REPORT.md"))
 
     pipe.on_report = report

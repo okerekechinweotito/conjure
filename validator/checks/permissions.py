@@ -26,29 +26,44 @@ def _covers(prefix, path):
     return all(u == "*" or u == p for p, u in zip(pre, used))
 
 
-def _normalise(lit):
-    """Return the gateway path in a literal, or None for the app's own backend or other hosts.
+def _placeholders(path):
+    return re.sub(r"\$?\{[^}]*\}", "*", path.split("?")[0]).rstrip("/")
 
-    Placeholders such as {name} or ${id} become '*' segments.
+
+def _normalise(lit, app_name=""):
+    """Return the gateway path in a literal, or None for other hosts.
+
+    The app's own backend (``/apps/<name>/api/...``) is returned whole: the SDK's useAppApi checks
+    those paths against permissions.api too. Placeholders such as {name} or ${id} become '*'.
     """
     idx = lit.find("/api/")
     head = lit[:idx]
     if "/apps/" in head:
-        return None  # the app's own backend through the proxy
+        own = f"/apps/{app_name}" if app_name else None
+        if own and head.endswith(own) and (head == own or ORIGIN_HEAD.match(head[: -len(own)])):
+            return _placeholders(lit[len(head) - len(own):]) or None
+        return None  # another app's backend: not this app's to call
     if head and not ORIGIN_HEAD.match(head):
         return None  # another host, such as the app under test on 127.0.0.1:<port>
-    path = lit[idx:].split("?")[0]
-    path = re.sub(r"\$?\{[^}]*\}", "*", path).rstrip("/")
-    return path or None
+    return _placeholders(lit[idx:]) or None
 
 
-def used_paths(ctx):
+def _own(path, app_name):
+    return bool(app_name) and path.startswith(f"/apps/{app_name}/api")
+
+
+def used_paths(ctx, sdk_only=False):
+    """Paths the code calls. With sdk_only, the app's own backend paths count only in files that use
+    useAppApi: a plain fetch to the app's own backend needs no permissions.api entry."""
     found = {}
+    name = ctx.get("name") if isinstance(ctx.get("name"), str) else ""
     ui = [f for f in ctx.text_files(UI_SUFFIXES, under=f"{ctx.ui_base()}/src" if ctx.ui_base() else "src")]
     for f in ui:
-        for m in LITERAL.finditer(ctx.read(f) or ""):
-            p = _normalise(m.group(1))
-            if p:
+        text = ctx.read(f) or ""
+        via_sdk = "useAppApi" in text
+        for m in LITERAL.finditer(text):
+            p = _normalise(m.group(1), name)
+            if p and not (sdk_only and _own(p, name) and not via_sdk):
                 found.setdefault(p, f)
     for f in backend_sources(ctx):
         for line in (ctx.read(f) or "").splitlines():
@@ -66,11 +81,39 @@ def _declared(ctx):
     return [a for a in api if isinstance(a, str)]
 
 
+def _seg_eq(want, got):
+    return got == "*" or want == got
+
+
+def sdk_covers(entry, path):
+    """The page SDK's own match (useAppApi): '=x' exact; 'x/*' is x or below; 'x*' any prefix;
+    otherwise x or below x/. A trailing slash is NOT stripped, so '/apps/a/api/' covers nothing."""
+    n = entry.strip()
+    if not n:
+        return False
+    used = path.split("/")
+    if n.startswith("="):
+        return n[1:] != "" and len(used) == len(n[1:].split("/")) and all(map(_seg_eq, n[1:].split("/"), used))
+    if n.endswith("/*"):
+        base = n[:-2].split("/")
+    elif n.endswith("*"):
+        base = n[:-1].split("/")
+        if len(used) < len(base):
+            return False
+        return all(map(_seg_eq, base[:-1], used)) and (used[len(base) - 1] == "*" or used[len(base) - 1].startswith(base[-1]))
+    else:
+        base = n.split("/")
+    return len(used) >= len(base) and all(_seg_eq(b, u) or b == "*" for b, u in zip(base, used))
+
+
 @check("PERM-001")
 def covered(ctx):
     declared = _declared(ctx)
-    for path, f in sorted(used_paths(ctx).items()):
-        if not any(_covers(d, path) for d in declared):
+    ui_base = ctx.ui_base() or ""
+    for path, f in sorted(used_paths(ctx, sdk_only=True).items()):
+        in_ui = bool(ui_base) and f.startswith(f"{ui_base}/") or f.startswith("src/")
+        match = sdk_covers if in_ui else _covers
+        if not any(match(d, path) for d in declared):
             yield "PERM-001", f, f"code calls {path} but permissions.api does not cover it"
 
 

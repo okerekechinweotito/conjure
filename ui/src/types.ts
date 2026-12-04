@@ -5,6 +5,8 @@ export type BuildStatus = 'running' | 'waiting_user' | 'passed' | 'failed' | 'ca
 export interface BuildEntry {
   id: string
   appName: string | null
+  // The name people see (app.json displayName); appName is the id that stays fixed
+  displayName?: string | null
   kind: 'new' | 'change'
   status: BuildStatus
   stage: StageId

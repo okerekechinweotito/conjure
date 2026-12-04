@@ -23,11 +23,16 @@ SECRET_PATTERNS = [
 # Markers are matched in capitals only ("todo" as a word, such as a stage state, is fine).
 PLACEHOLDERS = re.compile(r"\b(TODO|FIXME)\b|(?i:lorem ipsum|sample-agent|sample-skill)")
 SKIP_PREFIXES = ("tests/", "docs/crew/", ".kiro/specs/")
+REPORT_FILE = "CONJURE_REPORT.md"  # written by Conjure's report stage, not by the app author
 
 
 def _scannable(ctx, rule):
     for rel in ctx.text_files():
         if rel.startswith(SKIP_PREFIXES) or rel.endswith("hook-runs.jsonl"):
+            continue
+        # Conjure's own build report quotes earlier findings ("placeholder 'sample-agent'"), so a
+        # failed round's report must not fail the next round's placeholder check.
+        if rule == "SEC-002" and rel == REPORT_FILE:
             continue
         text = ctx.read(rel)
         if text is None or f"inquisitor-ignore: {rule}" in text:

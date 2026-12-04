@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleOff, Copy, ExternalLink, FolderOpen, Pencil, Trash2, X } from 'lucide-react'
+import { CircleOff, Copy, ExternalLink, FolderOpen, Pencil, Trash2, Type, X } from 'lucide-react'
 import { useNavigate } from '@kirocrew/app-sdk'
 import { ApiError, api } from './api'
 import { NAMES } from './names'
@@ -63,7 +63,12 @@ export function collapseByApp(builds: BuildEntry[]): Array<BuildEntry & { ids: s
   return out
 }
 
-type Panel = { kind: 'change' | 'copy' | 'uninstall' | 'delete'; build: BuildEntry } | null
+type Panel = { kind: 'change' | 'rename' | 'copy' | 'uninstall' | 'delete'; build: BuildEntry } | null
+
+// The name a card shows: the display name, or the id for builds that have none yet.
+export function shownName(b: BuildEntry): string {
+  return (b.displayName || '').trim() || b.appName || b.id
+}
 
 export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) {
   const [panel, setPanel] = useState<Panel>(null)
@@ -82,6 +87,9 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
     try {
       if (panel.kind === 'change') {
         const r = await api.post<{ build: BuildEntry }>(`/builds/${panel.build.id}/change`, { description: text })
+        onOpen(r.build.id)
+      } else if (panel.kind === 'rename') {
+        const r = await api.post<{ build: BuildEntry }>(`/builds/${panel.build.id}/rename`, { displayName: text })
         onOpen(r.build.id)
       } else if (panel.kind === 'copy') {
         const r = await api.post<{ copiedTo: string }>(`/builds/${panel.build.id}/copy`, { target: exact ?? copyTarget(text, panel.build) })
@@ -183,7 +191,8 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
           {collapseByApp(builds).map((b) => (
             <li key={b.id} className="cj-card" data-selected={!!selected && b.ids.includes(selected)}>
               <button className="cj-build" aria-current={selected && b.ids.includes(selected) ? 'true' : undefined} onClick={() => onOpen(b.id)}>
-                <strong>{b.appName ?? b.id}</strong>
+                <strong>{shownName(b)}</strong>
+                {b.appName && shownName(b) !== b.appName && <span className="cj-muted cj-small">{b.appName}</span>}
                 <span className="cj-muted cj-small">
                   {b.awaiting === 'uninstall' ? (
                     <span className="cj-row cj-tight-row"><Spinner size={12} /> Waiting for Uninstall</span>
@@ -195,6 +204,9 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
                   <>
                     <button className="cj-icon" aria-label="Change this app" data-tip="Change this app" onClick={() => { setPanel({ kind: 'change', build: b }); setText('') }}>
                       <Pencil size={14} aria-hidden="true" />
+                    </button>
+                    <button className="cj-icon" aria-label="Rename" data-tip="Rename this app" onClick={() => { setPanel({ kind: 'rename', build: b }); setText(shownName(b)) }}>
+                      <Type size={14} aria-hidden="true" />
                     </button>
                     <button className="cj-icon" aria-label="Copy source" data-tip="Copy the source to a folder" onClick={() => { setPanel({ kind: 'copy', build: b }); setText('') }}>
                       <Copy size={14} aria-hidden="true" />
@@ -230,7 +242,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Delete build">
           <h3 className="cj-dialog-title">
             Delete build
-            <span className="cj-dialog-app">{panel.build.appName ?? panel.build.id}</span>
+            <span className="cj-dialog-app">{shownName(panel.build)}</span>
           </h3>
           <dl className="cj-facts">
             <dt>Status</dt>
@@ -253,7 +265,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Copy source">
           <h3 className="cj-dialog-title">
             Copy source
-            <span className="cj-dialog-app">{panel.build.appName}</span>
+            <span className="cj-dialog-app">{shownName(panel.build)}</span>
           </h3>
           <p className="cj-note">Pick a folder. The app gets its own folder inside it.</p>
           <div className="cj-folders">
@@ -296,7 +308,7 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
         <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Change this app">
           <h3 className="cj-dialog-title">
             Change this app
-            <span className="cj-dialog-app">{panel.build.appName}</span>
+            <span className="cj-dialog-app">{shownName(panel.build)}</span>
           </h3>
           <p className="cj-note">Say what should change. You see a new plan before anything is written.</p>
           <input type="text" aria-label="Describe the change" placeholder="What should change?" value={text} onChange={(e) => setText(e.target.value)} />
@@ -304,6 +316,34 @@ export function PastBuilds({ builds, onOpen, refresh, selected = null }: Props) 
             <button className="cj-primary cj-small cj-with-icon" disabled={!text.trim() || working} aria-busy={working} onClick={() => submit()}>
               {working && <Spinner />}
               Plan the change
+            </button>
+            <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+      {panel?.kind === 'rename' && (
+        <div ref={dialog} className="cj-stack cj-dialog" role="dialog" aria-modal="true" aria-label="Rename this app">
+          <h3 className="cj-dialog-title">
+            Rename this app
+            <span className="cj-dialog-app">{shownName(panel.build)}</span>
+          </h3>
+          <input type="text" aria-label="New name" placeholder="New name" maxLength={60} value={text} onChange={(e) => setText(e.target.value)} />
+          <dl className="cj-facts">
+            <dt>Changes</dt>
+            <dd>Name in the sidebar, page title and README</dd>
+            <dt>App id</dt>
+            <dd>
+              <code>{panel.build.appName}</code> stays, so data and install are kept
+            </dd>
+            <dt>Next</dt>
+            <dd>You approve a plan, then Sync in Apps → Library</dd>
+          </dl>
+          <div className="cj-actions">
+            <button className="cj-primary cj-small cj-with-icon" disabled={!text.trim() || text.trim() === shownName(panel.build) || working} aria-busy={working} onClick={() => submit()}>
+              {working && <Spinner />}
+              Plan the rename
             </button>
             <button className="cj-secondary cj-small" onClick={() => setPanel(null)}>
               Close

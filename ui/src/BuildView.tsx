@@ -100,7 +100,7 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
     <div className="cj-main cj-stack" aria-label="Current build">
       <div className="cj-panel cj-stack cj-fixed">
         <div className="cj-row" style={{ justifyContent: 'space-between' }}>
-          <strong>{b.appName ?? 'New app'}</strong>
+          <strong>{b.displayName || b.plan?.displayName || b.appName || 'New app'}</strong>
           <div className="cj-row">
             {(b.status === 'running' || b.status === 'waiting_user') && (
               <button className="cj-secondary cj-cancel cj-with-icon" disabled={busy} aria-busy={busyKey === 'cancel'} onClick={() => act(`/builds/${b.id}/cancel`, {}, 'cancel')}>
@@ -108,10 +108,16 @@ export function BuildView({ buildId, onChanged, pollMs = POLL_MS }: Props) {
                 Cancel build
               </button>
             )}
-            {b.status === 'failed' && (b.failure ?? '').includes('did not finish') && (
+            {b.status === 'failed' && (b.failure ?? '').includes('error(s) remain') && (
+              <button className="cj-primary cj-with-icon" disabled={busy} aria-busy={busyKey === 'fix'} title="The Conjurer fixes the errors again, up to 3 more rounds" onClick={() => act(`/builds/${b.id}/retry`, { fix: true }, 'fix')}>
+                {busyKey === 'fix' && <Spinner />}
+                Fix again
+              </button>
+            )}
+            {b.status === 'failed' && /did not finish|error\(s\) remain/.test(b.failure ?? '') && (
               <button className="cj-secondary cj-with-icon" disabled={busy} aria-busy={busyKey === 'retry'} onClick={() => act(`/builds/${b.id}/retry`, {}, 'retry')}>
                 {busyKey === 'retry' && <Spinner />}
-                Try again
+                {(b.failure ?? '').includes('did not finish') ? 'Try again' : 'Check again'}
               </button>
             )}
           </div>

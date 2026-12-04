@@ -121,4 +121,11 @@ describe('Kitchen polish', () => {
     fireEvent.click(screen.getByRole('option', { name: /Opus/ }))
     await waitFor(() => expect(calls.find((c) => c.path === '/builds/b-1/model')?.body).toEqual({ model: 'opus' }))
   })
+
+  it('the model picker shows the owner step when Crew withholds the model list', async () => {
+    mockFetch({ 'GET /models': { models: [], default: '', hint: 'Press Approve new permissions.' } })
+    render(<ModelPicker />)
+    expect(await screen.findByText('Press Approve new permissions.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Model' })).toBeNull()
+  })
 })

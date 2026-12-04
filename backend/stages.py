@@ -124,8 +124,11 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         src = rec["sourcePath"]
         # Render the icon first, so the validator sees the PNG and heroes made from this round's source.
         found = await asyncio.to_thread(art_fn, src, str(pipe.store.apps_dir))
-        found += await asyncio.to_thread(validate_fn, src)
+        # Smoke tests first: they run `npm run build`, so the validator then sees this round's
+        # ui/dist. Validating first reported PKG-002 "bundle is missing" every round, an error
+        # the Conjurer cannot fix because it has no shell to build with.
         found += await asyncio.to_thread(smoke_fn, src, planned_tools(rec.get("plan")))
+        found += await asyncio.to_thread(validate_fn, src)
         found = sorted({(f["rule"], f["path"], f["message"]): f for f in found}.values(),
                        key=lambda f: (f["rule"], f["path"], f["message"]))
         rnd = rec.get("fixRound", 0)
@@ -139,8 +142,8 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
             if pipe.on_report:
                 await pipe.on_report(build_id)
             return
-        if rnd >= MAX_FIX_ROUNDS:
-            pipe.store.note(rec, f"{len(errors)} error(s) remain after {MAX_FIX_ROUNDS} fix rounds",
+        if rnd >= rec.get("fixLimit", MAX_FIX_ROUNDS):
+            pipe.store.note(rec, f"{len(errors)} error(s) remain after {rnd} fix rounds",
                             stage="report", status="failed", failure=f"{len(errors)} error(s) remain")
             if pipe.on_report:
                 await pipe.on_report(build_id)
@@ -169,18 +172,36 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         pipe.store.note(rec, f"Fix round {rnd} done", stage="check")
         await check(build_id)
 
-    async def retry(build_id):
+    async def retry(build_id, fix_again=False):
         rec = pipe._get(build_id)
-        if rec["status"] != "failed" or "did not finish" not in (rec.get("failure") or ""):
+        why = rec.get("failure") or ""
+        unfinished = "did not finish" in why
+        if rec["status"] != "failed" or not (unfinished or "error(s) remain" in why):
             from .pipeline import PipelineError
 
-            raise PipelineError("Only a build that timed out waiting for the Conjurer can be retried.", 409, "not_retryable")
+            raise PipelineError("Only a build that did not finish, or stopped with errors left, can be tried again.",
+                                409, "not_retryable")
         running = pipe.busy()
         if running and running["id"] != build_id:
             from .pipeline import PipelineError
 
             raise PipelineError(f"The cauldron is busy building {running.get('appName') or running['id']}.",
                                 409, "busy", running=running)
+        if not unfinished and fix_again:
+            # The owner asked for more: up to MAX_FIX_ROUNDS more rounds, starting with a fresh check
+            # so the Conjurer is sent this moment's errors, not a stale list (req 9.7b).
+            limit = rec.get("fixRound", 0) + MAX_FIX_ROUNDS
+            pipe.store.note(rec, f"Fixing again: up to {MAX_FIX_ROUNDS} more rounds", status="running",
+                            stage="check", failure=None, reportPath=None, fixLimit=limit)
+            pipe._spawn(build_id, check(build_id))
+            return pipe.store.get(build_id)
+        if not unfinished:
+            # Errors remained after the last fix round: check the current files again (the user may
+            # have fixed them through the chat). No new fix round, so no new Conjurer turn (req 9.7a).
+            pipe.store.note(rec, "Checking the current files again", status="running", stage="check",
+                            failure=None, reportPath=None)
+            pipe._spawn(build_id, check(build_id))
+            return pipe.store.get(build_id)
         pipe.store.note(rec, "Retrying the current stage", status="running", failure=None, reportPath=None)
         if rec["stage"] == "plan":
             coro = pipe._plan(build_id, messages.plan(rec, pipe.paths(rec), ingredients.INGREDIENTS))
@@ -221,6 +242,26 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
             raise PipelineError("Only a finished build whose source still exists can be changed.", 409, "not_changeable")
         return await pipe.start(description, base.get("selections"), None, kind="change", base=base)
 
+    async def rename(build_id, display_name):
+        """Rename = a change build that changes only the display name (requirement 12.6)."""
+        from .pipeline import PipelineError
+
+        if not isinstance(display_name, str) or not display_name.strip():
+            raise PipelineError("Type the new name first.", 400, "empty")
+        new = " ".join(display_name.split())
+        if len(new) > 60 or any(c in new for c in "\"`<>{}"):
+            raise PipelineError("Use a name of up to 60 characters, without quotes or brackets.", 400, "bad_name")
+        base = pipe._get(build_id)
+        old = ((base.get("plan") or {}).get("displayName") or base.get("displayName") or base.get("appName") or "").strip()
+        if new == old:
+            raise PipelineError(f"The app is already called {new}.", 400, "same_name")
+        text = (f"Rename this app. Its new display name is: {new}. Its old display name is: {old}.\n"
+                f"Change only the display name: app.json displayName, the label of every ui page, the README "
+                f"title, and any heading or text in the UI or agents that shows the old display name.\n"
+                f"Keep the app name (id) {base.get('appName')} exactly as it is, so its route, data and install "
+                f"stay the same. Change nothing else. This is a patch version bump.")
+        return await start_change(build_id, text)
+
     def copy_source(build_id, target):
         from .pipeline import PipelineError
 
@@ -252,6 +293,7 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
     pipe.check = check
     pipe.retry = retry
     pipe.start_change = start_change
+    pipe.rename = rename
     pipe.copy_source = copy_source
     return pipe
 

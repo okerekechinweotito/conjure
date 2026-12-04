@@ -14,6 +14,7 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
   const [models, setModels] = useState<Model[]>([])
   const [value, setValue] = useState(current ?? '')
   const [note, setNote] = useState<string | null>(null)
+  const [hint, setHint] = useState<string | null>(null) // Crew withheld the model list; the owner step
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -22,9 +23,10 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
 
   useEffect(() => {
     api
-      .get<{ models: Model[]; default: string }>('/models')
+      .get<{ models: Model[]; default: string; hint?: string }>('/models')
       .then((r) => {
         setModels(r.models ?? [])
+        setHint(r.hint ?? null)
         setValue((v) => v || current || r.default || '')
       })
       .catch(() => setModels([]))
@@ -71,7 +73,7 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
     else if (e.key === 'Enter' && shown[active]) { e.preventDefault(); choose(shown[active].id) }
   }
 
-  if (models.length === 0) return null
+  if (models.length === 0) return hint ? <p className="cj-note cj-warn cj-small" role="status">{hint}</p> : null
   const label = models.find((m) => m.id === value)?.name ?? (value || 'Crew default')
   return (
     <div className="cj-model" ref={box}>

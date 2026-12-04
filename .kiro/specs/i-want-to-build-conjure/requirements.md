@@ -78,6 +78,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 8. THE part picker SHALL offer a "Let Conjure decide" choice that leaves part selection to the planner.
 9. THE user SHALL be able to submit a description with any selection, including none.
 10. THE part picker SHALL start hidden behind the parts summary, with "Let Conjure decide" on. Ticking parts under "Edit parts" SHALL show the chosen parts in the summary.
+11. WHEN a build starts THE part picker SHALL go back to "Let Conjure decide" with no parts and no starter idea picked, so every new app starts from that default.
 
 ### 3. Describe the app and approve a plan
 
@@ -95,6 +96,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 8. THE description box SHALL have an "Optimize prompt" button that mirrors the one in Crew's chat input: the same sparkles icon, the same Cmd+Shift+Enter shortcut, and the same "Optimizing prompt…" overlay with a Cancel button over the box while it runs.
    a. THE SYSTEM SHALL rewrite the text with Crew's own prompt optimizer (`POST /api/optimizer/optimize`) and SHALL put the result in the box. It SHALL NOT start a build.
    b. IF the user cancels, or the text changes while it runs, THEN THE SYSTEM SHALL keep the user's text and drop the result.
+   b2. IF Crew answers `changed: false` THEN THE SYSTEM SHALL keep the text and say that the optimizer kept the prompt as it is, so the button never looks like it did nothing.
    c. IF the optimizer fails THEN THE SYSTEM SHALL keep the user's text and show "Couldn't optimize the prompt. Your original text was restored."
 
 ### 4. Push back on what cannot be built
@@ -120,7 +122,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 3. THE builder view SHALL embed the build's chat session with the host's `ChatEmbed` component, so the user sees the agent's replies stream in, answers option chips, approves or rejects tool permissions, stops a turn and sends messages without leaving Conjure. It SHALL also offer an accent-colored "Open full chat" button.
 3a. WHILE the plan waits for the user, a message sent from the embedded chat SHALL go through Conjure's backend, so the plan stage picks up the answer. Each question SHALL offer a one-click "Use recommended" answer.
 3b. IF the host does not provide `ChatEmbed` THE builder view SHALL fall back to a read-only list of the latest messages.
-3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds.
+3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds. WHEN Crew refuses the model list or the optimizer with 403 (a permission an update added and the owner has not approved) THE SYSTEM SHALL show the owner step "Apps → Library → Conjure → Approve new permissions" instead of hiding the picker or showing a raw error.
 3d. WHEN the user replies while planning and the Conjurer ends its turn without writing `plan.json` or questions, THE SYSTEM SHALL nudge it once, then put the last plan back up for approval.
 3e. THE Conjure sidebar entry SHALL show a badge (`useNavBadge`) with the number of builds waiting for the user.
 3f. "Copy source" SHALL offer the system folder dialog and common folders, and copy into `<folder>/<app name>`.
@@ -182,6 +184,11 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 5. WHEN the app has an MCP server THE SYSTEM SHALL start it, confirm it lists the planned tools, and stop it.
 6. WHEN any `error` check fails THE SYSTEM SHALL fix the cause and re-run all checks, up to 3 fix rounds.
 7. IF errors remain after 3 fix rounds THEN THE SYSTEM SHALL stop, mark those items as failed in the build report, and SHALL NOT offer to install the app.
+7a. EVERY failed build SHALL have a way forward on the build page, never only the chat. A build that stopped with errors remaining SHALL show "Check again", which re-runs every check on the current files (for example after the user fixed them through the chat) with no new fix rounds. A pass then goes on to the report and install as usual. A build that did not finish SHALL keep "Try again".
+7b. A build that stopped with errors remaining SHALL also show "Fix again", which checks the current files and gives the Conjurer up to 3 more fix rounds on the errors found. It spends credits, so it runs only when the user presses it.
+7c. THE checks SHALL NOT report an error the Conjurer cannot fix: the smoke tests (which run `npm run build`) SHALL run before the validator, so PKG-002 sees this round's `ui/dist`, and the placeholder check SHALL skip Conjure's own `CONJURE_REPORT.md`, which quotes earlier findings.
+7e. FOR calls made from the UI, PERM-001 SHALL match `permissions.api` entries the way the page SDK does: `=x` exact, `x/*` and `x*` prefixes, otherwise `x` or below `x/`, with a trailing slash kept, so `/apps/a/api/` covers no call.
+7d. THE permission checks SHALL treat a call to the app's own backend (`/apps/<name>/api/...`) made through `useAppApi` as a used path, because the SDK checks it against `permissions.api`: PERM-001 SHALL require it to be declared, and PERM-002 SHALL NOT call that entry unused. A plain `fetch` to the app's own backend needs no entry.
 8. THE validator SHALL report each finding with its rule id, file path and a one-line message.
 9. THE validator SHALL run without network access and without a running gateway.
 
@@ -214,6 +221,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 8. THE SYSTEM SHALL NOT disable, uninstall or modify any installed app other than the one being built, except through Banish (requirement 17).
 9. WHEN install works but Crew refuses to enable the app until the owner trusts it, THE SYSTEM SHALL keep the app installed, show the trust-and-enable step with a button to Apps → Library, and confirm with Done. Error messages SHALL show Crew's refusal line, not its warnings and log lines. Any owner hand-off SHALL be saved on the build, so leaving the page to enable the app and coming back shows the same steps, and the terminal commands SHALL say that Crew refuses `kirocrew app enable` for an untrusted app and name `agent.apps_allow_third_party`.
 10. WHEN a change build (requirement 12) passes and its app is already installed THE SYSTEM SHALL update the installed app in place with `kirocrew app update <name> --source <source>`, the same as the Sync button in Apps → Library, and SHALL NOT uninstall it first. WHEN Crew refuses because only the owner may do this, ONE button SHALL open Apps → Library with the step "press Sync", and Done SHALL confirm only once `kirocrew app list` shows the app at the build's new version.
+11. WHEN an install hand-off button opens Apps → Library or the App Store THE SYSTEM SHALL reload the Crew window on that page, so an app installed from Conjure is listed without the owner pressing Cmd+Shift+R.
 ### 12. Change a generated app
 
 **User story:** As a user, I want to ask for changes after the first build, so that I can refine the app without starting over.
@@ -224,6 +232,8 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 2. WHEN the user asks for a change THE SYSTEM SHALL show which files will change and wait for approval.
 3. WHEN changes are applied THE SYSTEM SHALL bump `version` (patch for fixes, minor for new features, major for breaking agent or MCP tool changes), re-run all checks from requirement 9, update the build report and commit.
 4. WHEN the changed app is installed THE SYSTEM SHALL ask once before re-installing it.
+5. THE past builds list SHALL show each app by its display name, with the app name (id) underneath when they differ.
+6. EACH finished app SHALL offer "Rename". Rename SHALL start a change build whose request changes only the display name (app.json `displayName`, page labels, README title and any UI text that shows the old name) and keeps the app name (id), so its route, data and install stay the same. It goes through the usual plan approval, checks and in-place update. The dialog SHALL say the id stays, because a new id is a different app in Crew.
 
 ### 13. Conjure is itself a valid Crew app
 

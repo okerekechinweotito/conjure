@@ -73,6 +73,22 @@ describe('PastBuilds', () => {
     expect(calls[0].body).toEqual({ description: 'Add weekends' })
   })
 
+  it('shows the display name, and Rename starts a rename build that keeps the id', async () => {
+    const calls = mockFetch({ 'POST /builds/b-1/rename': { build: B({ id: 'b-2', status: 'running', kind: 'change' }) } })
+    const onOpen = vi.fn()
+    render(<PastBuilds builds={[B({ status: 'passed', appName: 'locket', displayName: 'Locket' })]} onOpen={onOpen} refresh={() => undefined} selected="b-1" />)
+    expect(screen.getByText('Locket')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
+    const box = screen.getByRole('textbox', { name: 'New name' })
+    expect(box).toHaveValue('Locket')
+    expect(screen.getByRole('button', { name: 'Plan the rename' })).toBeDisabled()
+    expect(screen.getByRole('dialog')).toHaveTextContent('stays, so data and install are kept')
+    fireEvent.change(box, { target: { value: 'Sticky Board' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Plan the rename' }))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith('b-2'))
+    expect(calls[0].body).toEqual({ displayName: 'Sticky Board' })
+  })
+
   it('Copy source posts the target folder', async () => {
     const calls = mockFetch({ 'POST /builds/b-1/copy': { copiedTo: '/tmp/x' }, 'GET /folders/presets': { presets: [{ label: 'Desktop', path: '/Users/me/Desktop' }] } })
     render(<PastBuilds builds={[B({ status: 'passed' })]} onOpen={() => undefined} refresh={() => undefined} selected="b-1" />)
