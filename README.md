@@ -220,6 +220,18 @@ Eight hooks in `.kiro/hooks/` check the work as it changes: validate on save, te
 ### **Custom Agents**
 **The Conjurer** runs inside Conjure, with one skill per stage and no shell. **`conjure-dev`** runs in Kiro CLI with the steering loaded and the hooks wired in.
 
+### **How Kiro Crew Surprised Us**
+Building on Kiro Crew taught us things no doc said. Each one changed Conjure:
+
+| Surprise | What we changed |
+|---|---|
+| Crew ignored the `Authorization` header on app calls | The app token now goes in `?token=` |
+| Only the owner can install or uninstall an app, and Crew words that refusal more than one way | Conjure knows every wording, and turns each one into one clear step for the owner |
+| A new app did not show in the Library until a reload | Conjure reloads Crew on the Library page for you |
+| App backends start with a bare `PATH`, so `npm` was not found | Build steps now look in the Homebrew, nvm and Volta folders |
+| `/apps/<name>/api/` in `permissions.api` matches nothing, because the page SDK keeps the slash | The checker now matches paths exactly the way the SDK does |
+| Crew hooks have no file-save event | One dispatcher runs the same hooks from Kiro IDE on save, Kiro CLI after each write, and Crew after each agent write |
+
 The full story, including what surprised us along the way, is in [`KIRO.md`](KIRO.md).
 
 ---
