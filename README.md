@@ -23,8 +23,7 @@ Both apps grew from the same foundation, from one typed prompt each. Each one is
 <tr>
 <td align="center">
 
-<!-- SCREENSHOT: the block game running in Crew -> docs/media/tetris-break.png -->
-<!-- <img src="docs/media/tetris-break.png" height="220" /> -->
+<img src="docs/media/tetris-break.png" height="320" alt="Tetris Break running in Kiro Crew" />
 
 </td>
 </tr>
@@ -57,8 +56,7 @@ Levels, sound effects, saved high scores, and a game that resumes where you stop
 <tr>
 <td align="center">
 
-<!-- SCREENSHOT: Sticky Board running in Crew -> docs/media/sticky-board.png -->
-<!-- <img src="docs/media/sticky-board.png" height="220" /> -->
+<img src="docs/media/sticky-board.png" height="320" alt="Sticky Board running in Kiro Crew" />
 
 </td>
 </tr>
@@ -124,7 +122,7 @@ Enable each one in **Apps → Library**, then open it from the sidebar.
 ---
 ## 3. Build Your First App
 
-<!-- SCREENSHOT: Conjure open and empty -> docs/media/conjure-empty.png -->
+![Conjure, ready for a new app](docs/media/conjure-empty.png)
 
 Open **Conjure** in the sidebar, or press **Cmd+K** and run **New Conjure app**. Describe your app, or pick a starter idea, then press **Plan**.
 
@@ -145,9 +143,13 @@ Every app goes through six steps:
 | **Report** | A build report with every rule and its result. The source is saved in git. |
 | **Install** | One click, then a short trust step in Crew |
 
-<!-- SCREENSHOT: the plan card -> docs/media/plan.png -->
-<!-- SCREENSHOT: the check stage with one error going back to the agent -> docs/media/check.png -->
-<!-- SCREENSHOT: the build report and install card -> docs/media/report.png -->
+**The plan, before any file exists:**
+
+![The plan, waiting for approval](docs/media/plan.png)
+
+**Every stage passed, the build report done, and Install ready:**
+
+![Checks against the Pact passed, with the install card](docs/media/report.png)
 
 **The agent never grades its own work. An app that fails is never installed.** If errors remain, press **Fix again** for more rounds, or **Check again** to re-run the checks for free.
 
@@ -156,9 +158,7 @@ That's all it takes!
 ---
 ## 4. Keep, Change and Share Your Apps
 
-<!-- SCREENSHOT: the Crypt with both apps -> docs/media/crypt.png -->
-
-Every app you build stays in the **Crypt** (your past builds list).
+Every app you build stays in the **Crypt** (your past builds list), on the left of every screen above.
 
 | Action | What it does |
 |---|---|
@@ -172,7 +172,7 @@ Every app you build stays in the **Crypt** (your past builds list).
 
 Conjure was built with Kiro across **Kiro IDE**, **Kiro CLI** and **Kiro Crew**.
 
-<!-- SCREENSHOT: Kiro IDE with .kiro/specs, steering and hooks -> docs/media/kiro.png -->
+<img src="docs/media/kiro.png" height="520" alt="The .kiro folder: agents, hooks, specs and steering" />
 
 ### **Spec**
 `.kiro/specs/` holds the requirements, design and 36 tasks. Every change starts in the requirements, then the design, then the tasks, then the code.
