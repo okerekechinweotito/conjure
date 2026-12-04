@@ -209,7 +209,7 @@ Conjure was built with Kiro across three surfaces: **Kiro IDE** for the spec, st
 <img src="docs/media/kiro.png" height="520" alt="The .kiro folder: agents, hooks, specs and steering" />
 
 ### **Spec**
-`.kiro/specs/` holds the requirements, design and 36 tasks, each tied to its requirements. Every change starts in the requirements, then the design, the tasks and the code. Late features such as **Fix again**, **Check again** and **Rename** each got a numbered requirement before any code was written.
+`.kiro/specs/` holds the requirements, design and 37 tasks, each tied to its requirements. Every change starts in the requirements, then the design, the tasks and the code. Late features such as **Fix again**, **Check again** and **Rename** each got a numbered requirement before any code was written.
 
 ### **Steering Docs**
 Six files in `.kiro/steering/` guide product, tech, structure, security, naming and app rules. The app rules file does two jobs: it steers Kiro while building Conjure, and it is the skill the Conjurer reads when it builds your app. So the repo and the agent follow one set of rules.
