@@ -151,6 +151,10 @@ Every app goes through six steps:
 
 ![Checks against the Pact passed, with the install card](docs/media/report.png)
 
+**Installed in the Crew Library, each with its own icon:** Cobweb Sweeper, Sticky Board and Tetris Break were all built by Conjure.
+
+![Apps built by Conjure in the Kiro Crew Library](docs/media/library.png)
+
 **The agent never grades its own work. An app that fails is never installed.** If errors remain, press **Fix again** for more rounds, or **Check again** to re-run the checks for free.
 
 That's all it takes!
