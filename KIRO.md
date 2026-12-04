@@ -62,13 +62,6 @@ Hook report (`python3 scripts/hook_report.py --markdown`) at the time of writing
 
 On its first run, `pact-count` caught a real stale count in `docs/demo-script.md`, four rules short of the real number.
 
-## Planned, but not seen to run
-
-<!-- Your hook description goes here. -->
-- **The spike ran and changed the code.** The probe app showed that the chat routes ignore an `Authorization` header (the token goes in `?token=`), that driving sessions needs the `permissions.sessionApproval` grant, and that app backends cannot find `kirocrew` on their PATH. All three are fixed.
-- **Full builds run end to end.** Conjure has planned, built, checked, reported and installed apps through the Sorcerer's Kitchen (Haunted Ports, then a change build of it, then Banish).
-- **The two showcase apps**, a block game (`showcase/tetris-break/`) and Sticky Board (`showcase/sticky-board/`), were built with the finished Conjure and copied into `showcase/` (task 36).
-
 ## Kiro surprised us
 
 - Crew stopped writing `.app_secret`; the secret now reaches the backend only as `KIROCREW_PROXY_SECRET`.
