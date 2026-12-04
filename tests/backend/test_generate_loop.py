@@ -218,3 +218,19 @@ async def test_rename_starts_a_display_name_change(make_client, tmp_path):
     new = (await r.json())["build"]
     assert new["kind"] == "change" and new["appName"] == "night-watch"
     assert "Sticky Board" in new["description"] and "night-watch exactly as it is" in new["description"]
+
+
+async def test_rename_reads_the_old_name_from_app_json(make_client, tmp_path):
+    # The plan says "Night Watch", but the app was renamed since: app.json decides (req 12.6).
+    c, gw, sim, cli, v = await setup(make_client, tmp_path, GENERATED)
+    bid, _ = await plan_and_approve(c)
+    view = await settle(c, bid, until=("passed",))
+    mf = Path(view["build"]["sourcePath"]) / "app.json"
+    data = json.loads(mf.read_text())
+    data["displayName"] = "Owl Post"
+    mf.write_text(json.dumps(data))
+    r = await c.post(f"/api/builds/{bid}/rename", {"displayName": "Owl Post"})
+    assert r.status == 400 and (await r.json())["code"] == "same_name"
+    r = await c.post(f"/api/builds/{bid}/rename", {"displayName": "Barn Owl"})
+    assert r.status == 200
+    assert "Its old display name is: Owl Post." in (await r.json())["build"]["description"]

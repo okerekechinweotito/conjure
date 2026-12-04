@@ -51,14 +51,14 @@ Hook report (`python3 scripts/hook_report.py --markdown`) at the time of writing
 
 | Hook | Runs | Last run | Pass | Fail |
 |---|---|---|---|---|
-| spec-sync | 1 | 2026-11-07T02:08:30Z | 1 | 0 |
+| spec-sync | 2 | 2026-12-04T16:00:02Z | 2 | 0 |
 | docs-changed | 1 | 2026-11-07T02:52:18Z | 1 | 0 |
-| validate-on-save | 1 | 2026-11-07T02:52:18Z | 1 | 0 |
-| test-on-save | 2 | 2026-11-07T02:52:24Z | 2 | 0 |
-| naming-check | 2 | 2026-11-07T02:52:24Z | 2 | 0 |
-| pact-count | 2 | 2026-11-24T01:24:25Z | 2 | 0 |
-| release-check | 1 | 2026-11-24T01:24:25Z | 1 | 0 |
-| spell-sync | 2 | 2026-11-24T01:24:25Z | 2 | 0 |
+| validate-on-save | 2 | 2026-12-04T16:00:51Z | 2 | 0 |
+| test-on-save | 4 | 2026-12-04T16:00:51Z | 4 | 0 |
+| naming-check | 3 | 2026-12-04T16:00:51Z | 3 | 0 |
+| pact-count | 3 | 2026-12-04T16:00:51Z | 3 | 0 |
+| release-check | 2 | 2026-12-04T16:00:52Z | 2 | 0 |
+| spell-sync | 3 | 2026-12-04T16:00:02Z | 3 | 0 |
 
 On its first run, `pact-count` caught a real stale count in `docs/demo-script.md`, four rules short of the real number.
 

@@ -96,7 +96,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 8. THE description box SHALL have an "Optimize prompt" button that mirrors the one in Crew's chat input: the same sparkles icon, the same Cmd+Shift+Enter shortcut, and the same "Optimizing prompt…" overlay with a Cancel button over the box while it runs.
    a. THE SYSTEM SHALL rewrite the text with Crew's own prompt optimizer (`POST /api/optimizer/optimize`) and SHALL put the result in the box. It SHALL NOT start a build.
    b. IF the user cancels, or the text changes while it runs, THEN THE SYSTEM SHALL keep the user's text and drop the result.
-   b2. IF Crew answers `changed: false` THEN THE SYSTEM SHALL keep the text and say that the optimizer kept the prompt as it is, so the button never looks like it did nothing.
+   b2. IF Crew answers `changed: false` THEN THE SYSTEM SHALL keep the text and say that no changes came back, and suggest trying again or adding detail, so the button never looks like it did nothing. Crew answers the same way when it judged the prompt clear and when its optimizer failed, so the note SHALL NOT claim which one happened.
    c. IF the optimizer fails THEN THE SYSTEM SHALL keep the user's text and show "Couldn't optimize the prompt. Your original text was restored."
 
 ### 4. Push back on what cannot be built
@@ -122,7 +122,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 3. THE builder view SHALL embed the build's chat session with the host's `ChatEmbed` component, so the user sees the agent's replies stream in, answers option chips, approves or rejects tool permissions, stops a turn and sends messages without leaving Conjure. It SHALL also offer an accent-colored "Open full chat" button.
 3a. WHILE the plan waits for the user, a message sent from the embedded chat SHALL go through Conjure's backend, so the plan stage picks up the answer. Each question SHALL offer a one-click "Use recommended" answer.
 3b. IF the host does not provide `ChatEmbed` THE builder view SHALL fall back to a read-only list of the latest messages.
-3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds. WHEN Crew refuses the model list or the optimizer with 403 (a permission an update added and the owner has not approved) THE SYSTEM SHALL show the owner step "Apps → Library → Conjure → Approve new permissions" instead of hiding the picker or showing a raw error.
+3c. UNDER the chat THE builder view SHALL show a model picker (`GET /api/models`). Changing it switches the open build's session (`POST /api/chat/slots/<slot>/model`) and is saved as the model for new builds. WHEN Crew refuses the model list or the optimizer with 403 (a permission an update added and the owner has not approved) THE SYSTEM SHALL show the owner step "Apps → Library → Conjure → Approve new permissions" instead of hiding the picker or showing a raw error. WHEN the list comes back empty for any other reason (for example a 503 while the Crew model catalogue warms up) THE picker SHALL say it is loading and try again every 8 seconds, as the Crew picker does, instead of disappearing; builds use the Crew default model meanwhile.
 3d. WHEN the user replies while planning and the Conjurer ends its turn without writing `plan.json` or questions, THE SYSTEM SHALL nudge it once, then put the last plan back up for approval.
 3e. THE Conjure sidebar entry SHALL show a badge (`useNavBadge`) with the number of builds waiting for the user.
 3f. "Copy source" SHALL offer the system folder dialog and common folders, and copy into `<folder>/<app name>`.
@@ -233,7 +233,7 @@ A part is **Full** when Conjure builds it and runs it. A part is **Unchecked** w
 3. WHEN changes are applied THE SYSTEM SHALL bump `version` (patch for fixes, minor for new features, major for breaking agent or MCP tool changes), re-run all checks from requirement 9, update the build report and commit.
 4. WHEN the changed app is installed THE SYSTEM SHALL ask once before re-installing it.
 5. THE past builds list SHALL show each app by its display name, with the app name (id) underneath when they differ.
-6. EACH finished app SHALL offer "Rename". Rename SHALL start a change build whose request changes only the display name (app.json `displayName`, page labels, README title and any UI text that shows the old name) and keeps the app name (id), so its route, data and install stay the same. It goes through the usual plan approval, checks and in-place update. The dialog SHALL say the id stays, because a new id is a different app in Crew.
+6. EACH finished app SHALL offer "Rename". Rename SHALL start a change build whose request changes only the display name (app.json `displayName`, page labels, README title and any UI text that shows the old name) and keeps the app name (id), so its route, data and install stay the same. It goes through the usual plan approval, checks and in-place update. The dialog SHALL say the id stays, because a new id is a different app in Crew. THE old name in the request SHALL be read from the `app.json` of the app first, then the saved build record, then the plan, so a stale plan never decides it.
 
 ### 13. Conjure is itself a valid Crew app
 

@@ -18,8 +18,9 @@ interface Props {
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 export const OPTIMIZE_SHORTCUT = IS_MAC ? '⌘⇧Enter' : 'Ctrl+Shift+Enter'
 export const OPTIMIZE_FAILED = "Couldn't optimize the prompt. Your original text was restored."
-// Crew's optimizer answers "changed: false" when the prompt is already clear (or it gave up).
-export const OPTIMIZE_UNCHANGED = 'Crew’s optimizer kept your prompt as it is. Add more detail and try again.'
+// Crew's optimizer answers "changed: false" both when the prompt is already clear and when it
+// failed, so the note claims neither (requirement 3.8b2).
+export const OPTIMIZE_UNCHANGED = 'No changes came back from Crew’s optimizer. Your text is as you wrote it. Try again, or add more detail.'
 
 // The description box, with the same Optimize prompt button, shortcut and overlay as Crew's chat input.
 export function DescriptionBox({ value, onChange, onPlan, disabled, error, children }: Props) {

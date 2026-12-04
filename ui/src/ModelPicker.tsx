@@ -7,6 +7,14 @@ interface Model {
   name: string
 }
 
+// Crew answers 503 while its model catalogue warms up, and its own picker polls this often.
+let retryMs = 8000
+const SLOW_AFTER = 3 // tries before the note says the list is not ready, not just loading
+// Tests shorten the wait.
+export function setModelRetryMs(ms: number) {
+  retryMs = ms
+}
+
 // Which model the Conjurer uses, drawn like Crew's composer model picker: a small muted
 // trigger, and a card above it with a filter box and one row per model.
 // With a build open it switches that build's session; either way it is saved for new builds.
@@ -15,6 +23,7 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
   const [value, setValue] = useState(current ?? '')
   const [note, setNote] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null) // Crew withheld the model list; the owner step
+  const [tries, setTries] = useState(0) // empty answers so far; the picker keeps asking
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -22,14 +31,35 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
   const box = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    api
-      .get<{ models: Model[]; default: string; hint?: string }>('/models')
-      .then((r) => {
-        setModels(r.models ?? [])
-        setHint(r.hint ?? null)
-        setValue((v) => v || current || r.default || '')
-      })
-      .catch(() => setModels([]))
+    let alive = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const load = () => {
+      api
+        .get<{ models: Model[]; default: string; hint?: string }>('/models')
+        .then((r) => {
+          if (!alive) return
+          const list = r.models ?? []
+          setModels(list)
+          setHint(r.hint ?? null)
+          setValue((v) => v || current || r.default || '')
+          // An empty list without an owner step is Crew not being ready yet: ask again.
+          if (list.length === 0 && !r.hint) {
+            setTries((n) => n + 1)
+            timer = setTimeout(load, retryMs)
+          }
+        })
+        .catch(() => {
+          if (!alive) return
+          setModels([])
+          setTries((n) => n + 1)
+          timer = setTimeout(load, retryMs)
+        })
+    }
+    load()
+    return () => {
+      alive = false
+      if (timer) clearTimeout(timer)
+    }
   }, [current])
 
   // Close on a click outside or Escape.
@@ -73,7 +103,15 @@ export function ModelPicker({ buildId, current }: { buildId?: string; current?: 
     else if (e.key === 'Enter' && shown[active]) { e.preventDefault(); choose(shown[active].id) }
   }
 
-  if (models.length === 0) return hint ? <p className="cj-note cj-warn cj-small" role="status">{hint}</p> : null
+  if (models.length === 0) {
+    if (hint) return <p className="cj-note cj-warn cj-small" role="status">{hint}</p>
+    return (
+      <p className="cj-note cj-small cj-row cj-tight-row" role="status">
+        <span className="cj-spin" aria-hidden="true"><LoaderCircle size={13} /></span>
+        {tries >= SLOW_AFTER ? 'The Crew model list is not ready yet. Builds use the Crew default.' : 'Loading models…'}
+      </p>
+    )
+  }
   const label = models.find((m) => m.id === value)?.name ?? (value || 'Crew default')
   return (
     <div className="cj-model" ref={box}>

@@ -1,6 +1,6 @@
 # Tasks: Conjure
 
-Work top to bottom. Each task ends with its verification passing and a commit whose message starts `task <n>:` (req 14.2). Python commands use `python3`; UI commands run in `ui/`. Paths are relative to `/Users/okerekechinweotito/Desktop/conjure`.
+Work top to bottom. Each task ends with its verification passing and a commit whose message starts `task <n>:` (req 14.2). Python commands use `python3`; UI commands run in `ui/`. Paths are relative to the repo root.
 
 - [x] 1. Spike: settle the open risks from design section 16
   - [x] 1.1 Write `scripts/spike_probe.py`, a throwaway app backend packaged under `$KIROCREW_SCRATCH/conjure-spike/` that, when enabled, tries in turn: `kirocrew app list` as a subprocess; the app-token exchange, `POST /api/chat/slots`, `POST /api/chat` and `GET /api/chat/slots/<slot>` (no `kirocrew-client`: it is not published), plus an agent `fs_write` under its data dir; and records every gateway path it called and every error to a JSON file in its data dir.
@@ -251,3 +251,10 @@ Each task below changed `requirements.md` first, then `design.md` section 17, th
   - Verify: `ls showcase`, `gh repo view okerekechinweotito/conjure --json visibility`.
   - _Requirements: 19.1, 19.1a, 19.3, 19.6_
 
+
+- [x] 37. Final fixes before submission
+  - [x] 37.1 The model picker says it is loading and tries again every 8 seconds while the Crew model list is not ready.
+  - [x] 37.2 The optimizer note says no changes came back, which is true for a clear prompt and for an optimizer failure.
+  - [x] 37.3 Rename reads the old name from the `app.json` of the app first.
+  - Verify: `.venv/bin/python -m pytest`, `cd ui && npm test -- --run`.
+  - _Requirements: 3.3c, 3.8, 12.6_

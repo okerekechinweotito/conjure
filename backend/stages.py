@@ -252,7 +252,14 @@ def wire(pipe, smoke_fn=None, validate_fn=None, art_fn=None):
         if len(new) > 60 or any(c in new for c in "\"`<>{}"):
             raise PipelineError("Use a name of up to 60 characters, without quotes or brackets.", 400, "bad_name")
         base = pipe._get(build_id)
-        old = ((base.get("plan") or {}).get("displayName") or base.get("displayName") or base.get("appName") or "").strip()
+        # The app's own app.json says what it is called now; a change plan can be stale (req 12.6).
+        src = base.get("sourcePath")
+        manifest = read_json(Path(src) / "app.json", {}) if src else {}
+        if not isinstance(manifest, dict):
+            manifest = {}
+        names = (manifest.get("displayName"), base.get("displayName"),
+                 (base.get("plan") or {}).get("displayName"), base.get("appName"))
+        old = next((n.strip() for n in names if isinstance(n, str) and n.strip()), "")
         if new == old:
             raise PipelineError(f"The app is already called {new}.", 400, "same_name")
         text = (f"Rename this app. Its new display name is: {new}. Its old display name is: {old}.\n"

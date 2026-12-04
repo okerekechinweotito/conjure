@@ -10,3 +10,11 @@
 {"at": "2026-11-24T01:24:25Z", "event": "manual", "file": null, "hook": "spell-sync", "ms": 38, "result": "pass"}
 {"at": "2026-11-24T01:24:25Z", "event": "postToolUse", "file": "README.md", "hook": "pact-count", "ms": 35, "result": "pass"}
 {"at": "2026-11-24T01:24:25Z", "event": "postToolUse", "file": "README.md", "hook": "spell-sync", "ms": 35, "result": "pass"}
+{"at": "2026-12-04T16:00:02Z", "event": "manual", "file": ".kiro/specs/i-want-to-build-conjure/requirements.md", "hook": "spec-sync", "ms": 39, "result": "pass"}
+{"at": "2026-12-04T16:00:02Z", "event": "manual", "file": ".kiro/specs/i-want-to-build-conjure/requirements.md", "hook": "spell-sync", "ms": 75, "result": "pass"}
+{"at": "2026-12-04T16:00:48Z", "event": "manual", "file": "backend/stages.py", "hook": "test-on-save", "ms": 20794, "result": "pass"}
+{"at": "2026-12-04T16:00:51Z", "event": "manual", "file": "ui/src/ModelPicker.tsx", "hook": "test-on-save", "ms": 2773, "result": "pass"}
+{"at": "2026-12-04T16:00:51Z", "event": "manual", "file": "ui/src/ModelPicker.tsx", "hook": "naming-check", "ms": 38, "result": "pass"}
+{"at": "2026-12-04T16:00:51Z", "event": "manual", "file": "app.json", "hook": "validate-on-save", "ms": 340, "result": "pass"}
+{"at": "2026-12-04T16:00:51Z", "event": "manual", "file": "app.json", "hook": "pact-count", "ms": 75, "result": "pass"}
+{"at": "2026-12-04T16:00:52Z", "event": "manual", "file": "ui/dist/index.mjs", "hook": "release-check", "ms": 183, "result": "pass"}

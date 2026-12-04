@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BuilderPage, needsYou } from './BuilderPage'
-import { ModelPicker } from './ModelPicker'
+import { ModelPicker, setModelRetryMs } from './ModelPicker'
 import { PastBuilds, copyTarget, setPickPollMs } from './PastBuilds'
 import { BASE_ROUTES, mockFetch } from './test/fetch'
 import { sdkState } from './test/sdk'
@@ -127,5 +127,18 @@ describe('Kitchen polish', () => {
     render(<ModelPicker />)
     expect(await screen.findByText('Press Approve new permissions.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Model' })).toBeNull()
+  })
+
+  it('the model picker says it is loading and tries again until Crew has a model list', async () => {
+    setModelRetryMs(5)
+    let n = 0
+    const calls = mockFetch({
+      'GET /models': () => (n++ < 2 ? { status: 200, json: { models: [], default: '' } } : { json: { models: [{ id: 'auto', name: 'Auto' }], default: 'auto' } }),
+    })
+    render(<ModelPicker />)
+    expect(await screen.findByText('Loading models…')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Model' })).toBeInTheDocument()
+    expect(calls.filter((c) => c.path === '/models')).toHaveLength(3)
+    setModelRetryMs(8000)
   })
 })
